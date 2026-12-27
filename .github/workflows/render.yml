@@ -31,7 +31,7 @@ jobs:
         run: |
           exec > >(tee -a /tmp/job.log) 2>&1
           sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg > /dev/null
-          pip install -q "torch==2.5.1" --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "torch==2.7.1" --index-url https://download.pytorch.org/whl/cpu
           pip install -q "kokoro>=0.9" soundfile numpy pillow
           pip uninstall -y -q spacy-curated-transformers curated-transformers || true      # not needed for English, and breaks with torch
           python -m spacy download en_core_web_sm
