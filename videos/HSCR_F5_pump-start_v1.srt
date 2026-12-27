@@ -1,0 +1,19 @@
+1
+00:00:00,800 --> 00:00:04,375
+A centrifugal pump must never run dry.
+
+2
+00:00:04,674 --> 00:00:10,724
+The suction is opened fully and the casing
+is vented until it is full of liquid.
+
+3
+00:00:11,024 --> 00:00:16,500
+The discharge is only cracked open, so the
+motor starts at low power.
+
+4
+00:00:16,799 --> 00:00:22,199
+After start, the discharge is opened
+slowly while the pressure is watched.
+
