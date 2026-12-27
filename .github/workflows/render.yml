@@ -34,7 +34,7 @@ jobs:
           pip install -q "torch==2.5.1" --index-url https://download.pytorch.org/whl/cpu
           pip install -q "kokoro>=0.9" soundfile numpy pillow
           pip uninstall -y -q spacy-curated-transformers curated-transformers || true      # not needed for English, and breaks with torch
-          python -m spacy download -q en_core_web_sm
+          python -m spacy download en_core_web_sm
           python -c "from kokoro import KPipeline; KPipeline(lang_code='a'); print('narration voice ready')"
       - name: Narration, timing and job list
         id: plan
