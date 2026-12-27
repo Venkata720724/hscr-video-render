@@ -1,0 +1,79 @@
+{
+ "id": "PH6",
+ "scope": "common",
+ "plant": "generic",
+ "title": "Phase 6: Mechanical completion and pre-commissioning",
+ "slug": "phase-opener",
+ "version": 1,
+ "fps": 24,
+ "format": "16:9",
+ "voice": "am_michael",
+ "narration": "Construction hands the plant over system by system. Lines are flushed and pressure tested, every instrument loop is checked, and the punch list is worked down until each system is mechanically complete.",
+ "shots": [
+  {
+   "secs": 8,
+   "set": "plant",
+   "camera": {
+    "target": "test_spool",
+    "from": [
+     -70,
+     9,
+     3
+    ],
+    "lens": 30,
+    "to": [
+     -85,
+     8,
+     3.0
+    ]
+   },
+   "title": "Mechanical completion and pre-commissioning",
+   "sub": "Phase 6"
+  },
+  {
+   "secs": 8,
+   "set": "plant",
+   "camera": {
+    "target": "P-3A",
+    "from": [
+     -40,
+     5,
+     1.8
+    ],
+    "lens": 32,
+    "to": [
+     -60,
+     4,
+     1.6
+    ]
+   },
+   "people": [
+    {
+     "char": "construction-worker-rigged.fbx",
+     "at": "P-3A+1.2,1.4,-0.6",
+     "yaw": 200,
+     "anim": "Pointing.fbx"
+    }
+   ]
+  },
+  {
+   "secs": 7,
+   "set": "plant",
+   "camera": {
+    "target": "bund",
+    "from": [
+     -90,
+     30,
+     10
+    ],
+    "lens": 28,
+    "to": [
+     -100,
+     28,
+     10
+    ]
+   }
+  }
+ ],
+ "max_mb": 15
+}

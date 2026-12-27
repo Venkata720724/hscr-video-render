@@ -1,0 +1,177 @@
+{
+ "id": "P2",
+ "scope": "common",
+ "plant": "generic",
+ "title": "Instagram Reel / YouTube Short",
+ "slug": "reel",
+ "version": 1,
+ "fps": 30,
+ "format": "9:16",
+ "voice": "am_michael",
+ "narration": "This P&ID was drawn by a student. This is what it becomes. In the HSCR Plant Lifecycle Certification you take one role in a real plant project, from concept to start-up. Design it, review it, build it, start it. Learn the work before you start it.",
+ "shots": [
+  {
+   "secs": 3,
+   "set": "office",
+   "camera": {
+    "preset": "office.screen"
+   },
+   "labels": [
+    {
+     "text": "Drawn by a student",
+     "at": "office_monitor",
+     "t0": 0.3,
+     "t1": 2.8
+    }
+   ]
+  },
+  {
+   "secs": 4,
+   "set": "plant",
+   "camera": {
+    "target": "C-1",
+    "from": [
+     -70,
+     26,
+     6
+    ],
+    "lens": 28,
+    "to": [
+     -65,
+     22,
+     8
+    ]
+   },
+   "labels": [
+    {
+     "text": "Built for real",
+     "at": "C-1",
+     "t0": 0.5,
+     "t1": 3.8
+    }
+   ]
+  },
+  {
+   "secs": 4,
+   "set": "plant",
+   "camera": {
+    "target": "test_spool",
+    "from": [
+     -60,
+     9,
+     3
+    ],
+    "lens": 30,
+    "to": [
+     -70,
+     8,
+     3.2
+    ]
+   },
+   "labels": [
+    {
+     "text": "Build it",
+     "at": "test_spool",
+     "t0": 0.4,
+     "t1": 3.8
+    }
+   ]
+  },
+  {
+   "secs": 4,
+   "set": "meeting_room",
+   "camera": {
+    "target": "meeting.screen+-0.9,0,0",
+    "target_end": "meeting.screen+0.9,0,0",
+    "from": [
+     -90,
+     2.6,
+     1.7
+    ],
+    "to": [
+     -90,
+     2.6,
+     1.7
+    ],
+    "lens": 30
+   },
+   "labels": [
+    {
+     "text": "Review it",
+     "at": "meeting.screen",
+     "t0": 0.4,
+     "t1": 3.8
+    }
+   ]
+  },
+  {
+   "secs": 4,
+   "set": "control_room",
+   "camera": {
+    "target": "ccr.wall",
+    "from": [
+     -95,
+     4.2,
+     1.85
+    ],
+    "to": [
+     -90,
+     3.7,
+     1.85
+    ],
+    "lens": 30
+   },
+   "labels": [
+    {
+     "text": "Start it",
+     "at": "ccr.wall",
+     "t0": 0.4,
+     "t1": 3.8
+    }
+   ]
+  },
+  {
+   "secs": 6,
+   "set": "plant",
+   "camera": {
+    "target": "site",
+    "from": [
+     -80,
+     38,
+     9
+    ],
+    "lens": 26,
+    "to": [
+     -95,
+     55,
+     18
+    ]
+   },
+   "time": "dusk"
+  },
+  {
+   "secs": 5,
+   "set": "card",
+   "behind": "plant",
+   "title": "Learn the work before you start it",
+   "sub": "hscrgroups.com",
+   "camera": {
+    "target": "site",
+    "from": [
+     -90,
+     45,
+     18
+    ],
+    "to": [
+     -96,
+     42.75,
+     18
+    ],
+    "lens": 30
+   },
+   "time": "dusk"
+  }
+ ],
+ "music": "calm_corporate",
+ "burn_captions": true
+}

@@ -1,0 +1,253 @@
+{
+ "id": "P1",
+ "scope": "common",
+ "plant": "generic",
+ "title": "HSCR Plant Lifecycle Certification: programme film",
+ "slug": "programme-film",
+ "version": 1,
+ "fps": 30,
+ "format": "16:9",
+ "voice": "am_michael",
+ "narration": "Every plant starts as an empty plot of land. Between that plot and a running plant are thousands of decisions, made by engineers who work as one team. Universities teach the equations. Industry expects you to know what to deliver, to whom, and when. In the HSCR Plant Lifecycle Certification, you take one role in a real project and work it from concept to start-up. You size the equipment, draw the P&IDs, answer the review comments, defend your design in HAZOP, witness the tests, and bring the plant on line. Every number is yours, every document is downloadable, and every mistake is caught the way industry catches it: in review. Finish your role, and you walk into your first job already knowing the work. HSCR Plant Lifecycle Certification. Learn the work before you start it.",
+ "shots": [
+  {
+   "secs": 5,
+   "set": "site_plot",
+   "camera": {
+    "target": "plot.tripod",
+    "from": [
+     -140,
+     7,
+     3.2
+    ],
+    "to": [
+     -130,
+     6.5,
+     3.0
+    ],
+    "lens": 30
+   },
+   "time": "dawn",
+   "labels": [
+    {
+     "text": "Concept",
+     "at": "plot",
+     "t0": 1.0,
+     "t1": 4.5
+    }
+   ]
+  },
+  {
+   "secs": 7,
+   "set": "office",
+   "camera": {
+    "preset": "office.desk"
+   },
+   "labels": [
+    {
+     "text": "Design",
+     "at": "laptop",
+     "t0": 1.0,
+     "t1": 6.5
+    }
+   ],
+   "people": [
+    {
+     "char": "engineer-male-office-rigged.fbx",
+     "at": "office.spot1",
+     "yaw": 120,
+     "anim": "Thinking.fbx"
+    }
+   ]
+  },
+  {
+   "secs": 7,
+   "set": "plant",
+   "camera": {
+    "target": "P-1A",
+    "from": [
+     -60,
+     7,
+     1.4
+    ],
+    "lens": 28,
+    "to": [
+     -80,
+     9,
+     9
+    ]
+   },
+   "target_end": "C-1.top"
+  },
+  {
+   "secs": 6,
+   "set": "meeting_room",
+   "camera": {
+    "preset": "meeting.wide"
+   },
+   "labels": [
+    {
+     "text": "HAZOP",
+     "at": "meeting.screen",
+     "t0": 1.0,
+     "t1": 5.5
+    }
+   ],
+   "people": [
+    {
+     "char": "engineer-male-office-rigged.fbx",
+     "at": "meeting.spot1",
+     "yaw": 100,
+     "anim": "Talking.fbx"
+    },
+    {
+     "char": "dcs-operator-female-rigged.fbx",
+     "at": "meeting.spot2",
+     "yaw": 250,
+     "anim": "Thinking.fbx"
+    }
+   ]
+  },
+  {
+   "secs": 5,
+   "set": "test_bench",
+   "camera": {
+    "preset": "bench.wide"
+   },
+   "labels": [
+    {
+     "text": "Procurement",
+     "at": "test_pump",
+     "t0": 0.8,
+     "t1": 4.5
+    }
+   ]
+  },
+  {
+   "secs": 6,
+   "set": "plant",
+   "camera": {
+    "target": "test_spool",
+    "from": [
+     -70,
+     10,
+     3
+    ],
+    "lens": 30,
+    "to": [
+     -85,
+     9,
+     3
+    ]
+   },
+   "labels": [
+    {
+     "text": "Construction",
+     "at": "test_spool",
+     "t0": 0.8,
+     "t1": 5.5
+    }
+   ],
+   "people": [
+    {
+     "char": "construction-worker-rigged.fbx",
+     "at": "test_spool+-3,-3.6,0",
+     "yaw": 0,
+     "anim": "Walking.fbx",
+     "walk_to": "test_spool+2,-3.6,0"
+    }
+   ]
+  },
+  {
+   "secs": 6,
+   "set": "control_room",
+   "camera": {
+    "preset": "ccr.operator"
+   },
+   "labels": [
+    {
+     "text": "Commissioning",
+     "at": "ccr.console",
+     "t0": 0.8,
+     "t1": 5.5
+    }
+   ],
+   "people": [
+    {
+     "char": "dcs-operator-female-rigged.fbx",
+     "at": "ccr.spot1",
+     "yaw": 150,
+     "anim": "Pointing.fbx"
+    }
+   ]
+  },
+  {
+   "secs": 5,
+   "set": "plant",
+   "camera": {
+    "target": "P-1A.PI",
+    "from": [
+     -70,
+     1.4,
+     1.3
+    ],
+    "lens": 45,
+    "to": [
+     -75,
+     1.1,
+     1.2
+    ]
+   },
+   "labels": [
+    {
+     "text": "Start-up",
+     "at": "P-1A.PI",
+     "t0": 0.8,
+     "t1": 4.5
+    }
+   ]
+  },
+  {
+   "secs": 9,
+   "set": "plant",
+   "camera": {
+    "target": "site",
+    "from": [
+     -80,
+     40,
+     10
+    ],
+    "lens": 26,
+    "to": [
+     -95,
+     62,
+     24
+    ]
+   },
+   "time": "dusk"
+  },
+  {
+   "secs": 6,
+   "set": "card",
+   "behind": "plant",
+   "title": "Plant Lifecycle Certification",
+   "sub": "hscrgroups.com",
+   "camera": {
+    "target": "site",
+    "from": [
+     -90,
+     45,
+     18
+    ],
+    "to": [
+     -96,
+     42.75,
+     18
+    ],
+    "lens": 30
+   },
+   "time": "dusk"
+  }
+ ],
+ "music": "calm_corporate"
+}

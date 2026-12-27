@@ -1,0 +1,126 @@
+{
+ "id": "X1",
+ "scope": "common",
+ "plant": "generic",
+ "title": "Pump cavitation from low NPSH",
+ "slug": "cavitation",
+ "version": 1,
+ "fps": 24,
+ "format": "16:9",
+ "voice": "am_michael",
+ "narration": "A reflux drum holds liquid at its boiling point, so only the height of liquid above the pump gives it suction head. If the drum is too low, the liquid flashes at the impeller, the bubbles collapse, and the pump cavitates: noise, vibration and falling flow. Raising the drum gives the margin the pump needs.",
+ "shots": [
+  {
+   "secs": 7,
+   "set": "plant",
+   "camera": {
+    "target": "V-1",
+    "from": [
+     -60,
+     14,
+     9.5
+    ],
+    "lens": 28,
+    "to": [
+     -75,
+     13,
+     9.0
+    ]
+   },
+   "title": "Pump cavitation from low NPSH",
+   "labels": [
+    {
+     "text": "NPSH available",
+     "at": "V-1",
+     "t0": 1.5,
+     "t1": 6.5
+    }
+   ]
+  },
+  {
+   "secs": 7,
+   "set": "plant",
+   "camera": {
+    "target": "P-1A.PI",
+    "from": [
+     90,
+     0.8,
+     1.22
+    ],
+    "to": [
+     100,
+     0.7,
+     1.2
+    ],
+    "lens": 55
+   },
+   "labels": [
+    {
+     "text": "Pressure fluctuating",
+     "at": "P-1A.PI",
+     "t0": 1,
+     "t1": 6.5
+    }
+   ]
+  },
+  {
+   "secs": 8,
+   "set": "plant",
+   "camera": {
+    "target": "P-1A.casing",
+    "from": [
+     -25,
+     3.2,
+     1.3
+    ],
+    "to": [
+     -35,
+     2.9,
+     1.2
+    ],
+    "lens": 35
+   },
+   "labels": [
+    {
+     "text": "NPSH required",
+     "at": "P-1A.suction",
+     "t0": 1,
+     "t1": 7.5
+    },
+    {
+     "text": "Cavitation",
+     "at": "P-1A.casing",
+     "t0": 4,
+     "t1": 7.5
+    }
+   ]
+  },
+  {
+   "secs": 7,
+   "set": "plant",
+   "camera": {
+    "target": "V-1",
+    "from": [
+     -85,
+     15,
+     9.0
+    ],
+    "lens": 28,
+    "to": [
+     -100,
+     17,
+     11.0
+    ]
+   },
+   "labels": [
+    {
+     "text": "Raise the drum",
+     "at": "V-1",
+     "t0": 1,
+     "t1": 6.5
+    }
+   ]
+  }
+ ],
+ "max_mb": 15
+}

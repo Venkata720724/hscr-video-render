@@ -1,0 +1,52 @@
+{
+ "id": "PH3",
+ "scope": "common",
+ "plant": "generic",
+ "title": "Phase 3: Detailed engineering and HAZOP",
+ "slug": "phase-opener",
+ "version": 1,
+ "fps": 24,
+ "format": "16:9",
+ "voice": "am_michael",
+ "narration": "Now every line, instrument and trip is defined. The P&IDs go to HAZOP, where the team asks what can go wrong, node by node. Actions are closed, and only then are the drawings issued for construction.",
+ "shots": [
+  {
+   "secs": 8,
+   "set": "meeting_room",
+   "camera": {
+    "preset": "meeting.screen"
+   },
+   "title": "Detailed engineering and HAZOP",
+   "sub": "Phase 3"
+  },
+  {
+   "secs": 8,
+   "set": "meeting_room",
+   "camera": {
+    "preset": "meeting.wide"
+   },
+   "people": [
+    {
+     "char": "engineer-male-office-rigged.fbx",
+     "at": "meeting.spot1",
+     "yaw": 100,
+     "anim": "Talking.fbx"
+    },
+    {
+     "char": "dcs-operator-female-rigged.fbx",
+     "at": "meeting.spot2",
+     "yaw": 250,
+     "anim": "Talking.fbx"
+    }
+   ]
+  },
+  {
+   "secs": 7,
+   "set": "office",
+   "camera": {
+    "preset": "office.screen"
+   }
+  }
+ ],
+ "max_mb": 15
+}

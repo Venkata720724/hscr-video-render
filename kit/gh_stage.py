@@ -1,0 +1,74 @@
+"""GitHub Actions stages for HSCR videos (the same steps as produce.py, split so many machines can render at once).
+
+  python gh_stage.py prep     --queue ../render/queue.txt --work W --assets A [--chunk 72] [--max-jobs 250]
+        check, narration (Kokoro), timing; writes W/<VID>/video.json, narration.wav, captions.srt, timing.json and prints the
+        render matrix (one job per shot part) to $GITHUB_OUTPUT as matrix=<json>
+  python gh_stage.py render   --vid F5 --shot 1 --frames 1-72 --work W --assets A --blender B
+        renders those frames of one shot into W/<VID>/shots/sKK/
+  python gh_stage.py assemble --vid F5 --work W --assets A --out O
+        labels, titles, HSCR logo, closing card, music, encode -> O/HSCR_<id>_<slug>_v<n>.mp4 (+ .srt)
+"""
+import os, sys, json, glob, argparse, subprocess
+KIT = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, KIT)
+import produce as P, validate
+
+def video_path(vid):
+    hits = glob.glob(os.path.join(KIT, "videos", "*", vid + ".json"))
+    if not hits: raise SystemExit(f"no video file for {vid}")
+    return hits[0]
+
+def prep(A):
+    ids = [l.split("#")[0].strip() for l in open(A.queue) if l.split("#")[0].strip()]
+    P.A_glob["assets"] = A.assets; jobs = []
+    for vid in ids:
+        video = json.load(open(video_path(vid))); wd = os.path.join(A.work, vid); os.makedirs(wd, exist_ok=True)
+        errs = validate.check(video)
+        if errs: raise SystemExit(f"{vid}: JSON problems:\n- " + "\n- ".join(errs))
+        timing, total = P.tts(video, wd)
+        shots_s = sum(float(s["secs"]) for s in video["shots"])
+        video["time_scale"] = max(0.6, min(1.8, total / shots_s)) if video.get("fit_to_voice", True) else 1.0
+        json.dump(video, open(os.path.join(wd, "video.json"), "w"), indent=1)
+        json.dump(timing, open(os.path.join(wd, "timing.json"), "w"))
+        P.srt(timing, os.path.join(wd, "captions.srt"))
+        fps = int(video.get("fps", 24))
+        for k, s in enumerate(video["shots"]):
+            n = int(round(float(s["secs"]) * video["time_scale"] * fps)); a = 1
+            while a <= n:
+                b = min(n, a + A.chunk - 1)
+                if n - b < A.chunk // 3: b = n                      # no tiny last part
+                jobs.append(dict(vid=vid, shot=k, frames=f"{a}-{b}", name=f"{vid}-s{k:02d}-{a:04d}")); a = b + 1
+        print(f"[prep] {vid}: narration {total:.1f} s, time scale {video['time_scale']:.2f}, {len(video['shots'])} shots")
+    if len(jobs) > A.max_jobs: raise SystemExit(f"{len(jobs)} render jobs: more than {A.max_jobs}; put fewer videos in the queue")
+    out = os.environ.get("GITHUB_OUTPUT")
+    line = "matrix=" + json.dumps(dict(include=jobs)) + "\n" + "vids=" + json.dumps(ids) + "\n"
+    if out: open(out, "a").write(line)
+    print(f"[prep] {len(jobs)} render jobs"); print(line)
+
+def render(A):
+    wd = os.path.join(A.work, A.vid); vjson = os.path.join(wd, "video.json")
+    env = dict(os.environ, HSCR_FRAMES=A.frames)
+    cmd = [A.blender, "-b", "--factory-startup", "-P", os.path.join(KIT, "render_shot.py"), "--", "--video", vjson, "--shot", str(A.shot),
+           "--out", os.path.join(wd, "shots"), "--assets", A.assets, "--mode", "final", "--cpu"] + (["--samples", A.samples] if A.samples else [])
+    r = subprocess.run(cmd, env=env, text=True, capture_output=True)
+    log = (r.stdout or "") + (r.stderr or ""); open(os.path.join(wd, f"render_s{A.shot:02d}_{A.frames}.log"), "w").write(log)
+    for l in log.splitlines():
+        if "[hscr]" in l or "Error" in l or "Traceback" in l or l.startswith("  File"): print(l)
+    a, b = [int(x) for x in A.frames.split("-")]; sd = os.path.join(wd, "shots", f"s{A.shot:02d}")
+    missing = [f for f in range(a, b + 1) if not os.path.exists(os.path.join(sd, f"f_{f:04d}.jpg")) or os.path.getsize(os.path.join(sd, f"f_{f:04d}.jpg")) == 0]
+    if r.returncode != 0 or missing: raise SystemExit(f"render failed: {len(missing)} frames missing\n" + log[-3000:])
+    for f in glob.glob(os.path.join(sd, "*.blend")): os.remove(f)      # keep the artifact small
+
+def assemble(A):
+    wd = os.path.join(A.work, A.vid); video = json.load(open(os.path.join(wd, "video.json")))
+    timing = [tuple(t) for t in json.load(open(os.path.join(wd, "timing.json")))]
+    P.A_glob["assets"] = A.assets
+    class O: pass
+    o = O(); o.mode = "final"; o.assets = A.assets
+    n = P.composite(video, wd, timing, o); mp4 = P.encode(video, wd, n, o, A.out); print("[assemble] DONE", mp4)
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(); ap.add_argument("stage"); ap.add_argument("--queue"); ap.add_argument("--work", required=True)
+    ap.add_argument("--assets", required=True); ap.add_argument("--vid"); ap.add_argument("--shot", type=int); ap.add_argument("--frames")
+    ap.add_argument("--blender", default="blender"); ap.add_argument("--samples"); ap.add_argument("--out", default="out")
+    ap.add_argument("--chunk", type=int, default=72); ap.add_argument("--max-jobs", dest="max_jobs", type=int, default=250)
+    A = ap.parse_args(); dict(prep=prep, render=render, assemble=assemble)[A.stage](A)

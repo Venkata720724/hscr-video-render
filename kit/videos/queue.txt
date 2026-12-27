@@ -1,0 +1,17 @@
+# videos to make, in order (path without .json, relative to this folder). Lines starting with # are skipped.
+common/F5
+common/P1
+common/P2
+common/C1
+nmp/C2
+common/PH1
+common/PH2
+common/PH3
+common/PH4
+common/PH5
+common/PH6
+common/PH7
+common/PH8
+common/F1
+common/F3
+common/X1

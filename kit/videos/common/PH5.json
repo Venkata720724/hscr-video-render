@@ -1,0 +1,80 @@
+{
+ "id": "PH5",
+ "scope": "common",
+ "plant": "generic",
+ "title": "Phase 5: Construction",
+ "slug": "phase-opener",
+ "version": 1,
+ "fps": 24,
+ "format": "16:9",
+ "voice": "am_michael",
+ "narration": "On site, foundations are poured, the columns are lifted into place, pipes are welded and tested, and cables are pulled. Quality is checked weld by weld and record by record.",
+ "shots": [
+  {
+   "secs": 8,
+   "set": "plant",
+   "camera": {
+    "target": "C-1.base",
+    "from": [
+     -60,
+     14,
+     3
+    ],
+    "lens": 28,
+    "to": [
+     -75,
+     12,
+     6
+    ]
+   },
+   "title": "Construction",
+   "sub": "Phase 5"
+  },
+  {
+   "secs": 8,
+   "set": "plant",
+   "camera": {
+    "target": "rack",
+    "from": [
+     -60,
+     26,
+     9
+    ],
+    "lens": 28,
+    "to": [
+     -80,
+     24,
+     10
+    ]
+   },
+   "people": [
+    {
+     "char": "construction-worker-rigged.fbx",
+     "at": "test_spool+-3,-3.6,0",
+     "yaw": 0,
+     "anim": "Walking.fbx",
+     "walk_to": "test_spool+2,-3.6,0"
+    }
+   ]
+  },
+  {
+   "secs": 7,
+   "set": "plant",
+   "camera": {
+    "target": "rack",
+    "from": [
+     -110,
+     30,
+     9
+    ],
+    "lens": 28,
+    "to": [
+     -80,
+     30,
+     10
+    ]
+   }
+  }
+ ],
+ "max_mb": 15
+}

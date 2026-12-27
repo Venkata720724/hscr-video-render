@@ -1,0 +1,128 @@
+# HSCR video render farm on free GitHub runners.
+# Starts when render/queue.txt changes (or by hand: Actions > Render videos > Run workflow).
+# 1 prep: narration and timing for each queued video, then the list of render jobs (one per shot part)
+# 2 render: every part on its own runner (up to 20 at once), Blender + Cycles on CPU
+# 3 assemble: labels, titles, HSCR logo, closing card, music; the finished MP4 is pushed to the `renders` branch
+name: Render videos
+on:
+  push:
+    branches: [main]
+    paths: [render/queue.txt]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: render
+  cancel-in-progress: false
+env:
+  PY: "3.13"
+  BPY: "5.3.0"
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      vids: ${{ steps.plan.outputs.vids }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PY }}" }
+      - name: Narration tools
+        run: |
+          exec > >(tee -a /tmp/job.log) 2>&1
+          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg > /dev/null
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "kokoro>=0.9" soundfile numpy pillow
+      - name: Narration, timing and job list
+        id: plan
+        run: set -o pipefail; python kit/gh_stage.py prep --queue render/queue.txt --work work --assets assets 2>&1 | tee -a /tmp/job.log
+      - uses: actions/upload-artifact@v4
+        with: { name: prep, path: work, retention-days: 5 }
+      - name: Log
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}", JOB_STATUS: "${{ job.status }}" }
+        run: bash tools/push_log.sh prep
+
+  render:
+    needs: prep
+    if: ${{ needs.prep.outputs.vids != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.prep.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PY }}" }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/pip, key: "pip-bpy-${{ env.BPY }}" }
+      - name: Blender (bpy) and the MakeHuman plugin
+        run: |
+          exec > >(tee -a /tmp/job.log) 2>&1
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 > /dev/null
+          pip install -q "bpy==${{ env.BPY }}" pillow numpy
+          EXT=$(python -c "import bpy;print(bpy.utils.user_resource('EXTENSIONS'))")/user_default
+          mkdir -p "$EXT" && git clone -q --depth 1 https://github.com/makehumancommunity/mpfb2.git /tmp/mpfb2 && cp -r /tmp/mpfb2/src/mpfb "$EXT/mpfb"
+          chmod +x tools/blender
+      - name: Unlock the licensed animations
+        env: { KEY: "${{ secrets.ASSETS_KEY }}" }
+        run: |
+          test -n "$KEY" || { echo "::error::The repository secret ASSETS_KEY is missing (Settings > Secrets and variables > Actions)" | tee -a /tmp/job.log; exit 1; }
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:KEY -in assets_enc/animations.tar.gz.enc | tar -xz -C assets || { echo "decrypt failed: check ASSETS_KEY" | tee -a /tmp/job.log; exit 1; }
+      - uses: actions/download-artifact@v4
+        with: { name: prep, path: work }
+      - name: Render ${{ matrix.vid }} shot ${{ matrix.shot }} frames ${{ matrix.frames }}
+        run: set -o pipefail; python kit/gh_stage.py render --vid ${{ matrix.vid }} --shot ${{ matrix.shot }} --frames ${{ matrix.frames }} --work work --assets assets --blender tools/blender 2>&1 | tee -a /tmp/job.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.name }}
+          path: work/${{ matrix.vid }}/shots
+          retention-days: 5
+          compression-level: 0
+      - name: Log
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}", JOB_STATUS: "${{ job.status }}" }
+        run: |
+          cat work/${{ matrix.vid }}/render_*.log >> /tmp/job.log 2>/dev/null || true
+          bash tools/push_log.sh render-${{ matrix.name }}
+
+  assemble:
+    needs: [prep, render]
+    if: ${{ always() && needs.prep.result == 'success' && needs.prep.outputs.vids != '[]' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        vid: ${{ fromJSON(needs.prep.outputs.vids) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PY }}" }
+      - name: Tools
+        run: |
+          exec > >(tee -a /tmp/job.log) 2>&1
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q soundfile numpy pillow
+      - uses: actions/download-artifact@v4
+        with: { name: prep, path: work }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "frames-${{ matrix.vid }}-*", path: "work/${{ matrix.vid }}/shots", merge-multiple: true }
+      - name: Assemble ${{ matrix.vid }}
+        run: set -o pipefail; python kit/gh_stage.py assemble --vid ${{ matrix.vid }} --work work --assets assets --out out 2>&1 | tee -a /tmp/job.log
+      - uses: actions/upload-artifact@v4
+        with: { name: "video-${{ matrix.vid }}", path: out, retention-days: 30 }
+      - name: Save the video to the renders branch
+        run: |
+          git config user.name "hscr-render-bot"; git config user.email "actions@users.noreply.github.com"
+          mkdir -p /tmp/o && cp out/* /tmp/o/
+          git fetch -q origin renders || true
+          if git rev-parse -q --verify origin/renders > /dev/null; then git checkout -q -B renders origin/renders; else git checkout -q --orphan renders; git rm -rq --cached . ; rm -rf ./* .github; fi
+          mkdir -p videos && cp /tmp/o/* videos/ && git add videos
+          git commit -qm "Render ${{ matrix.vid }} (${{ github.run_id }})" || exit 0
+          for i in 1 2 3 4 5; do git push -q origin renders && break; git pull -q --rebase origin renders; done
+      - name: Log
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}", JOB_STATUS: "${{ job.status }}" }
+        run: bash tools/push_log.sh assemble-${{ matrix.vid }}

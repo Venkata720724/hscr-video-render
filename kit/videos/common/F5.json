@@ -1,0 +1,208 @@
+{
+ "id": "F5",
+ "scope": "common",
+ "plant": "generic",
+ "title": "Line-up and start of a centrifugal pump",
+ "slug": "pump-start",
+ "version": 1,
+ "fps": 24,
+ "format": "16:9",
+ "voice": "am_michael",
+ "narration": "A centrifugal pump must never run dry. The suction is opened fully and the casing is vented until it is full of liquid. The discharge is only cracked open, so the motor starts at low power. After start, the discharge is opened slowly while the pressure is watched.",
+ "shots": [
+  {
+   "secs": 4.5,
+   "set": "plant",
+   "camera": {
+    "target": "P-1A",
+    "from": [
+     -60,
+     10,
+     2.2
+    ],
+    "lens": 28,
+    "to": [
+     -75,
+     8,
+     2.0
+    ]
+   },
+   "title": "Line-up and start of a centrifugal pump",
+   "people": [
+    {
+     "char": "operator-male-ppe",
+     "at": "P-1A+-4,-4,-0.6",
+     "yaw": 0,
+     "anim": "Walking.fbx",
+     "walk_to": "P-1A+-1.2,-0.3,-0.6"
+    }
+   ]
+  },
+  {
+   "secs": 4.5,
+   "set": "plant",
+   "camera": {
+    "target": "P-1A.suction_valve+0,0,0.5",
+    "from": [
+     -165,
+     3.6,
+     1.75
+    ],
+    "to": [
+     -150,
+     3.3,
+     1.7
+    ],
+    "lens": 35
+   },
+   "labels": [
+    {
+     "text": "Suction open",
+     "at": "P-1A.suction_valve",
+     "t0": 0.5,
+     "t1": 4.2
+    }
+   ],
+   "people": [
+    {
+     "char": "operator-male-ppe",
+     "at": "P-1A.suction_valve+0.9,-0.35,-0.6",
+     "anim": "Standing Idle.fbx",
+     "action": {
+      "turn_valve": "P-1A.suction_valve",
+      "t0": 0.4,
+      "t1": 4.2
+     }
+    }
+   ]
+  },
+  {
+   "secs": 3.9,
+   "set": "plant",
+   "camera": {
+    "target": "P-1A.casing",
+    "from": [
+     -150,
+     2.6,
+     1.4
+    ],
+    "lens": 35,
+    "to": [
+     -140,
+     2.3,
+     1.35
+    ]
+   },
+   "labels": [
+    {
+     "text": "Vent",
+     "at": "P-1A.vent",
+     "t0": 0.5,
+     "t1": 3.6
+    }
+   ]
+  },
+  {
+   "secs": 3.9,
+   "set": "plant",
+   "camera": {
+    "target": "P-1A.discharge+0,0,0.6",
+    "from": [
+     -30,
+     3.6,
+     2.4
+    ],
+    "lens": 35,
+    "to": [
+     -20,
+     3.2,
+     2.3
+    ]
+   },
+   "labels": [
+    {
+     "text": "Discharge cracked",
+     "at": "P-1A.discharge_valve",
+     "t0": 0.5,
+     "t1": 3.6
+    }
+   ],
+   "people": [
+    {
+     "char": "operator-male-ppe",
+     "at": "P-1A+1.2,0.4,-0.6",
+     "yaw": 90,
+     "anim": "Standing Idle.fbx"
+    }
+   ]
+  },
+  {
+   "secs": 3.9,
+   "set": "control_room",
+   "camera": {
+    "preset": "ccr.operator"
+   },
+   "people": [
+    {
+     "char": "dcs-operator-female",
+     "at": "ccr.spot1",
+     "yaw": 150,
+     "anim": "Pointing.fbx"
+    }
+   ]
+  },
+  {
+   "secs": 4.5,
+   "set": "plant",
+   "camera": {
+    "target": "P-1A.PI",
+    "from": [
+     -60,
+     1.0,
+     1.2
+    ],
+    "lens": 50,
+    "to": [
+     -70,
+     0.8,
+     1.15
+    ]
+   },
+   "labels": [
+    {
+     "text": "Discharge pressure",
+     "at": "P-1A.PI",
+     "t0": 0.7,
+     "t1": 4.2
+    }
+   ]
+  },
+  {
+   "secs": 4.5,
+   "set": "plant",
+   "camera": {
+    "target": "P-1B",
+    "from": [
+     -50,
+     7,
+     2.4
+    ],
+    "lens": 30,
+    "to": [
+     -70,
+     6.5,
+     2.6
+    ]
+   },
+   "labels": [
+    {
+     "text": "Standby in auto",
+     "at": "P-1B",
+     "t0": 0.7,
+     "t1": 4.2
+    }
+   ]
+  }
+ ],
+ "max_mb": 15
+}

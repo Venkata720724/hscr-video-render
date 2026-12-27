@@ -1,0 +1,66 @@
+{
+ "id": "PH8",
+ "scope": "common",
+ "plant": "generic",
+ "title": "Phase 8: Start-up and performance test",
+ "slug": "phase-opener",
+ "version": 1,
+ "fps": 24,
+ "format": "16:9",
+ "voice": "am_michael",
+ "narration": "The plant is brought up step by step to design rate. For three days it runs steadily while the team measures recovery, purity, steam and emissions against the guarantees. Then it is handed over.",
+ "shots": [
+  {
+   "secs": 8,
+   "set": "control_room",
+   "camera": {
+    "preset": "ccr.operator"
+   },
+   "people": [
+    {
+     "char": "engineer-male-office-rigged.fbx",
+     "at": "ccr.spot1",
+     "yaw": 150,
+     "anim": "Thinking.fbx"
+    }
+   ],
+   "title": "Start-up and performance test",
+   "sub": "Phase 8"
+  },
+  {
+   "secs": 8,
+   "set": "plant",
+   "camera": {
+    "target": "site",
+    "from": [
+     -80,
+     28,
+     9
+    ],
+    "to": [
+     -95,
+     32,
+     12
+    ],
+    "lens": 28
+   },
+   "time": "dusk"
+  },
+  {
+   "secs": 7,
+   "set": "office",
+   "camera": {
+    "preset": "office.desk"
+   },
+   "people": [
+    {
+     "char": "dcs-operator-female-rigged.fbx",
+     "at": "office.spot1",
+     "yaw": 120,
+     "anim": "Talking.fbx"
+    }
+   ]
+  }
+ ],
+ "max_mb": 15
+}

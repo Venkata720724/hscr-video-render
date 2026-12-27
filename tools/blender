@@ -1,0 +1,3 @@
+#!/bin/bash
+# Stand-in for the blender command when Blender is the pip module (bpy): blender -b --factory-startup -P script.py -- args
+while [ "$1" != "-P" ] && [ $# -gt 0 ]; do shift; done; shift; S="$1"; shift; exec python "$S" "$@"

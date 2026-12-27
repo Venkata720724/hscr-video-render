@@ -1,0 +1,295 @@
+{
+ "id": "C2",
+ "scope": "plant",
+ "plant": "nmp",
+ "title": "The plant: NMP recovery for a lithium-ion cell plant",
+ "slug": "the-plant",
+ "version": 1,
+ "fps": 24,
+ "format": "16:9",
+ "voice": "am_michael",
+ "narration": "In a lithium-ion cell plant, the cathode coating is a slurry made with a solvent called NMP. In the coating ovens the NMP evaporates and leaves with the hot exhaust air. NMP is expensive, and it must not reach the atmosphere, so this recovery system captures it. The hot exhaust first warms the air returning to the ovens. Then a cooling-water coil and a chilled-water coil cool it, and most of the NMP condenses. The cleaned air goes back to the ovens. A small bleed passes through a water scrubber before the stack. The condensate, NMP with some water, is collected in the crude NMP tank. Two columns under vacuum purify it. The first removes the water. The second distils battery-grade NMP, which is cooled, stored, and sent back to slurry mixing. This is the system your team will design, build and start up.",
+ "shots": [
+  {
+   "secs": 7,
+   "set": "plant",
+   "camera": {
+    "target": "coating_hall",
+    "from": [
+     -80,
+     40,
+     12
+    ],
+    "lens": 28,
+    "to": [
+     -85,
+     32,
+     10
+    ]
+   },
+   "title": "NMP recovery plant",
+   "sub": "LFP cell plant, route C"
+  },
+  {
+   "secs": 7,
+   "set": "plant",
+   "camera": {
+    "target": "coating_hall+-2,0,4",
+    "from": [
+     -70,
+     22,
+     6
+    ],
+    "lens": 28,
+    "to": [
+     -80,
+     18,
+     7
+    ]
+   },
+   "labels": [
+    {
+     "text": "Sealed coating hall",
+     "at": "coating_hall",
+     "t0": 1,
+     "t1": 6
+    },
+    {
+     "text": "Oven exhaust",
+     "at": "E-101+0,4,5",
+     "t0": 3,
+     "t1": 6.8
+    }
+   ]
+  },
+  {
+   "secs": 12,
+   "set": "plant",
+   "camera": {
+    "target": "E-101",
+    "from": [
+     -110,
+     14,
+     6
+    ],
+    "lens": 28,
+    "to": [
+     -70,
+     14,
+     6
+    ]
+   },
+   "target_end": "K-101B",
+   "labels": [
+    {
+     "text": "E-101",
+     "at": "E-101",
+     "t0": 0.5,
+     "t1": 4
+    },
+    {
+     "text": "E-102",
+     "at": "E-102",
+     "t0": 3,
+     "t1": 7
+    },
+    {
+     "text": "E-103",
+     "at": "E-103",
+     "t0": 5.5,
+     "t1": 9.5
+    },
+    {
+     "text": "K-101",
+     "at": "K-101B",
+     "t0": 8,
+     "t1": 11.5
+    }
+   ]
+  },
+  {
+   "secs": 8,
+   "set": "plant",
+   "camera": {
+    "target": "C-103",
+    "from": [
+     -120,
+     18,
+     8
+    ],
+    "lens": 28,
+    "to": [
+     -100,
+     16,
+     10
+    ]
+   },
+   "labels": [
+    {
+     "text": "C-103 scrubber",
+     "at": "C-103",
+     "t0": 1,
+     "t1": 7.5
+    }
+   ]
+  },
+  {
+   "secs": 6,
+   "set": "plant",
+   "camera": {
+    "target": "TK-101",
+    "from": [
+     -70,
+     16,
+     8
+    ],
+    "lens": 30,
+    "to": [
+     -80,
+     14,
+     7
+    ]
+   },
+   "labels": [
+    {
+     "text": "TK-101",
+     "at": "TK-101.roof",
+     "t0": 1,
+     "t1": 5.5
+    }
+   ]
+  },
+  {
+   "secs": 12,
+   "set": "plant",
+   "camera": {
+    "target": "C-101",
+    "from": [
+     -60,
+     28,
+     9
+    ],
+    "lens": 28,
+    "to": [
+     -100,
+     26,
+     12
+    ]
+   },
+   "labels": [
+    {
+     "text": "P-101",
+     "at": "P-101A",
+     "t0": 0.5,
+     "t1": 3.5
+    },
+    {
+     "text": "C-101",
+     "at": "C-101",
+     "t0": 2,
+     "t1": 7
+    },
+    {
+     "text": "E-107",
+     "at": "E-107",
+     "t0": 5,
+     "t1": 9
+    },
+    {
+     "text": "V-101",
+     "at": "V-101",
+     "t0": 7.5,
+     "t1": 11.5
+    }
+   ]
+  },
+  {
+   "secs": 10,
+   "set": "plant",
+   "camera": {
+    "target": "C-102",
+    "from": [
+     -60,
+     26,
+     10
+    ],
+    "lens": 28,
+    "to": [
+     -90,
+     24,
+     12
+    ]
+   },
+   "labels": [
+    {
+     "text": "C-102",
+     "at": "C-102",
+     "t0": 0.5,
+     "t1": 5
+    },
+    {
+     "text": "E-111",
+     "at": "E-111",
+     "t0": 4,
+     "t1": 8
+    },
+    {
+     "text": "TK-102",
+     "at": "TK-102.roof",
+     "t0": 6,
+     "t1": 9.5
+    }
+   ]
+  },
+  {
+   "secs": 8,
+   "set": "plant",
+   "camera": {
+    "target": "bund",
+    "from": [
+     -80,
+     30,
+     12
+    ],
+    "lens": 28,
+    "to": [
+     -100,
+     28,
+     12
+    ]
+   },
+   "labels": [
+    {
+     "text": "TK-102",
+     "at": "TK-102.roof",
+     "t0": 0.5,
+     "t1": 4
+    },
+    {
+     "text": "TK-103",
+     "at": "TK-103.roof",
+     "t0": 3.5,
+     "t1": 7.5
+    }
+   ]
+  },
+  {
+   "secs": 6,
+   "set": "plant",
+   "camera": {
+    "target": "site",
+    "from": [
+     -80,
+     70,
+     30
+    ],
+    "lens": 26,
+    "to": [
+     -90,
+     80,
+     36
+    ]
+   }
+  }
+ ]
+}

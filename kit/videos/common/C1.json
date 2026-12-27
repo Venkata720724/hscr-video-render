@@ -1,0 +1,142 @@
+{
+ "id": "C1",
+ "scope": "common",
+ "plant": "generic",
+ "title": "How the certification works",
+ "slug": "how-it-works",
+ "version": 1,
+ "fps": 24,
+ "format": "16:9",
+ "voice": "am_michael",
+ "narration": "You choose one role in the project team. The other roles work beside you and send you their documents as the project moves. Each deliverable you build uses their numbers, and yours feed theirs. When your document is ready, you issue it for review. Reviewers return comments, exactly as on a real project: what is wrong, and where. You answer each comment, revise, and issue again until it is approved. First you work the project with guidance. Then you work it again on your own, with new numbers. Complete both, and you earn the certificate for your role.",
+ "shots": [
+  {
+   "secs": 8,
+   "set": "office",
+   "camera": {
+    "preset": "office.desk"
+   },
+   "title": "How the certification works",
+   "people": [
+    {
+     "char": "engineer-male-office-rigged.fbx",
+     "at": "office.spot1",
+     "yaw": 120,
+     "anim": "Thinking.fbx"
+    }
+   ]
+  },
+  {
+   "secs": 9,
+   "set": "office",
+   "camera": {
+    "preset": "office.screen"
+   },
+   "labels": [
+    {
+     "text": "Inputs from other roles",
+     "at": "office_monitor",
+     "t0": 1,
+     "t1": 8
+    }
+   ]
+  },
+  {
+   "secs": 10,
+   "set": "office",
+   "camera": {
+    "preset": "office.laptop"
+   },
+   "labels": [
+    {
+     "text": "Your role",
+     "at": "laptop",
+     "t0": 1,
+     "t1": 4.5
+    },
+    {
+     "text": "Issue for review",
+     "at": "laptop",
+     "t0": 5,
+     "t1": 9.5
+    }
+   ]
+  },
+  {
+   "secs": 10,
+   "set": "meeting_room",
+   "camera": {
+    "preset": "meeting.wide"
+   },
+   "labels": [
+    {
+     "text": "Comments",
+     "at": "meeting.screen",
+     "t0": 1,
+     "t1": 5
+    },
+    {
+     "text": "Rev B",
+     "at": "meeting.screen",
+     "t0": 5.5,
+     "t1": 9.5
+    }
+   ],
+   "people": [
+    {
+     "char": "dcs-operator-female-rigged.fbx",
+     "at": "meeting.spot1",
+     "yaw": 100,
+     "anim": "Talking.fbx"
+    }
+   ]
+  },
+  {
+   "secs": 9,
+   "set": "office",
+   "camera": {
+    "preset": "office.laptop"
+   },
+   "labels": [
+    {
+     "text": "Guided run",
+     "at": "laptop",
+     "t0": 1,
+     "t1": 4.5
+    },
+    {
+     "text": "Assessed run",
+     "at": "laptop",
+     "t0": 5,
+     "t1": 8.5
+    }
+   ]
+  },
+  {
+   "secs": 6,
+   "set": "office",
+   "camera": {
+    "preset": "office.screen"
+   },
+   "labels": [
+    {
+     "text": "Approved",
+     "at": "office_monitor",
+     "t0": 1,
+     "t1": 5.5
+    }
+   ]
+  },
+  {
+   "secs": 6,
+   "set": "card",
+   "behind": "office",
+   "title": "Plant Lifecycle Certification",
+   "sub": "hscrgroups.com",
+   "camera": {
+    "preset": "office.desk"
+   },
+   "time": "dusk"
+  }
+ ]
+}

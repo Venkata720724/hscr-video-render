@@ -1,0 +1,120 @@
+{
+ "id": "F3",
+ "scope": "common",
+ "plant": "generic",
+ "title": "Instrument loop check",
+ "slug": "loop-check",
+ "version": 1,
+ "fps": 24,
+ "format": "16:9",
+ "voice": "am_michael",
+ "narration": "Every instrument loop is checked from the field to the control room. The technician injects known signals, and the control room confirms the reading at each point. A loop passes only if every point is within the acceptance limit. Then the check sheet is signed.",
+ "shots": [
+  {
+   "secs": 8,
+   "set": "plant",
+   "camera": {
+    "target": "P-2A",
+    "from": [
+     -50,
+     5,
+     1.7
+    ],
+    "lens": 32,
+    "to": [
+     -65,
+     4,
+     1.6
+    ]
+   },
+   "title": "Instrument loop check",
+   "labels": [
+    {
+     "text": "4-20 mA",
+     "at": "P-2A+0,0,0.6",
+     "t0": 2,
+     "t1": 7.5
+    }
+   ],
+   "people": [
+    {
+     "char": "field_technician_with_tablet.zip",
+     "at": "P-2A+1.2,-1.2,-0.6",
+     "yaw": 120
+    }
+   ]
+  },
+  {
+   "secs": 7,
+   "set": "plant",
+   "camera": {
+    "target": "P-2A",
+    "from": [
+     -70,
+     3,
+     1.4
+    ],
+    "lens": 40,
+    "to": [
+     -75,
+     2.4,
+     1.3
+    ]
+   },
+   "labels": [
+    {
+     "text": "12 mA = 50%",
+     "at": "P-2A+0,0,0.6",
+     "t0": 1,
+     "t1": 6.5
+    }
+   ],
+   "people": [
+    {
+     "char": "field_technician_with_tablet.zip",
+     "at": "P-2A+1.2,-1.2,-0.6",
+     "yaw": 120
+    }
+   ]
+  },
+  {
+   "secs": 7,
+   "set": "control_room",
+   "camera": {
+    "preset": "ccr.operator"
+   },
+   "labels": [
+    {
+     "text": "12 mA = 50%",
+     "at": "ccr.console",
+     "t0": 1,
+     "t1": 6.5
+    }
+   ],
+   "people": [
+    {
+     "char": "engineer-male-office-rigged.fbx",
+     "at": "ccr.spot1",
+     "yaw": 150,
+     "anim": "Pointing.fbx"
+    }
+   ]
+  },
+  {
+   "secs": 7,
+   "set": "control_room",
+   "camera": {
+    "preset": "ccr.screens"
+   },
+   "labels": [
+    {
+     "text": "Within limit",
+     "at": "ccr.console",
+     "t0": 1,
+     "t1": 6.5
+    }
+   ]
+  }
+ ],
+ "max_mb": 15
+}

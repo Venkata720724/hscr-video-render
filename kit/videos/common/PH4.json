@@ -1,0 +1,46 @@
+{
+ "id": "PH4",
+ "scope": "common",
+ "plant": "generic",
+ "title": "Phase 4: Procurement and factory testing",
+ "slug": "phase-opener",
+ "version": 1,
+ "fps": 24,
+ "format": "16:9",
+ "voice": "am_michael",
+ "narration": "Equipment is ordered from vendors. Their drawings are reviewed, and before anything ships, the team witnesses the factory tests: pumps on the test bench, the control system on the test floor.",
+ "shots": [
+  {
+   "secs": 8,
+   "set": "test_bench",
+   "camera": {
+    "preset": "bench.wide"
+   },
+   "title": "Procurement and factory testing",
+   "sub": "Phase 4"
+  },
+  {
+   "secs": 8,
+   "set": "test_bench",
+   "camera": {
+    "preset": "bench.pump"
+   }
+  },
+  {
+   "secs": 7,
+   "set": "test_bench",
+   "camera": {
+    "preset": "bench.panel"
+   },
+   "people": [
+    {
+     "char": "operator-male-ppe-rigged.fbx",
+     "at": "test_bench.spot3",
+     "yaw": 143,
+     "anim": "Talking.fbx"
+    }
+   ]
+  }
+ ],
+ "max_mb": 15
+}

@@ -1,0 +1,73 @@
+{
+ "id": "PH1",
+ "scope": "common",
+ "plant": "generic",
+ "title": "Phase 1: Concept and feasibility",
+ "slug": "phase-opener",
+ "version": 1,
+ "fps": 24,
+ "format": "16:9",
+ "voice": "am_michael",
+ "narration": "Every project starts with questions: how much product, which process route, what will it cost, and is it worth it. In this phase the team fixes the basis, compares routes, identifies the major hazards, and takes the go or no-go decision to the board.",
+ "shots": [
+  {
+   "secs": 8,
+   "set": "site_plot",
+   "camera": {
+    "target": "plot.tripod",
+    "from": [
+     -110,
+     9,
+     1.8
+    ],
+    "to": [
+     -100,
+     8,
+     1.7
+    ],
+    "lens": 32
+   },
+   "time": "day",
+   "people": [
+    {
+     "char": "surveyors-team.zip",
+     "at": "plot.spot1",
+     "yaw": 300
+    }
+   ],
+   "title": "Concept and feasibility",
+   "sub": "Phase 1"
+  },
+  {
+   "secs": 8,
+   "set": "meeting_room",
+   "camera": {
+    "preset": "meeting.wide"
+   },
+   "people": [
+    {
+     "char": "engineer-male-office-rigged.fbx",
+     "at": "meeting.spot1",
+     "yaw": 100,
+     "anim": "Talking.fbx"
+    }
+   ]
+  },
+  {
+   "secs": 7,
+   "set": "meeting_room",
+   "camera": {
+    "preset": "meeting.wide"
+   },
+   "people": [
+    {
+     "char": "dcs-operator-female-rigged.fbx",
+     "at": "meeting.spot1",
+     "yaw": 100,
+     "anim": "Thinking.fbx"
+    }
+   ]
+  }
+ ],
+ "max_mb": 15
+}

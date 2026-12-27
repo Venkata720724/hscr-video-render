@@ -1,0 +1,57 @@
+{
+ "id": "PH2",
+ "scope": "common",
+ "plant": "generic",
+ "title": "Phase 2: Basic engineering",
+ "slug": "phase-opener",
+ "version": 1,
+ "fps": 24,
+ "format": "16:9",
+ "voice": "am_michael",
+ "narration": "With the route chosen, the process engineer turns it into a flowsheet: block flow diagram, heat and mass balance, process flow diagram, equipment sizing, line sizing and the first P&IDs. Every other discipline starts from these numbers.",
+ "shots": [
+  {
+   "secs": 8,
+   "set": "office",
+   "camera": {
+    "preset": "office.desk"
+   },
+   "people": [
+    {
+     "char": "engineer-male-office-rigged.fbx",
+     "at": "office.spot1",
+     "yaw": 120,
+     "anim": "Thinking.fbx"
+    }
+   ],
+   "title": "Basic engineering",
+   "sub": "Phase 2"
+  },
+  {
+   "secs": 7,
+   "set": "office",
+   "camera": {
+    "preset": "office.screen"
+   }
+  },
+  {
+   "secs": 8,
+   "set": "plant",
+   "camera": {
+    "target": "C-1",
+    "from": [
+     -70,
+     30,
+     8
+    ],
+    "lens": 28,
+    "to": [
+     -80,
+     24,
+     9
+    ]
+   }
+  }
+ ],
+ "max_mb": 15
+}

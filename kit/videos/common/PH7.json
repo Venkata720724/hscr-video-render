@@ -1,0 +1,68 @@
+{
+ "id": "PH7",
+ "scope": "common",
+ "plant": "generic",
+ "title": "Phase 7: Commissioning",
+ "slug": "phase-opener",
+ "version": 1,
+ "fps": 24,
+ "format": "16:9",
+ "voice": "am_michael",
+ "narration": "Utilities come first: power, instrument air, nitrogen, cooling water and steam. Motors are tested, pumps run on water, and the columns are proven under vacuum. Then the first process fluid is introduced.",
+ "shots": [
+  {
+   "secs": 8,
+   "set": "control_room",
+   "camera": {
+    "preset": "ccr.wide"
+   },
+   "people": [
+    {
+     "char": "dcs-operator-female-rigged.fbx",
+     "at": "ccr.spot1",
+     "yaw": 160,
+     "anim": "Standing Idle.fbx"
+    }
+   ],
+   "title": "Commissioning",
+   "sub": "Phase 7"
+  },
+  {
+   "secs": 8,
+   "set": "plant",
+   "camera": {
+    "target": "P-2A",
+    "from": [
+     -60,
+     6,
+     1.8
+    ],
+    "lens": 32,
+    "to": [
+     -80,
+     5,
+     1.6
+    ]
+   }
+  },
+  {
+   "secs": 7,
+   "set": "plant",
+   "camera": {
+    "target": "C-1",
+    "from": [
+     -70,
+     24,
+     5
+    ],
+    "lens": 28,
+    "to": [
+     -85,
+     22,
+     10
+    ]
+   }
+  }
+ ],
+ "max_mb": 15
+}
