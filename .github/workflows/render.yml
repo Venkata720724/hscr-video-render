@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "${{ env.PY }}" }
+        with: { python-version: "3.12" }          # Kokoro (the narration voice) supports Python 3.9-3.12
       - name: Narration tools
         run: |
           exec > >(tee -a /tmp/job.log) 2>&1
