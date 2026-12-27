@@ -1,0 +1,18 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+F5: JSON problems:
+- shot 0: 'operator-male-ppe' has no hard hat: not allowed in the plant (PPE)
+- shot 1: 'operator-male-ppe' has no hard hat: not allowed in the plant (PPE)
+- shot 3: 'operator-male-ppe' has no hard hat: not allowed in the plant (PPE)
+status: failure
