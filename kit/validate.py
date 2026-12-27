@@ -15,7 +15,8 @@ STATIC = {"nuclear_report_engineer.zip", "field_technician_with_tablet.zip", "or
 ANIMS = {"Walking.fbx", "Standing Idle.fbx", "Pointing.fbx", "Talking.fbx", "Thinking.fbx", "Head Nod Yes.fbx", "Talking On A Cell Phone.fbx",
          "Picking Up.fbx", "Kneeling Idle.fbx", "Climbing Ladder.fbx", "Shaking Hands 2.fbx"}     # standing animations only: people cannot sit on chairs
 OUTDOOR_OK = {"construction-worker-rigged.fbx", "nuclear_report_engineer.zip", "field_technician_with_tablet.zip", "orange_high-visibility_safety_gear.glb",
-              "construction_worker_in_high_visibility.glb", "firefighter_in_turnout_gear.glb", "surveyors-team.zip"}   # PPE in the plant
+              "construction_worker_in_high_visibility.glb", "firefighter_in_turnout_gear.glb", "surveyors-team.zip",
+              "operator-male-ppe", "operator-female-ppe", "engineer-male-site", "hse-officer-male"}   # PPE in the plant
 
 def tags_for(video, st):
     return TAGS.get("plant:" + video.get("plant", "generic"), {}) if st == "plant" else TAGS.get(st, {})
