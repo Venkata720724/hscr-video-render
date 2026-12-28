@@ -1,6 +1,7 @@
 # One video id per line. Saving a change here starts the run.
 # "mode: check" renders one still + clash report per shot to the checks branch (no video).
 mode: check
+F5
 P1
 P2
 P3
