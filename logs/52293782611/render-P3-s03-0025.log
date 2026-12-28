@@ -1,0 +1,52 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+[hscr] operator-male-ppe: lifted 48 mm so the boots stand on the floor
+[hscr] camera re-aimed to keep people in frame (distance x1.25, aim 35% toward people)
+[hscr] camera re-aimed to keep people in frame (distance x1.0, aim 35% toward people)
+[hscr] WARNING: no clear view found for camera [47, 2.375, 1.5]
+[hscr] WARNING: no clear view found for camera [47, 2.375, 1.5]
+[hscr] clash check: 0 static, 0 people, 0 camera
+05:11.495  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s03/f_0025.jpg'
+07:10.793  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s03/f_0026.jpg'
+09:10.224  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s03/f_0027.jpg'
+11:09.630  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s03/f_0028.jpg'
+13:08.920  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s03/f_0029.jpg'
+15:08.042  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s03/f_0030.jpg'
+17:07.123  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s03/f_0031.jpg'
+19:06.050  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s03/f_0032.jpg'
+21:05.295  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s03/f_0033.jpg'
+23:04.259  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s03/f_0034.jpg'
+25:03.710  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s03/f_0035.jpg'
+27:04.089  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s03/f_0036.jpg'
+29:03.516  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s03/f_0037.jpg'
+31:03.170  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s03/f_0038.jpg'
+33:02.731  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s03/f_0039.jpg'
+35:01.797  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s03/f_0040.jpg'
+37:00.972  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s03/f_0041.jpg'
+39:00.203  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s03/f_0042.jpg'
+40:59.272  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s03/f_0043.jpg'
+42:58.535  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s03/f_0044.jpg'
+44:57.656  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s03/f_0045.jpg'
+46:56.422  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s03/f_0046.jpg'
+48:55.067  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s03/f_0047.jpg'
+50:54.166  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s03/f_0048.jpg'
+FBX version: 7700
+[hscr] operator-male-ppe: lifted 48 mm so the boots stand on the floor
+[hscr] camera re-aimed to keep people in frame (distance x1.25, aim 35% toward people)
+[hscr] camera re-aimed to keep people in frame (distance x1.0, aim 35% toward people)
+[hscr] WARNING: no clear view found for camera [47, 2.375, 1.5]
+[hscr] WARNING: no clear view found for camera [47, 2.375, 1.5]
+[hscr] clash check: 0 static, 0 people, 0 camera
+Info: Saved as "s03.blend"
+status: success
