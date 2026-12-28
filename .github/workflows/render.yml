@@ -119,7 +119,7 @@ jobs:
       - name: Save the video to the renders branch
         run: |
           git config user.name "hscr-render-bot"; git config user.email "actions@users.noreply.github.com"
-          mkdir -p /tmp/o && cp out/* /tmp/o/
+          mkdir -p /tmp/o && cp out/* /tmp/o/ && cp -r tools /tmp/tools
           git fetch -q origin renders || true
           if git rev-parse -q --verify origin/renders > /dev/null; then git checkout -q -B renders origin/renders; else git checkout -q --orphan renders; git rm -rq --cached . ; rm -rf ./* .github; fi
           mkdir -p videos && cp /tmp/o/* videos/ && git add videos
@@ -128,4 +128,4 @@ jobs:
       - name: Log
         if: always()
         env: { GH_TOKEN: "${{ github.token }}", JOB_STATUS: "${{ job.status }}" }
-        run: bash tools/push_log.sh assemble-${{ matrix.vid }}
+        run: bash /tmp/tools/push_log.sh assemble-${{ matrix.vid }} || bash tools/push_log.sh assemble-${{ matrix.vid }}

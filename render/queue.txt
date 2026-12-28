@@ -1,3 +1,18 @@
 # One video id per line (see kit/docs/VIDEO_CARDS.md). Saving a change here starts the render.
+# Release 1 (16 videos)
+P1
+P2
+C1
+PH1
+PH2
+PH3
+PH4
+PH5
+PH6
+PH7
+PH8
+F1
+F3
 F5
-# pilot run 5
+X1
+C2

@@ -22,7 +22,7 @@ PRESETS = {
   "engineer-male-office": dict(body=dict(gender=1.0, age=0.55, muscle=0.45, weight=0.6, height=0.55, african=0.3, asian=0.45, caucasian=0.25),
                               skin=(0.25, 0.14, 0.088), top=(0.50, 0.62, 0.78), bottom=GREY, hat=None, vest=None, glasses=False, gloves=False, feet="shoe", hair="crop", tape=False),
   "dcs-operator-female": dict(body=dict(gender=0.0, age=0.4, muscle=0.45, weight=0.5, height=0.62, african=0.3, asian=0.45, caucasian=0.25),
-                              skin=(0.27, 0.15, 0.095), top=NAVY, bottom=(0.05, 0.05, 0.06), hat=None, vest=None, glasses=False, gloves=False, feet="shoe", hair="pony", tape=False),
+                              skin=(0.27, 0.15, 0.095), top=NAVY, bottom=(0.05, 0.05, 0.06), hat=None, vest=None, glasses=False, gloves=False, feet="shoe", hair="bun", tape=False),
   "lab-chemist-female":  dict(body=dict(gender=0.0, age=0.5, muscle=0.45, weight=0.5, height=0.5, african=0.3, asian=0.45, caucasian=0.25),
                               skin=(0.26, 0.145, 0.09), top=(0.45, 0.30, 0.40), bottom=(0.06, 0.06, 0.08), hat=None, vest=None, glasses=True, gloves=False, feet="shoe", hair="bun", tape=False, coat=True),
 }
