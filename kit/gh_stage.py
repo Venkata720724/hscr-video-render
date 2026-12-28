@@ -41,10 +41,10 @@ def prep(A):
                 n = int(round(float(s["secs"]) * video["time_scale"] * fps)); jobs.append(dict(vid=vid, shot=k, frames=f"check{max(1, n // 2)}", name=f"{vid}-s{k:02d}-check"))
             print(f"[prep] {vid}: CHECK run, {len(video['shots'])} shots"); continue
         for k, s in enumerate(video["shots"]):
-            n = int(round(float(s["secs"]) * video["time_scale"] * fps)); a = 1
+            n = int(round(float(s["secs"]) * video["time_scale"] * fps)); a = 1; ch = int(video.get("chunk", A.chunk))   # a video can ask for smaller parts (finishes sooner)
             while a <= n:
-                b = min(n, a + A.chunk - 1)
-                if n - b < A.chunk // 3: b = n                      # no tiny last part
+                b = min(n, a + ch - 1)
+                if n - b < ch // 3: b = n                           # no tiny last part
                 jobs.append(dict(vid=vid, shot=k, frames=f"{a}-{b}", name=f"{vid}-s{k:02d}-{a:04d}")); a = b + 1
         print(f"[prep] {vid}: narration {total:.1f} s, time scale {video['time_scale']:.2f}, {len(video['shots'])} shots")
     if len(jobs) > A.max_jobs: raise SystemExit(f"{len(jobs)} render jobs: more than {A.max_jobs}; put fewer videos in the queue")
