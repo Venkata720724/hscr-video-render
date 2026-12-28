@@ -1,0 +1,54 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+[hscr] engineer-male-site: lifted 36 mm so the boots stand on the floor
+[hscr] hse-officer-male: lifted 40 mm so the boots stand on the floor
+[hscr] operator-female-ppe: lifted 34 mm so the boots stand on the floor
+[hscr] camera moved for a clear view: azimuth -120 -> -90, height 2.2 -> 2.2
+[hscr] camera moved for a clear view: azimuth -110 -> -90, height 2.0 -> 2.0
+[hscr] clash check: 0 static, 0 people, 0 camera
+01:39.514  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s00/f_0049.jpg'
+02:37.519  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s00/f_0050.jpg'
+03:36.002  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s00/f_0051.jpg'
+04:35.578  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s00/f_0052.jpg'
+05:36.423  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s00/f_0053.jpg'
+06:36.335  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s00/f_0054.jpg'
+07:35.572  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s00/f_0055.jpg'
+08:37.467  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s00/f_0056.jpg'
+09:38.182  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s00/f_0057.jpg'
+10:38.963  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s00/f_0058.jpg'
+11:40.268  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s00/f_0059.jpg'
+12:40.883  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s00/f_0060.jpg'
+13:41.988  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s00/f_0061.jpg'
+14:42.823  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s00/f_0062.jpg'
+15:43.276  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s00/f_0063.jpg'
+16:43.102  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s00/f_0064.jpg'
+17:44.141  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s00/f_0065.jpg'
+18:44.863  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s00/f_0066.jpg'
+19:44.608  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s00/f_0067.jpg'
+20:43.892  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s00/f_0068.jpg'
+21:44.210  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s00/f_0069.jpg'
+22:42.826  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s00/f_0070.jpg'
+23:40.688  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s00/f_0071.jpg'
+24:40.178  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s00/f_0072.jpg'
+FBX version: 7700
+[hscr] engineer-male-site: lifted 36 mm so the boots stand on the floor
+FBX version: 7700
+[hscr] hse-officer-male: lifted 40 mm so the boots stand on the floor
+FBX version: 7700
+[hscr] operator-female-ppe: lifted 34 mm so the boots stand on the floor
+[hscr] camera moved for a clear view: azimuth -120 -> -90, height 2.2 -> 2.2
+[hscr] camera moved for a clear view: azimuth -110 -> -90, height 2.0 -> 2.0
+[hscr] clash check: 0 static, 0 people, 0 camera
+Info: Saved as "s00.blend"
+status: success
