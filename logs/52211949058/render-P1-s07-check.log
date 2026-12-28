@@ -1,0 +1,18 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+[hscr] seated dcs-operator-female: hips moved -29 cm onto the seat
+[hscr] clash check: 0 static, 1 people, 0 camera
+[hscr]   people: {'frame': 1, 'person': 'dcs-operator-female', 'part': 'coverall', 'object': 'ch1_seat', 'depth_mm': 40}
+[check] done out/checks/P1_s07 still rc 0
+status: success
