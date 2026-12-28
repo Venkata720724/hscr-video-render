@@ -1,0 +1,5 @@
+[hscr] WARNING: handwheel at 1.53 m is out of comfortable reach
+[hscr] camera moved for a clear view: azimuth -30 -> -75, height 1.7 -> 1.7
+[hscr] camera moved for a clear view: azimuth -30 -> -75, height 1.7 -> 1.7
+[hscr] clash check: 0 static, 1 people, 0 camera
+[hscr]   people: {'frame': 1, 'person': 'operator-male-ppe', 'part': 'boot_L', 'object': 'P-1A_plinth', 'depth_mm': 78}

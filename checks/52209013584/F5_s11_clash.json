@@ -1,0 +1,13 @@
+{
+ "static": [],
+ "people": [
+  {
+   "frame": 1,
+   "person": "operator-male-ppe",
+   "part": "boot_L",
+   "object": "P-1A_plinth",
+   "depth_mm": 78
+  }
+ ],
+ "camera": []
+}
