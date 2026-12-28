@@ -1,0 +1,19 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+[hscr] operator-male-ppe: lifted 48 mm so the boots stand on the floor
+[hscr] WARNING: no clear view found for camera [-20, 2.6, 1.55]
+[hscr] WARNING: no clear view found for camera [-20, 2.6, 1.55]
+[hscr] clash check: 0 static, 0 people, 0 camera
+[check] done out/checks/P3_s03 still rc 0
+status: success
