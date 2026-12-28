@@ -1,0 +1,59 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+[hscr] seated hse-officer-meeting: hips moved -30 cm onto the seat
+[hscr] seated engineer-male-office: hips moved -33 cm onto the seat
+[hscr] seated engineer-male-meeting: hips moved -34 cm onto the seat
+[hscr] seated engineer-female-office: hips moved -20 cm onto the seat
+[hscr] seated dcs-operator-female: hips moved -24 cm onto the seat
+[hscr] seated lab-chemist-female: hips moved -20 cm onto the seat
+[hscr] clash check: 0 static, 0 people, 0 camera
+04:07.102  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s02/f_0025.jpg'
+06:55.044  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s02/f_0026.jpg'
+09:45.195  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s02/f_0027.jpg'
+12:36.887  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s02/f_0028.jpg'
+15:29.248  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s02/f_0029.jpg'
+18:21.135  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s02/f_0030.jpg'
+21:16.083  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s02/f_0031.jpg'
+24:09.852  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s02/f_0032.jpg'
+27:02.702  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s02/f_0033.jpg'
+29:55.840  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s02/f_0034.jpg'
+32:46.407  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s02/f_0035.jpg'
+35:36.609  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s02/f_0036.jpg'
+38:27.651  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s02/f_0037.jpg'
+41:20.594  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s02/f_0038.jpg'
+44:13.605  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s02/f_0039.jpg'
+47:04.415  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s02/f_0040.jpg'
+49:55.251  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s02/f_0041.jpg'
+52:47.618  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s02/f_0042.jpg'
+55:40.796  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s02/f_0043.jpg'
+58:31.875  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s02/f_0044.jpg'
+01:01:24.312  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s02/f_0045.jpg'
+01:04:17.542  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s02/f_0046.jpg'
+01:07:10.635  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s02/f_0047.jpg'
+01:10:02.911  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P3/shots/s02/f_0048.jpg'
+FBX version: 7700
+[hscr] seated hse-officer-meeting: hips moved -30 cm onto the seat
+FBX version: 7700
+[hscr] seated engineer-male-office: hips moved -33 cm onto the seat
+FBX version: 7700
+[hscr] seated engineer-male-meeting: hips moved -34 cm onto the seat
+FBX version: 7700
+[hscr] seated engineer-female-office: hips moved -20 cm onto the seat
+FBX version: 7700
+[hscr] seated dcs-operator-female: hips moved -24 cm onto the seat
+FBX version: 7700
+[hscr] seated lab-chemist-female: hips moved -20 cm onto the seat
+[hscr] clash check: 0 static, 0 people, 0 camera
+Info: Saved as "s02.blend"
+status: success
