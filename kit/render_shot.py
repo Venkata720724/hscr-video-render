@@ -109,8 +109,12 @@ for i, p in enumerate(shot.get("people", [])):
                 Wm = arm.matrix_world; head_ = Wm @ arm.data.bones["mixamorig:Head"].head_local
                 right_ = (Wm.to_3x3() @ V((-1, 0, 0))).normalized(); fwd_ = (Wm.to_3x3() @ V((0, -1, 0))).normalized()
                 PA.reach(arm, head_ + right_ * 0.11 + fwd_ * 0.06 - V((0, 0, 0.02)), act.get("t0", 0.3), secs + 1, fps_, "R", ease=0.6)
+            elif kind == "calibrator":                      # loop calibrator held in the left hand at chest height, read while the right hand works
+                cal = H.calibrator_prop(f"p{i}", Mt); PA.hold(arm, cal, "L", (0.02, 0.08, 0.0), (0, 0, math.radians(90)))
+                fwd_ = arm.matrix_world.to_3x3() @ V((0, -1, 0)); chest = arm.matrix_world.translation + V((0, 0, 1.15)) + fwd_ * 0.3
+                PA.reach(arm, chest + (arm.matrix_world.to_3x3() @ V((0.1, 0, 0))), 0.0, secs + 1, fps_, "L", ease=0.01)
             elif kind == "clipboard":
-                cb = H.clipboard_prop(f"p{i}", Mt); PA.hold(arm, cb, "L", (0.02, 0.1, 0.0), (0, 0, math.radians(90)))
+                cb = H.clipboard_prop(f"p{i}", Mt, act.get("sheet", "checklist")); PA.hold(arm, cb, "L", (0.02, 0.1, 0.0), (0, 0, math.radians(90)))
                 fwd_ = arm.matrix_world.to_3x3() @ V((0, -1, 0)); chest = arm.matrix_world.translation + V((0, 0, 1.12)) + fwd_ * 0.32
                 PA.reach(arm, chest + (arm.matrix_world.to_3x3() @ V((0.08, 0, 0))), 0.0, secs + 1, fps_, "L", ease=0.01)
     import bpy; bpy.context.scene.frame_set(1)

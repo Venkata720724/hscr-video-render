@@ -74,7 +74,8 @@
      "yaw": 90,
      "anim": "Standing Idle.fbx",
      "action": {
-      "hold": "clipboard"
+      "hold": "clipboard",
+      "sheet": "checklist"
      }
     }
    ],
@@ -91,11 +92,11 @@
    "secs": 4,
    "set": "plant",
    "camera": {
-    "target": "P-1A.vent_stand+0,0.45,0.75",
+    "target": "P-1A.sightglass+0.4,0,0.25",
     "from": [
-     210,
-     2.7,
-     1.45
+     25,
+     2.1,
+     1.05
     ],
     "lens": 32
    },
@@ -110,9 +111,15 @@
    ],
    "labels": [
     {
-     "text": "Bearing oil level",
-     "at": "P-1A.casing+0,0.3,0",
+     "text": "Oil sight glass",
+     "at": "P-1A.sightglass",
      "t0": 1.0,
+     "t1": 30
+    },
+    {
+     "text": "Seal flush line",
+     "at": "P-1A.sealflush",
+     "t0": 2.5,
      "t1": 30
     }
    ]
@@ -227,6 +234,12 @@
      "text": "Step 3: discharge closed",
      "at": "P-1A.discharge_valve",
      "t0": 0.5,
+     "t1": 30
+    },
+    {
+     "text": "Min-flow orifice RO-101A",
+     "at": "P-1A.RO",
+     "t0": 3.0,
      "t1": 30
     }
    ]
@@ -497,7 +510,7 @@
     ],
     "lens": 40
    },
-   "say": "The seal is checked for leaks. Then the report: P-1A running.",
+   "say": "Then the report by radio: P-1A running, no leaks.",
    "people": [
     {
      "char": "operator-male-ppe",

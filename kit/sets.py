@@ -30,7 +30,7 @@ def column_system(Mt, C, x, y, D, Hs, cond, drum_, reb, pumps_top, pumps_bot, va
     hx = H.exchanger(cond, ((sx0 + sx1) / 2, y + 0.5, 11.17), 0.9, 4.8, Mt, nps=(16, 4, 4, 4), condenser=True)
     n1 = H.NOZZLES[cond + "_n1"][0]; n2 = H.NOZZLES[cond + "_n2"][0]
     tag(cond, ((sx0 + sx1) / 2, y + 0.5, 12.0))
-    dr, zc = H.drum(drum_, ((sx0 + sx1) / 2, y + 0.5, 5.67 - 0.35 + 0.17), 1.2, 3.0, Mt, nozzles=[("in", 1.0, "top", 4), ("out", -1.1, "bottom", 3), ("vac", 0.2, "top", 2)])
+    dr, zc = H.drum(drum_, ((sx0 + sx1) / 2, y + 0.5, 5.67 - 0.35 + 0.17), 1.2, 3.0, Mt, nozzles=[("in", 1.0, "top", 4), ("out", -1.1, "bottom", 3), ("vac", 0.2, "top", 2), ("mf", 0.55, "bottom", 2)])
     tag(drum_, ((sx0 + sx1) / 2, y + 0.5, 5.5 + 0.17 + 0.6))
     # vapour line: column top nozzle -> up -> across -> condenser inlet nozzle (n1, on top near the channel end)
     cx = (sx0 + sx1) / 2; ty = y + 0.5
@@ -41,9 +41,20 @@ def column_system(Mt, C, x, y, D, Hs, cond, drum_, reb, pumps_top, pumps_bot, va
     H.pipe(C + "_cond", [(n2.x, n2.y, n2.z), (n2.x, n2.y, 8.0), (din.x, n2.y, 8.0), (din.x, din.y, 8.0), (din.x, din.y, din.z)], 4, Mt["ss"], (False, False))
     pA = H.pump(pumps_top + "A", (cx - 1.4, y - 1.4, 0.2), 90, 3, 2, 2.2, Mt=Mt); pB = H.pump(pumps_top + "B", (cx + 1.4, y - 1.4, 0.2), 90, 3, 2, 2.2, Mt=Mt)
     out = V((cx - 1.1, ty, 5.67 - 0.35 + 0.17 + zc - 0.6 - 0.22))
+    mfn = H.NOZZLES.get(drum_ + "_mf", (None,))[0]; hdr_y = ty + 0.5; hdr_z = 2.0
     for p, nm in ((pA, "A"), (pB, "B")):
         pp = H.pump_piping(f"{pumps_top}{nm}", p, out, (x + D / 2 + 0.9, y - 1.4, 3.2), Mt, route_z=2.6, dest_z=3.2, src_owner=drum_)
+        if mfn is not None:       # minimum-flow line: tee below the check valve -> restriction orifice RO-101A/B -> header -> reflux drum
+            d = V(p["discharge"]); ax = V(p["axis"]); r = H.NPS_OD[2] / 2; t = d + V((0, 0, 0.17)); s0 = t + ax * r
+            run = [tuple(s0), (s0.x, hdr_y, s0.z), (s0.x, hdr_y, hdr_z), (mfn.x, hdr_y, hdr_z)]
+            H.pipe(f"{pumps_top}{nm}_mf", run, 1, Mt["ss"], (False, False))
+            ro = V((s0.x, min(hdr_y - 0.35, s0.y + 1.85), s0.z))                  # orifice flanges on the horizontal run, just past the motor
+            for k_ in (-1, 1): H.cyl(f"{pumps_top}{nm}_mf_RO{k_}", 0.062, 0.022, tuple(ro + V((0, k_ * 0.012, 0))), Mt["ss"], (math.pi / 2, 0, 0), 24)
+            H.boxm(f"{pumps_top}{nm}_mf_ROtab", (0.05, 0.006, 0.03), tuple(ro + V((0, 0, 0.075))), Mt["ss"])
+            pp["mf_ro"] = ro
         pump_tags_safe(f"{pumps_top}{nm}", p, pp)
+    if mfn is not None:
+        H.pipe(f"{pumps_top}_mf_hdr", [(mfn.x, hdr_y, hdr_z), (mfn.x, hdr_y, mfn.z - 0.5), (mfn.x, mfn.y, mfn.z - 0.5), (mfn.x, mfn.y, mfn.z)], 1, Mt["ss"], (False, False))
     H.control_valve(C + "_FV_reflux", (x + D / 2 + 1.2, y - 1.4, 3.2), (-1, 0, 0), 2, Mt=Mt)
     # reboiler: vertical thermosyphon west of the column
     rb = H.exchanger(reb, (x - D / 2 - 1.6, y, 0.3), 0.7, 3.4, Mt, vertical=True)
@@ -128,6 +139,20 @@ def desk(name, c, Mt, w=1.6, d=0.8, yaw=0):
     for s in (-1, 1):
         H.boxm(name + "_leg", (0.05, d - 0.1, 0.72), (x + s * (w / 2 - 0.05), y, 0.36), Mt["motor_grey"], bevel=0.005)
 
+def keyboard_mouse(name, c, Mt, yaw=0):
+    """Keyboard (with key rows) and mouse on its pad, on a desk top at z 0.76. c = keyboard centre; the user sits on -Y."""
+    x, y = c; kb = H.mat("kb_black", (0.04, 0.04, 0.045), 0.5)
+    H.boxm(name + "_kbd", (0.44, 0.14, 0.018), (x, y, 0.769), kb, (0, 0, math.radians(yaw)), bevel=0.004)
+    keys = H.mat("kb_keys", (0.12, 0.12, 0.13), 0.6)
+    for r in range(5): H.boxm(name + f"_keys{r}", (0.40, 0.018, 0.006), (x, y - 0.05 + r * 0.025, 0.781), keys, bevel=0.001)
+    H.boxm(name + "_pad", (0.22, 0.18, 0.003), (x + 0.36, y, 0.7615), H.mat("pad_grey", (0.18, 0.19, 0.2), 0.8))
+    H.lathe(name + "_mouse", [(0.0, 0.0), (0.03, 0.0), (0.03, 0.012), (0.022, 0.028), (0.0, 0.034)], kb, (x + 0.36, y, 0.763), (0, 0, 0), 16).scale = (0.85, 1.6, 1.0)
+
+def notepad(name, c, Mt):
+    x, y = c
+    H.boxm(name + "_pad", (0.21, 0.29, 0.006), (x, y, 0.768), H.mat("paper", (0.92, 0.92, 0.9), 0.8))
+    H.rod(name + "_pen", (x + 0.13, y - 0.1, 0.771), (x + 0.15, y + 0.04, 0.771), 0.004, H.mat("pen_blue", (0.1, 0.15, 0.5), 0.4), 8)
+
 def chair(name, c, yaw, Mt):
     x, y = c; m = H.mat("chair", (0.08, 0.09, 0.1), 0.7)
     H.boxm(name + "_seat", (0.48, 0.46, 0.08), (x, y, 0.47), m, bevel=0.03)
@@ -164,6 +189,7 @@ def build_control_room(Mt):
         for j, dx in enumerate((-0.65, 0.0, 0.65)):
             monitor(f"mon{k}{j}", (x + dx, 4.95, 1.12), 270, "screens/" + ("dcs_pump_stopped", "dcs_column", "dcs_overview")[(k * 3 + j) % 3] + ".png", Mt)
         chair(f"ch{k}", (x, 3.7), 90, Mt)
+        keyboard_mouse(f"kb{k}", (x, 4.33), Mt)
     H.boxm("wall_screen_frame", (2.5, 0.05, 1.15), (5, 6.895, 2.35), Mt["black"], bevel=0.01)          # on the wall face (y = 6.925)
     H.screen_image("wall_screen", "screens/dcs_overview.png", (5, 6.867, 2.35), 2.4, 1.05, 270)
     tag("ccr", (5, 4.6, 1.1)); tag("ccr.wall", (5, 6.9, 2.35)); tag("ccr.spot1", (4.3, 3.75, 0)); tag("ccr.spot2", (6.2, 3.55, 0)); tag("ccr.spot3", (6.9, 3.6, 0)); tag("ccr.console", (5.0, 4.9, 1.12)); tag("ccr.door", (5, 0.5, 1.6))
@@ -185,6 +211,11 @@ def build_meeting_room(Mt):
     H.boxm("table", (3.6, 1.4, 0.05), (4, 2.8, 0.74), H.mat("desk_top", (0.55, 0.47, 0.38), 0.6), bevel=0.01)
     for s in (-1, 1): H.boxm("table_leg", (0.1, 1.0, 0.72), (4 + s * 1.5, 2.8, 0.36), Mt["motor_grey"])
     for k, (x, y, yaw) in enumerate(((3.0, 1.7, 90), (5.0, 1.7, 90), (3.0, 3.9, 270), (5.0, 3.9, 270), (1.35, 2.8, 0), (6.65, 2.8, 180))): chair(f"mch{k}", (x, y), yaw, Mt)
+    lap = H.mat("laptop", (0.6, 0.61, 0.62), 0.4, 0.6)                           # the HAZOP scribe's laptop at seat 0, notepads at the others
+    H.boxm("mlap_base", (0.34, 0.24, 0.018), (3.0, 2.38, 0.774), lap, bevel=0.004)
+    H.boxm("mlap_lid", (0.34, 0.012, 0.22), (3.0, 2.52, 0.885), lap, (math.radians(-12), 0, 0), bevel=0.004)
+    H.screen_image("mlap_screen", "screens/hazop.png", (3.0, 2.513, 0.885), 0.32, 0.2, 90 + 180).rotation_euler[0] += math.radians(-12)
+    for k, (x, y) in enumerate(((5.0, 2.35), (3.0, 3.25), (5.0, 3.25), (2.45, 2.8), (5.55, 2.8))): notepad(f"mnote{k}", (x, y), Mt)
     H.boxm("hazop_frame", (2.7, 0.05, 1.56), (4, 5.895, 1.7), Mt["black"], bevel=0.01)              # on the wall face (y = 5.925)
     H.screen_image("hazop_screen", "screens/hazop.png", (4, 5.867, 1.7), 2.6, 1.46, 270)
     tag("meeting", (4, 2.8, 1.0)); tag("meeting.screen", (4, 5.9, 1.7)); tag("meeting.spot1", (1.2, 4.6, 0)); tag("meeting.spot2", (6.8, 4.6, 0)); tag("meeting.spot3", (4.0, 4.6, 0))

@@ -48,3 +48,13 @@ for t in ("Work permit closed", "Isolations removed", "Coupling guard fitted", "
     d.rectangle((30, y, 58, y + 28), outline=(30, 30, 30), width=3); d.text((76, y - 4), t, font=fb, fill=(30, 30, 30)); y += 66
 im.save(os.path.join(KIT, "assets_kit", "signs", "checklist.png"))
 print("plates written:", len(pumps), "pumps")
+
+def sheet(fn, title, rows):
+    im = Image.new("RGB", (630, 840), (250, 250, 247)); d = ImageDraw.Draw(im); y = 100
+    d.text((30, 30), title, font=fa, fill=(20, 20, 20))
+    for t in rows:
+        d.rectangle((30, y, 58, y + 28), outline=(30, 30, 30), width=3); d.text((76, y - 4), t, font=fb, fill=(30, 30, 30)); y += 66
+    im.save(os.path.join(KIT, "assets_kit", "signs", fn))
+sheet("fat_record.png", "P-1A performance test", ["Speed 2950 rpm", "Point 1: shut-off", "Point 2: 0.6 m3/h", "Point 3: 1.2 m3/h", "Point 4: 2.3 m3/h (rated)", "Point 5: 2.8 m3/h", "Vibration", "Seal leakage", "Noise", "Witness signature"])
+sheet("hydro_record.png", "Hydrostatic test record", ["Spool number", "Test medium: water", "Test pressure", "Hold time: 30 min", "Gauge calibrated", "Vents open, air out", "Pressure held", "No visible leaks", "Drained after test", "Inspector signature"])
+sheet("loop_record.png", "Loop check: PT-104", ["Range 0-10 barg", "4 mA at 0 %", "12 mA at 50 %", "20 mA at 100 %", "DCS reading", "Alarm PAL-104", "P-1B auto-start", "Tag plate fitted", "Cable glands", "Signature"])

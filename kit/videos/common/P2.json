@@ -161,7 +161,8 @@
      "yaw": 300,
      "anim": "Standing Idle.fbx",
      "action": {
-      "hold": "clipboard"
+      "hold": "clipboard",
+      "sheet": "hydro_record"
      }
     }
    ],

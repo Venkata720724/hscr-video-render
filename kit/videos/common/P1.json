@@ -75,7 +75,7 @@
    "camera": {
     "preset": "meeting.wide"
    },
-   "say": "The instrument engineer reviews the P&ID, and marks up every comment on the drawing.",
+   "say": "The instrument engineer reviews the P&ID with the process engineer. Every comment is marked on the drawing.",
    "people": [
     {
      "char": "engineer-female-office",
@@ -182,7 +182,8 @@
      "at": "test_bench.spot2",
      "anim": "Standing Idle.fbx",
      "action": {
-      "hold": "clipboard"
+      "hold": "clipboard",
+      "sheet": "fat_record"
      }
     }
    ],
@@ -220,7 +221,8 @@
      "yaw": 300,
      "anim": "Standing Idle.fbx",
      "action": {
-      "hold": "clipboard"
+      "hold": "clipboard",
+      "sheet": "hydro_record"
      }
     }
    ],
@@ -271,7 +273,8 @@
       "stand": "P-1A.PT_stand",
       "reach": "P-1A.PT",
       "t0": 0.6,
-      "t1": 4.4
+      "t1": 4.4,
+      "hold": "calibrator"
      }
     }
    ],

@@ -456,8 +456,18 @@ def pump(name, c, yaw_deg=0, nps_s=3, nps_d=2, kw=7.5, parent=None, Mt=None, fou
     rod(name + "_ventrun", (-0.62, 0.0, vz + 0.12), (-0.62, vy + 0.03, vz + 0.12), 0.011, Mt["ss"], 8, P)
     lathe(name + "_ventv", [(0.016, -0.03), (0.022, -0.01), (0.022, 0.01), (0.016, 0.03)], Mt["ss"], (-0.62, vy, vz + 0.12), (PI / 2, 0, 0), 16, P)
     rod(name + "_ventlever", (-0.62, vy, vz + 0.145), (-0.50, vy, vz + 0.145), 0.006, Mt["red"], 6, P)
+    # bearing-housing oil sight glass (bull's-eye) on the walkway side: brass ring, glass, oil up to the centre mark
+    sg = (-0.27, -(R * 0.43) - 0.006, zc - R * 0.12)
+    cyl(name + "_sg_ring", 0.022, 0.008, sg, mat("brass", (0.62, 0.48, 0.2), 0.35, 0.8), (PI / 2, 0, 0), 24, P)
+    cyl(name + "_sg_glass", 0.016, 0.004, (sg[0], sg[1] - 0.004, sg[2]), mat("sight_glass_oil", (0.75, 0.55, 0.15), 0.1), (PI / 2, 0, 0), 24, P)
+    boxm(name + "_sg_mark", (0.03, 0.002, 0.002), (sg[0], sg[1] - 0.0065, sg[2]), Mt["black"], parent=P)
+    # mechanical-seal flush line (API plan 11): small tube from the discharge nozzle to the seal gland, with an orifice union
+    rn = NPS_OD[nps_d] * 0.55; t0 = (-0.55, -rn, dz - 0.07); t1 = (-0.55, -R * 0.95, dz - 0.07); t2 = (-0.475, -R * 0.95, zc + R * 0.55); t3 = (-0.475, -R * 0.38, zc + R * 0.55)
+    for a_, b_ in ((t0, t1), (t1, t2), (t2, t3)): rod(name + "_flush", a_, b_, 0.005, Mt["ss"], 8, P)
+    cyl(name + "_flush_ro", 0.009, 0.025, ((t1[0] + t2[0]) / 2, t1[1], (t1[2] + t2[2]) / 2), Mt["ss"], (0, math.atan2(t2[0] - t1[0], t2[2] - t1[2]), 0), 12, P)
     bpy.context.view_layer.update(); W = root.matrix_world
     return dict(root=root, suction=W @ V((sx, 0, zc)), discharge=W @ V((-0.55, 0, dz)), shaft_height=zc,
+                sightglass=W @ V(sg), sealflush=W @ V(t2),
                 vent=W @ V((-0.62, vy, vz + 0.12)), casing=W @ V((-0.55, 0, zc)), axis=(W.to_3x3() @ V((1, 0, 0))).normalized(), sdir=(W.to_3x3() @ V((-1, 0, 0))).normalized(),
                 side=(W.to_3x3() @ V((0, -1, 0))).normalized())
 
@@ -1123,9 +1133,19 @@ def radio_prop(name, Mt):
     rod(name + "_radio_ant", (0.018, 0, 0.065), (0.018, 0, 0.15), 0.005, Mt["black"], 6).parent = o
     return o
 
-def clipboard_prop(name, Mt):
+def calibrator_prop(name, Mt):
+    """Handheld loop calibrator / HART communicator: yellow body, grey screen, two test leads."""
+    o = boxm(name + "_cal", (0.09, 0.035, 0.18), (0, 0, 0), mat("cal_yellow", (0.85, 0.62, 0.05), 0.5), bevel=0.01)
+    boxm(name + "_cal_scr", (0.065, 0.004, 0.05), (0, -0.019, 0.045), mat("cal_screen", (0.55, 0.62, 0.55), 0.3), bevel=0.002).parent = o
+    for k_, c_ in ((-1, (0.6, 0.05, 0.03)), (1, (0.05, 0.05, 0.05))):
+        rod(name + f"_cal_lead{k_}", (k_ * 0.025, 0, 0.09), (k_ * 0.03, 0.02, 0.2), 0.003, mat(f"lead{k_}", c_, 0.5), 6).parent = o
+    return o
+
+def clipboard_prop(name, Mt, sheet="checklist"):
+    """Clipboard with the document the person is actually working from: checklist (pump pre-start), fat_record (pump test),
+    hydro_record (pressure test), loop_record (instrument loop check)."""
     o = boxm(name + "_clip", (0.23, 0.012, 0.32), (0, 0, 0), mat("clip_brown", (0.35, 0.22, 0.1), 0.6), bevel=0.003)
-    p = screen_image(name + "_clip_sheet", "signs/checklist.png", (0, -0.0075, -0.01), 0.21, 0.28, 270, emit=0.0); p.parent = o
+    p = screen_image(name + "_clip_sheet", f"signs/{sheet}.png", (0, -0.0075, -0.01), 0.21, 0.28, 270, emit=0.0); p.parent = o
     boxm(name + "_clip_clamp", (0.08, 0.02, 0.025), (0, -0.008, 0.15), Mt["ss"]).parent = o
     return o
 
@@ -1187,6 +1207,8 @@ def pump_tags(tagname, p, pp):
     root = p["root"].location
     tag(tagname, root + V((0, 0, 0.6))); tag(tagname + ".suction", p["suction"]); tag(tagname + ".discharge", p["discharge"])
     tag(tagname + ".casing", p["casing"]); tag(tagname + ".vent", p["vent"]); tag(tagname + ".PI", pp["PI"])
+    if "sightglass" in p: tag(tagname + ".sightglass", p["sightglass"]); tag(tagname + ".sealflush", p["sealflush"])
+    if "mf_ro" in pp: tag(tagname + ".RO", pp["mf_ro"])
     if "pbs" in pp:
         tag(tagname + ".pbs", pp["pbs"]["start"]); tag(tagname + ".pbs_stand", pp["pbs"]["stand"]); tag(tagname + ".lamp", pp["pbs"]["lamp"])
         tag(tagname + ".PT", pp["PT"]); tag(tagname + ".PT_stand", V(pp["PT"]) - V(p["side"]) * 0.0 + (V(pp["PT"]) - V(p["discharge"])).normalized() * 0.0 - V((0, 0, V(pp["PT"]).z)) - V(p["side"]) * 0.65)
