@@ -1,0 +1,42 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+[hscr] operator-male-ppe: lifted 48 mm so the boots stand on the floor
+[hscr] camera re-aimed to keep people in frame (distance x1.0, aim 35% toward people)
+[hscr] camera re-aimed to keep people in frame (distance x1.0, aim 35% toward people)
+[hscr] camera moved for a clear view: azimuth -30 -> -120, height 1.7 -> 1.7
+[hscr] camera moved for a clear view: azimuth -30 -> -120, height 1.7 -> 1.7
+[hscr] clash check: 0 static, 1 people, 0 camera
+[hscr]   people: {'frame': 1, 'person': 'operator-male-ppe', 'part': 'boot_L', 'object': 'P-1A_plinth', 'depth_mm': 39}
+[hscr] CLASH: not rendering this shot until the clashes are fixed
+render failed: 72 frames missing
+FBX version: 7700
+[hscr] operator-male-ppe: lifted 48 mm so the boots stand on the floor
+[hscr] camera re-aimed to keep people in frame (distance x1.0, aim 35% toward people)
+[hscr] camera re-aimed to keep people in frame (distance x1.0, aim 35% toward people)
+[hscr] camera moved for a clear view: azimuth -30 -> -120, height 1.7 -> 1.7
+[hscr] camera moved for a clear view: azimuth -30 -> -120, height 1.7 -> 1.7
+[hscr] clash check: 0 static, 1 people, 0 camera
+[hscr]   people: {'frame': 1, 'person': 'operator-male-ppe', 'part': 'boot_L', 'object': 'P-1A_plinth', 'depth_mm': 39}
+[hscr] CLASH: not rendering this shot until the clashes are fixed
+
+FBX version: 7700
+[hscr] operator-male-ppe: lifted 48 mm so the boots stand on the floor
+[hscr] camera re-aimed to keep people in frame (distance x1.0, aim 35% toward people)
+[hscr] camera re-aimed to keep people in frame (distance x1.0, aim 35% toward people)
+[hscr] camera moved for a clear view: azimuth -30 -> -120, height 1.7 -> 1.7
+[hscr] camera moved for a clear view: azimuth -30 -> -120, height 1.7 -> 1.7
+[hscr] clash check: 0 static, 1 people, 0 camera
+[hscr]   people: {'frame': 1, 'person': 'operator-male-ppe', 'part': 'boot_L', 'object': 'P-1A_plinth', 'depth_mm': 39}
+[hscr] CLASH: not rendering this shot until the clashes are fixed
+status: failure
