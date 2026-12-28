@@ -312,13 +312,13 @@
    "secs": 4,
    "set": "plant",
    "camera": {
-    "target": "P-1A.pbs+0,0,-0.1",
+    "target": "P-1A.pbs+0.25,0,-0.15",
     "from": [
-     60,
-     2.4,
+     35,
+     2.6,
      1.55
     ],
-    "lens": 40
+    "lens": 38
    },
    "say": "At start-up, the field operator starts the first pump.",
    "people": [

@@ -38,6 +38,7 @@ for p in shot.get("people", []):                     # a group file becomes seve
     if p.get("char") in PA.GROUPS:
         for j, pr in enumerate(PA.GROUPS[p["char"]]):
             q = dict(p); q["char"] = pr; base = H.where(p["at"]); q["at"] = [base.x + (j - 1) * 0.9, base.y + (0.35 if j == 1 else 0), 0]; q["yaw"] = p.get("yaw", 0) + (j - 1) * 12
+            q.setdefault("anim", ("Pointing.fbx", "Thinking.fbx", "Standing Idle.fbx")[j % 3])
             expanded.append(q)
     else: expanded.append(p)
 shot["people"] = expanded
@@ -49,7 +50,7 @@ for i, p in enumerate(shot.get("people", [])):
         w = PA.find_wheel(H.where(act["turn_valve"]))
         if w:
             C = w[2]; d = V((pos.x - C.x, pos.y - C.y, 0)); d = d.normalized() if d.length > 1e-3 else V((0, 1, 0))
-            pos = V((C.x, C.y, 0)) + d * (w[4] + 0.42); p["yaw"] = math.degrees(math.atan2(-d.y, -d.x)) + 90
+            pos = V((C.x, C.y, 0)) + d * (w[4] + float(act.get("standoff", 0.42))); p["yaw"] = math.degrees(math.atan2(-d.y, -d.x)) + 90
             if not 0.75 < C.z < 1.5: print(f"[hscr] WARNING: handwheel at {C.z:.2f} m is out of comfortable reach")
     def _face(target, stand):
         f_ = V(target) - V(stand); f_.z = 0; return math.degrees(math.atan2(f_.y, f_.x)) + 90
@@ -74,7 +75,15 @@ for i, p in enumerate(shot.get("people", [])):
         else:
             if len(route) > 2: print(f"[hscr] walking route goes round equipment ({len(route) - 2} corner(s))")
             H.walk(arm, route, 0, secs)
-    if p.get("anim") or act: H.animate(arm, p.get("anim") or "Standing Idle.fbx", 1, sc.frame_end)
+    if p.get("anim") or act or "hscr_mpfb" in arm: H.animate(arm, p.get("anim") or "Standing Idle.fbx", 1, sc.frame_end)   # a person never stands in a T-pose
+    if p.get("sit") and "hscr_mpfb" in arm:                    # seat the hips on the chair: hip joint about 9 cm above the seat top
+        seat = bpy.data.objects.get(p["sit"] + "_seat")
+        if seat:
+            sc.frame_set(1); bpy.context.view_layer.update()
+            hz = (arm.matrix_world @ arm.pose.bones["mixamorig:Hips"].head).z; top = seat.matrix_world.translation.z + 0.04
+            dz = (top + 0.09) - hz
+            if abs(dz) > 0.01:
+                arm.location.z += dz; print(f"[hscr] seated {p.get('char')}: hips moved {dz * 100:+.0f} cm onto the seat")
     if act.get("turn_valve") and "hscr_mpfb" in arm:
         PA.turn_valve(arm, H.where(act["turn_valve"]), act.get("t0", 0.6), act.get("t1", secs - 0.4), sc.render.fps, open_=act.get("open", True))
     if "hscr_mpfb" in arm:

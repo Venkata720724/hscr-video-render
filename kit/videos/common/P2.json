@@ -12,20 +12,30 @@
  "max_mb": 60,
  "shots": [
   {
-   "secs": 5,
-   "set": "office",
+   "secs": 3,
+   "set": "screenshot",
+   "image": "screens/pid.png",
    "camera": {
-    "preset": "office.screen"
+    "focus": [
+     0.5,
+     0.5
+    ],
+    "focus_end": [
+     0.45,
+     0.45
+    ],
+    "fill": 1.0,
+    "fill_end": 0.92
    },
    "say": "This P&ID was drawn by a student.",
-   "screens": {
-    "office_mon_screen": [
-     [
-      0,
-      "screens/pid.png"
-     ]
-    ]
-   }
+   "labels": [
+    {
+     "text": "Student P&ID",
+     "at": "page:0.3,0.08",
+     "t0": 0.5,
+     "t1": 30
+    }
+   ]
   },
   {
    "secs": 4,
@@ -67,20 +77,22 @@
    ]
   },
   {
-   "secs": 5,
-   "set": "office",
+   "secs": 3,
+   "set": "screenshot",
+   "image": "screens/sizing.png",
    "camera": {
-    "preset": "office.screen"
+    "focus": [
+     0.5,
+     0.45
+    ],
+    "focus_end": [
+     0.5,
+     0.4
+    ],
+    "fill": 1.0,
+    "fill_end": 0.92
    },
-   "say": "Design it.",
-   "screens": {
-    "office_mon_screen": [
-     [
-      0,
-      "screens/sizing.png"
-     ]
-    ]
-   }
+   "say": "Design it."
   },
   {
    "secs": 5,
@@ -174,13 +186,13 @@
    "secs": 4,
    "set": "plant",
    "camera": {
-    "target": "P-1A.pbs+0,0,-0.1",
+    "target": "P-1A.pbs+0.25,0,-0.15",
     "from": [
-     60,
-     2.4,
+     35,
+     2.6,
      1.55
     ],
-    "lens": 40
+    "lens": 38
    },
    "say": "Start it.",
    "people": [

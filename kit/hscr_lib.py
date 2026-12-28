@@ -1155,7 +1155,7 @@ def pump_piping(name, p, src, dest, Mt, route_z=2.4, dest_z=3.2, nps_s=3, nps_d=
                 STATE.setdefault("allow", []).append((name + "_suct", nm_))
     gate_valve(name + "_HVs", s + u * 0.45, u, nps_s, up=(0, 0, 1), Mt=Mt)
     # discharge: check valve and isolation valve low enough to reach (handwheel about 1.3 m above the floor)
-    d = V(p["discharge"]); dest = V(dest); hv = max(0.6, min(1.05, 1.30 - d.z)); top = d + V((0, 0, hv + 0.55))
+    d = V(p["discharge"]); dest = V(dest); hv = max(0.55, min(1.05, 1.30 - d.z)); top = d + V((0, 0, hv + 0.55))
     rd = NPS_OD[nps_d] / 2; dc = []
     for z in (dest_z, dest_z + 0.6, dest_z + 1.2, dest_z - 0.4):
         if z < top.z: continue
@@ -1190,7 +1190,7 @@ def pump_tags(tagname, p, pp):
     if "pbs" in pp:
         tag(tagname + ".pbs", pp["pbs"]["start"]); tag(tagname + ".pbs_stand", pp["pbs"]["stand"]); tag(tagname + ".lamp", pp["pbs"]["lamp"])
         tag(tagname + ".PT", pp["PT"]); tag(tagname + ".PT_stand", V(pp["PT"]) - V(p["side"]) * 0.0 + (V(pp["PT"]) - V(p["discharge"])).normalized() * 0.0 - V((0, 0, V(pp["PT"]).z)) - V(p["side"]) * 0.65)
-        tag(tagname + ".funnel", pp["vd"]["funnel"]); tag(tagname + ".vent_stand", V(p["vent"]) + V(p["side"]) * 0.62 - V(p.get("axis", (0, 1, 0))) * 0.15 - V((0, 0, V(p["vent"]).z)))
+        tag(tagname + ".funnel", pp["vd"]["funnel"]); tag(tagname + ".vent_stand", V(p["vent"]) + V(p["side"]) * 0.95 - V(p.get("axis", (0, 1, 0))) * 0.15 - V((0, 0, V(p["vent"]).z)))
     tag(tagname + ".suction_valve", pp["HVs"]); tag(tagname + ".discharge_valve", pp["HVd"]); tag(tagname + ".check_valve", pp["NRV"])
 
 def path_clear(a, b, width=0.35):
