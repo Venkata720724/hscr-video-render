@@ -1,0 +1,34 @@
+{
+ "static": [],
+ "people": [
+  {
+   "frame": 1,
+   "person": "hse-officer-meeting",
+   "part": "coverall",
+   "object": "mch4_seat",
+   "depth_mm": 40
+  },
+  {
+   "frame": 1,
+   "person": "engineer-male-office",
+   "part": "coverall.001",
+   "object": "mch0_seat",
+   "depth_mm": 40
+  },
+  {
+   "frame": 1,
+   "person": "engineer-male-meeting",
+   "part": "coverall.002",
+   "object": "mch1_seat",
+   "depth_mm": 40
+  },
+  {
+   "frame": 1,
+   "person": "engineer-female-office",
+   "part": "coverall.003",
+   "object": "mch2_seat",
+   "depth_mm": 40
+  }
+ ],
+ "camera": []
+}
