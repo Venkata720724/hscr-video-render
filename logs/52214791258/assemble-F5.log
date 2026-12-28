@@ -1,0 +1,24 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+Traceback (most recent call last):
+  File "/home/runner/work/hscr-video-render/hscr-video-render/kit/gh_stage.py", line 99, in <module>
+    A = ap.parse_args(); dict(prep=prep, render=render, assemble=assemble)[A.stage](A)
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/home/runner/work/hscr-video-render/hscr-video-render/kit/gh_stage.py", line 92, in assemble
+    n = P.composite(video, wd, timing, o); mp4 = P.encode(video, wd, n, o, A.out); print("[assemble] DONE", mp4)
+  File "/home/runner/work/hscr-video-render/hscr-video-render/kit/produce.py", line 207, in composite
+    sd = os.path.join(wd, "shots", f"s{k:02d}"); ov = json.load(open(os.path.join(sd, "overlay.json"))); meta = json.load(open(os.path.join(sd, "shot.json")))
+                                                                ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'work/F5/shots/s10/overlay.json'
+status: failure
