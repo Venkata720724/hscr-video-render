@@ -1190,7 +1190,7 @@ def pump_tags(tagname, p, pp):
     if "pbs" in pp:
         tag(tagname + ".pbs", pp["pbs"]["start"]); tag(tagname + ".pbs_stand", pp["pbs"]["stand"]); tag(tagname + ".lamp", pp["pbs"]["lamp"])
         tag(tagname + ".PT", pp["PT"]); tag(tagname + ".PT_stand", V(pp["PT"]) - V(p["side"]) * 0.0 + (V(pp["PT"]) - V(p["discharge"])).normalized() * 0.0 - V((0, 0, V(pp["PT"]).z)) - V(p["side"]) * 0.65)
-        tag(tagname + ".funnel", pp["vd"]["funnel"]); tag(tagname + ".vent_stand", V(p["vent"]) + V(p["side"]) * 0.95 - V(p.get("axis", (0, 1, 0))) * 0.15 - V((0, 0, V(p["vent"]).z)))
+        tag(tagname + ".funnel", pp["vd"]["funnel"]); tag(tagname + ".vent_stand", V(p["vent"]) + V(p["side"]) * 1.15 - V(p.get("axis", (0, 1, 0))) * 0.15 - V((0, 0, V(p["vent"]).z)))
     tag(tagname + ".suction_valve", pp["HVs"]); tag(tagname + ".discharge_valve", pp["HVd"]); tag(tagname + ".check_valve", pp["NRV"])
 
 def path_clear(a, b, width=0.35):

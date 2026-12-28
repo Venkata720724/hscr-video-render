@@ -76,12 +76,22 @@ for i, p in enumerate(shot.get("people", [])):
             if len(route) > 2: print(f"[hscr] walking route goes round equipment ({len(route) - 2} corner(s))")
             H.walk(arm, route, 0, secs)
     if p.get("anim") or act or "hscr_mpfb" in arm: H.animate(arm, p.get("anim") or "Standing Idle.fbx", 1, sc.frame_end)   # a person never stands in a T-pose
+    if "hscr_mpfb" in arm and not p.get("sit") and not p.get("walk_to") and "Kneel" not in (p.get("anim") or ""):   # boots never sink into the floor
+        dg = bpy.context.evaluated_depsgraph_get(); low = 9.0
+        boots = [o for o in bpy.data.objects if o.parent == arm and o.name.startswith("boot")]
+        for fr in range(1, sc.frame_end + 1, max(1, sc.frame_end // 12)):
+            sc.frame_set(fr); dg.update()
+            for o in boots:
+                ev = o.evaluated_get(dg); me = ev.to_mesh(); mw = ev.matrix_world
+                low = min(low, min((mw @ v.co).z for v in me.vertices)); ev.to_mesh_clear()
+        if low < 9 and low < pos.z - 0.003:
+            arm.location.z += (pos.z - low) + 0.002; print(f"[hscr] {p.get('char')}: lifted {(pos.z - low) * 1000:.0f} mm so the boots stand on the floor")
     if p.get("sit") and "hscr_mpfb" in arm:                    # seat the hips on the chair: hip joint about 9 cm above the seat top
         seat = bpy.data.objects.get(p["sit"] + "_seat")
         if seat:
             sc.frame_set(1); bpy.context.view_layer.update()
             hz = (arm.matrix_world @ arm.pose.bones["mixamorig:Hips"].head).z; top = seat.matrix_world.translation.z + 0.04
-            dz = (top + 0.09) - hz
+            dz = (top + 0.145) - hz
             if abs(dz) > 0.01:
                 arm.location.z += dz; print(f"[hscr] seated {p.get('char')}: hips moved {dz * 100:+.0f} cm onto the seat")
     if act.get("turn_valve") and "hscr_mpfb" in arm:
@@ -117,6 +127,7 @@ if st == "screenshot":
     f0 = cam.get("focus", [0.5, 0.5]); f1 = cam.get("focus_end", f0)
     z0 = cam.get("fill", min(1.0, (h_ * W_ / H_) / w_)); z1 = cam.get("fill_end", z0 * 0.9)
     H.camera_path([dict(t=0, **at(f0[0], f0[1], z0)), dict(t=secs, **at(f1[0], f1[1], z1))]); cam = None
+    import bpy; bpy.context.scene.camera.data.sensor_fit = "HORIZONTAL"      # 36 mm across the frame width, also in 9:16
 elif "preset" in cam:
     pr = S.PRESETS[cam["preset"]]
     H.camera_path([dict(t=0, pos=pr["pos"], look=pr["look"], lens=pr["lens"]), dict(t=secs, pos=pr["pos2"] if cam.get("move", True) else pr["pos"], look=pr["look"], lens=pr["lens"])])

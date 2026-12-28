@@ -158,7 +158,7 @@
     {
      "char": "engineer-male-site",
      "at": "test_spool.pump+1.2,-0.9,-0.4",
-     "yaw": 150,
+     "yaw": 300,
      "anim": "Standing Idle.fbx",
      "action": {
       "hold": "clipboard"
@@ -186,9 +186,9 @@
    "secs": 4,
    "set": "plant",
    "camera": {
-    "target": "P-1A.pbs+0.25,0,-0.15",
+    "target": "P-1A.pbs+0.2,0,-0.15",
     "from": [
-     35,
+     -20,
      2.6,
      1.55
     ],

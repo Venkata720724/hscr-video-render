@@ -111,9 +111,9 @@
    "secs": 2.5,
    "set": "plant",
    "camera": {
-    "target": "P-1A.pbs+0.25,0,-0.15",
+    "target": "P-1A.pbs+0.2,0,-0.15",
     "from": [
-     35,
+     -20,
      2.6,
      1.55
     ],
