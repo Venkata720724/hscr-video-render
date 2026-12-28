@@ -1170,7 +1170,7 @@ def pump_piping(name, p, src, dest, Mt, route_z=2.4, dest_z=3.2, nps_s=3, nps_d=
         if (V(pt) - V(clean[-1])).length > 1e-3: clean.append(pt)
     pipe(name + "_disch", clean, nps_d, Mt["ss"], (False, False))
     check_valve(name + "_NRV", d + V((0, 0, 0.32)), (0, 0, 1), nps_d, Mt=Mt)
-    gate_valve(name + "_HVd", d + V((0, 0, hv)), (0, 0, 1), nps_d, up=tuple(-V(p["sdir"])), Mt=Mt)
+    gate_valve(name + "_HVd", d + V((0, 0, hv)), (0, 0, 1), nps_d, up=tuple(V(p["side"])), Mt=Mt)
     sd = V(p["side"]); tap = d + V((0, 0, 0.12)); r = NPS_OD[nps_d] / 2
     rod(name + "_PItap", tap + sd * r, tap + sd * (r + 0.08), 0.008, Mt["ss"], 8)
     needle = gauge(name + "_PI", tap + sd * (r + 0.08), tuple(-V(p["sdir"])), stem=0.1, Mt=Mt)

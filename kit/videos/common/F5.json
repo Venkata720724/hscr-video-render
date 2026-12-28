@@ -212,11 +212,11 @@
    "people": [
     {
      "char": "operator-male-ppe",
-     "at": "P-1A.discharge_valve+0.75,0.2,-1.53",
+     "at": "P-1A.discharge_valve+0.85,0,-1.48",
      "anim": "Standing Idle.fbx",
      "action": {
-      "stand": "P-1A.discharge_valve+0.75,0.2,-1.53",
-      "reach": "P-1A.discharge_valve+0,0.22,0",
+      "stand": "P-1A.discharge_valve+0.85,0,-1.48",
+      "reach": "P-1A.discharge_valve+0.3,0,0",
       "t0": 0.8,
       "t1": 4.0
      }
@@ -424,8 +424,7 @@
      "anim": "Standing Idle.fbx",
      "action": {
       "turn_valve": "P-1A.discharge_valve",
-      "open": true,
-      "standoff": 0.62
+      "open": true
      }
     }
    ],
