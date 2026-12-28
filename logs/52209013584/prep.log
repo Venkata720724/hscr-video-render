@@ -1,0 +1,52 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+Collecting en-core-web-sm==3.8.0
+  Downloading en_core_web_sm-3.8.0-py3-none-any.whl (12.8 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.8/12.8 MB 116.2 MB/s  0:00:00
+Installing collected packages: en-core-web-sm
+Successfully installed en-core-web-sm-3.8.0
+[38;5;2m✔ Download and installation successful[0m
+You can now load the package via spacy.load('en_core_web_sm')
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/torch/nn/modules/rnn.py:123: UserWarning: dropout option adds dropout after all but last recurrent layer, so non-zero dropout expects num_layers greater than 1, but got dropout=0.2 and num_layers=1
+  warnings.warn(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/torch/nn/utils/weight_norm.py:143: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+WARNING: Defaulting repo_id to hexgrad/Kokoro-82M. Pass repo_id='hexgrad/Kokoro-82M' to suppress this warning.
+narration voice ready
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/torch/nn/modules/rnn.py:123: UserWarning: dropout option adds dropout after all but last recurrent layer, so non-zero dropout expects num_layers greater than 1, but got dropout=0.2 and num_layers=1
+  warnings.warn(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/torch/nn/utils/weight_norm.py:143: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+WARNING: Defaulting repo_id to hexgrad/Kokoro-82M. Pass repo_id='hexgrad/Kokoro-82M' to suppress this warning.
+[prep] F5: CHECK run, 15 shots
+WARNING: Defaulting repo_id to hexgrad/Kokoro-82M. Pass repo_id='hexgrad/Kokoro-82M' to suppress this warning.
+[prep] P1: CHECK run, 13 shots
+WARNING: Defaulting repo_id to hexgrad/Kokoro-82M. Pass repo_id='hexgrad/Kokoro-82M' to suppress this warning.
+[prep] P2: CHECK run, 7 shots
+WARNING: Defaulting repo_id to hexgrad/Kokoro-82M. Pass repo_id='hexgrad/Kokoro-82M' to suppress this warning.
+[prep] P3: CHECK run, 6 shots
+WARNING: Defaulting repo_id to hexgrad/Kokoro-82M. Pass repo_id='hexgrad/Kokoro-82M' to suppress this warning.
+[prep] C1: CHECK run, 11 shots
+WARNING: Defaulting repo_id to hexgrad/Kokoro-82M. Pass repo_id='hexgrad/Kokoro-82M' to suppress this warning.
+[prep] PH1: CHECK run, 6 shots
+WARNING: Defaulting repo_id to hexgrad/Kokoro-82M. Pass repo_id='hexgrad/Kokoro-82M' to suppress this warning.
+[prep] PH2: CHECK run, 8 shots
+[prep] 66 render jobs
+matrix={"include": [{"vid": "F5", "shot": 0, "frames": "check145", "name": "F5-s00-check"}, {"vid": "F5", "shot": 1, "frames": "check145", "name": "F5-s01-check"}, {"vid": "F5", "shot": 2, "frames": "check98", "name": "F5-s02-check"}, {"vid": "F5", "shot": 3, "frames": "check90", "name": "F5-s03-check"}, {"vid": "F5", "shot": 4, "frames": "check136", "name": "F5-s04-check"}, {"vid": "F5", "shot": 5, "frames": "check148", "name": "F5-s05-check"}, {"vid": "F5", "shot": 6, "frames": "check105", "name": "F5-s06-check"}, {"vid": "F5", "shot": 7, "frames": "check100", "name": "F5-s07-check"}, {"vid": "F5", "shot": 8, "frames": "check100", "name": "F5-s08-check"}, {"vid": "F5", "shot": 9, "frames": "check85", "name": "F5-s09-check"}, {"vid": "F5", "shot": 10, "frames": "check145", "name": "F5-s10-check"}, {"vid": "F5", "shot": 11, "frames": "check130", "name": "F5-s11-check"}, {"vid": "F5", "shot": 12, "frames": "check130", "name": "F5-s12-check"}, {"vid": "F5", "shot": 13, "frames": "check91", "name": "F5-s13-check"}, {"vid": "F5", "shot": 14, "frames": "check115", "name": "F5-s14-check"}, {"vid": "P1", "shot": 0, "frames": "check122", "name": "P1-s00-check"}, {"vid": "P1", "shot": 1, "frames": "check151", "name": "P1-s01-check"}, {"vid": "P1", "shot": 2, "frames": "check121", "name": "P1-s02-check"}, {"vid": "P1", "shot": 3, "frames": "check173", "name": "P1-s03-check"}, {"vid": "P1", "shot": 4, "frames": "check126", "name": "P1-s04-check"}, {"vid": "P1", "shot": 5, "frames": "check99", "name": "P1-s05-check"}, {"vid": "P1", "shot": 6, "frames": "check102", "name": "P1-s06-check"}, {"vid": "P1", "shot": 7, "frames": "check65", "name": "P1-s07-check"}, {"vid": "P1", "shot": 8, "frames": "check80", "name": "P1-s08-check"}, {"vid": "P1", "shot": 9, "frames": "check60", "name": "P1-s09-check"}, {"vid": "P1", "shot": 10, "frames": "check133", "name": "P1-s10-check"}, {"vid": "P1", "shot": 11, "frames": "check169", "name": "P1-s11-check"}, {"vid": "P1", "shot": 12, "frames": "check107", "name": "P1-s12-check"}, {"vid": "P2", "shot": 0, "frames": "check75", "name": "P2-s00-check"}, {"vid": "P2", "shot": 1, "frames": "check60", "name": "P2-s01-check"}, {"vid": "P2", "shot": 2, "frames": "check75", "name": "P2-s02-check"}, {"vid": "P2", "shot": 3, "frames": "check75", "name": "P2-s03-check"}, {"vid": "P2", "shot": 4, "frames": "check75", "name": "P2-s04-check"}, {"vid": "P2", "shot": 5, "frames": "check60", "name": "P2-s05-check"}, {"vid": "P2", "shot": 6, "frames": "check107", "name": "P2-s06-check"}, {"vid": "P3", "shot": 0, "frames": "check46", "name": "P3-s00-check"}, {"vid": "P3", "shot": 1, "frames": "check43", "name": "P3-s01-check"}, {"vid": "P3", "shot": 2, "frames": "check47", "name": "P3-s02-check"}, {"vid": "P3", "shot": 3, "frames": "check43", "name": "P3-s03-check"}, {"vid": "P3", "shot": 4, "frames": "check45", "name": "P3-s04-check"}, {"vid": "P3", "shot": 5, "frames": "check60", "name": "P3-s05-check"}, {"vid": "C1", "shot": 0, "frames": "check97", "name": "C1-s00-check"}, {"vid": "C1", "shot": 1, "frames": "check132", "name": "C1-s01-check"}, {"vid": "C1", "shot": 2, "frames": "check104", "name": "C1-s02-check"}, {"vid": "C1", "shot": 3, "frames": "check79", "name": "C1-s03-check"}, {"vid": "C1", "shot": 4, "frames": "check88", "name": "C1-s04-check"}, {"vid": "C1", "shot": 5, "frames": "check128", "name": "C1-s05-check"}, {"vid": "C1", "shot": 6, "frames": "check101", "name": "C1-s06-check"}, {"vid": "C1", "shot": 7, "frames": "check146", "name": "C1-s07-check"}, {"vid": "C1", "shot": 8, "frames": "check114", "name": "C1-s08-check"}, {"vid": "C1", "shot": 9, "frames": "check113", "name": "C1-s09-check"}, {"vid": "C1", "shot": 10, "frames": "check95", "name": "C1-s10-check"}, {"vid": "PH1", "shot": 0, "frames": "check111", "name": "PH1-s00-check"}, {"vid": "PH1", "shot": 1, "frames": "check133", "name": "PH1-s01-check"}, {"vid": "PH1", "shot": 2, "frames": "check120", "name": "PH1-s02-check"}, {"vid": "PH1", "shot": 3, "frames": "check117", "name": "PH1-s03-check"}, {"vid": "PH1", "shot": 4, "frames": "check142", "name": "PH1-s04-check"}, {"vid": "PH1", "shot": 5, "frames": "check105", "name": "PH1-s05-check"}, {"vid": "PH2", "shot": 0, "frames": "check99", "name": "PH2-s00-check"}, {"vid": "PH2", "shot": 1, "frames": "check101", "name": "PH2-s01-check"}, {"vid": "PH2", "shot": 2, "frames": "check112", "name": "PH2-s02-check"}, {"vid": "PH2", "shot": 3, "frames": "check98", "name": "PH2-s03-check"}, {"vid": "PH2", "shot": 4, "frames": "check75", "name": "PH2-s04-check"}, {"vid": "PH2", "shot": 5, "frames": "check106", "name": "PH2-s05-check"}, {"vid": "PH2", "shot": 6, "frames": "check124", "name": "PH2-s06-check"}, {"vid": "PH2", "shot": 7, "frames": "check96", "name": "PH2-s07-check"}]}
+vids=["F5", "P1", "P2", "P3", "C1", "PH1", "PH2"]
+mode=check
+
+status: success
