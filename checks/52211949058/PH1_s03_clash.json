@@ -1,0 +1,20 @@
+{
+ "static": [],
+ "people": [
+  {
+   "frame": 1,
+   "person": "engineer-male-meeting",
+   "part": "coverall.001",
+   "object": "mch1_seat",
+   "depth_mm": 40
+  },
+  {
+   "frame": 1,
+   "person": "engineer-female-office",
+   "part": "coverall.002",
+   "object": "mch3_seat",
+   "depth_mm": 40
+  }
+ ],
+ "camera": []
+}
