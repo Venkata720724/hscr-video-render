@@ -39,82 +39,92 @@
   },
   {
    "secs": 5,
-   "set": "office",
-   "camera": {
-    "preset": "office.screen"
-   },
+   "set": "screenshot",
    "say": "The heat and mass balance closes every stream: what goes in must come out.",
-   "screens": {
-    "office_mon_screen": [
-     [
-      0,
-      "screens/hmb.png"
-     ]
-    ]
+   "image": "screens/hmb.png",
+   "camera": {
+    "focus": [
+     0.5,
+     0.45
+    ],
+    "focus_end": [
+     0.47,
+     0.4
+    ],
+    "fill": 1.0,
+    "fill_end": 0.88
    }
   },
   {
    "secs": 5,
-   "set": "office",
-   "camera": {
-    "preset": "office.screen"
-   },
+   "set": "screenshot",
    "say": "The process flow diagram shows every major item of equipment, with its stream table.",
-   "screens": {
-    "office_mon_screen": [
-     [
-      0,
-      "screens/pfd.png"
-     ]
-    ]
+   "image": "screens/pfd.png",
+   "camera": {
+    "focus": [
+     0.5,
+     0.45
+    ],
+    "focus_end": [
+     0.47,
+     0.4
+    ],
+    "fill": 1.0,
+    "fill_end": 0.88
    }
   },
   {
    "secs": 5,
-   "set": "office",
-   "camera": {
-    "preset": "office.screen"
-   },
+   "set": "screenshot",
    "say": "Equipment is sized from those flows: the column diameter, and the pump head.",
-   "screens": {
-    "office_mon_screen": [
-     [
-      0,
-      "screens/sizing.png"
-     ]
-    ]
+   "image": "screens/sizing.png",
+   "camera": {
+    "focus": [
+     0.5,
+     0.45
+    ],
+    "focus_end": [
+     0.47,
+     0.4
+    ],
+    "fill": 1.0,
+    "fill_end": 0.88
    }
   },
   {
    "secs": 5,
-   "set": "office",
-   "camera": {
-    "preset": "office.screen"
-   },
+   "set": "screenshot",
    "say": "Every line is sized against velocity limits.",
-   "screens": {
-    "office_mon_screen": [
-     [
-      0,
-      "screens/linesizing.png"
-     ]
-    ]
+   "image": "screens/linesizing.png",
+   "camera": {
+    "focus": [
+     0.5,
+     0.45
+    ],
+    "focus_end": [
+     0.47,
+     0.4
+    ],
+    "fill": 1.0,
+    "fill_end": 0.88
    }
   },
   {
    "secs": 5,
-   "set": "office",
-   "camera": {
-    "preset": "office.screen"
-   },
+   "set": "screenshot",
    "say": "The P&ID is issued, revision A, for review by every discipline.",
-   "screens": {
-    "office_mon_screen": [
-     [
-      0,
-      "screens/pid.png"
-     ]
-    ]
+   "image": "screens/pid.png",
+   "camera": {
+    "focus": [
+     0.5,
+     0.45
+    ],
+    "focus_end": [
+     0.47,
+     0.4
+    ],
+    "fill": 1.0,
+    "fill_end": 0.88
    }
   },
   {

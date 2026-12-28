@@ -92,19 +92,19 @@
    "secs": 4,
    "set": "plant",
    "camera": {
-    "target": "P-1A.sightglass+0.4,0,0.25",
+    "target": "P-1A.sightglass+0.4,0,0.2",
     "from": [
-     25,
-     2.1,
-     1.05
+     -5,
+     2.3,
+     1.45
     ],
-    "lens": 32
+    "lens": 38
    },
    "say": "Bearing oil is at the mark on the sight glass, and the seal flush is open.",
    "people": [
     {
      "char": "operator-male-ppe",
-     "at": "P-1A.vent_stand+0,0.45,0",
+     "at": "P-1A.vent_stand+-0.3,0.45,0",
      "yaw": 270,
      "anim": "Kneeling Idle.fbx"
     }
@@ -178,10 +178,10 @@
    "people": [
     {
      "char": "operator-male-ppe",
-     "at": "P-1A.vent_stand",
+     "at": "P-1A.vent_stand+-0.35,0,0",
      "anim": "Kneeling Idle.fbx",
      "action": {
-      "stand": "P-1A.vent_stand",
+      "stand": "P-1A.vent_stand+-0.35,0,0",
       "reach": "P-1A.vent",
       "t0": 0.5,
       "t1": 6.0
@@ -319,13 +319,13 @@
    "secs": 5,
    "set": "plant",
    "camera": {
-    "target": "P-1A.pbs+0.2,0,-0.15",
+    "target": "P-1A.pbs+0.15,0,-0.1",
     "from": [
-     -20,
-     2.6,
-     1.55
+     47,
+     1.9,
+     1.5
     ],
-    "lens": 38
+    "lens": 32
    },
    "say": "Step five. Press START on the local station. The green run lamp lights.",
    "people": [

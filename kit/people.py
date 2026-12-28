@@ -83,7 +83,7 @@ gl = {g.name: g.index for g in h.vertex_groups}
 for v in me.vertices:
     p = mw @ v.co; r = g = b = 0.0
     if any(gg.group == gl.get("lips") and gg.weight > 0.3 for gg in v.groups): r = 1.0
-    for e in (le, re_):            # eyebrow arc: above each eye, in front of the face
+    for e in ():                   # (painted brows replaced by real brow geometry on the brow ridge, below)
         d = p - e
         if d.y < -0.005:
             u = abs(d.x) ; z = d.z - 0.030 - 0.010 * math.cos(min(1.0, abs(d.x) / 0.03) * math.pi / 2) + 0.008 * (abs(d.x) / 0.03)
@@ -336,7 +336,7 @@ hat = bpy.context.object; hat.name = "hardhat"
 bmh = bmesh.new(); bmh.from_mesh(hat.data)
 bmesh.ops.delete(bmh, geom=[v for v in bmh.verts if v.co.z < -0.02], context="VERTS"); bmh.to_mesh(hat.data); bmh.free()
 R = 0.112
-hat.scale = (R * 0.95, R * 1.12, R * 0.93); hat.location = (cx, cy + 0.008, top - 0.072)
+hat.scale = (R * 0.95, R * 1.16, R * 0.93); hat.location = (cx, cy + 0.002, top - 0.068)
 s = hat.modifiers.new("s", "SOLIDIFY"); s.thickness = 0.03; s.offset = 1
 bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=1, depth=0.006)
 brim = bpy.context.object; brim.name = "hat_brim"; brim.scale = (R * 1.02, R * 1.24, 1)
@@ -376,6 +376,32 @@ if PR["hair"] in ("bun", "pony"):     # hair gathered at the back of the head
     bn.name = "hair_" + PR["hair"]; bn.data.materials.append(M_hair)
     for p in bn.data.polygons: p.use_smooth = True
     parent_head(bn)
+# ---------- eyebrows: tapered hair ribbons lying on the brow ridge, shaped like real brows ----------
+from mathutils.bvhtree import BVHTree
+_dg = bpy.context.evaluated_depsgraph_get(); _he = h.evaluated_get(_dg); _bvh = BVHTree.FromObject(_he, _dg); _mwi = h.matrix_world.inverted()
+M_brow = bpy.data.materials.new("brow"); M_brow.use_nodes = True
+_bp = M_brow.node_tree.nodes["Principled BSDF"]; _bp.inputs["Base Color"].default_value = (0.032, 0.022, 0.016, 1); _bp.inputs["Roughness"].default_value = 0.85
+_bp.inputs["Specular IOR Level"].default_value = 0.2
+bm_b = bmesh.new(); N_ = 16
+for e in (le, re_):
+    s = 1 if e.x > eyec.x else -1; rows = []
+    for k in range(N_ + 1):
+        t = k / N_
+        x = e.x + s * (-0.016 + 0.043 * t)                                   # from above the inner corner to past the outer corner
+        z = e.z + 0.0175 + 0.0075 * math.sin(math.pi * min(1.0, t / 0.62) / 2) - 0.0055 * max(0.0, t - 0.62) / 0.38   # arch peaks two-thirds out
+        o_ = _mwi @ V((x, e.y - 0.25, z)); hit = _bvh.ray_cast(o_, V((0, 1, 0)), 0.5)
+        if hit[0] is None: continue
+        pw = h.matrix_world @ hit[0]; n = (h.matrix_world.to_3x3() @ hit[1]).normalized()
+        w = (0.0045 if PR['body']['gender'] < 0.5 else 0.0056) * (1 - t) ** 0.6 * (0.6 if t < 0.08 else 1) + 0.0013      # thick at the head of the brow, tapering to the tail
+        up = (V((0, 0, 1)) - n * n.z).normalized()
+        c = pw + n * 0.0009
+        rows.append([bm_b.verts.new(c + up * w * 0.45), bm_b.verts.new(c - up * w * 0.55)])
+    for a, b in zip(rows, rows[1:]): bm_b.faces.new((a[0], a[1], b[1], b[0]))
+me_b = bpy.data.meshes.new("brows"); bm_b.to_mesh(me_b); bm_b.free()
+brows = bpy.data.objects.new("brows", me_b); bpy.context.collection.objects.link(brows); me_b.materials.append(M_brow)
+for pg in me_b.polygons: pg.use_smooth = True
+_sb = brows.modifiers.new("s", "SOLIDIFY"); _sb.thickness = 0.0007; _sb.offset = 1
+parent_head(brows)
 GLASSES = PR['glasses']
 # safety glasses: one curved wrap-around shield, black top bar and temple arms (curves)
 def gl_pt(th, z, rr=0.078):

@@ -65,18 +65,20 @@
   },
   {
    "secs": 5,
-   "set": "office",
-   "camera": {
-    "preset": "office.screen"
-   },
+   "set": "screenshot",
    "say": "Three process routes are compared on capital cost, operating cost, recovery and risk.",
-   "screens": {
-    "office_mon_screen": [
-     [
-      0,
-      "screens/routes.png"
-     ]
-    ]
+   "image": "screens/routes.png",
+   "camera": {
+    "focus": [
+     0.5,
+     0.45
+    ],
+    "focus_end": [
+     0.47,
+     0.4
+    ],
+    "fill": 1.0,
+    "fill_end": 0.88
    }
   },
   {
@@ -124,18 +126,20 @@
   },
   {
    "secs": 5,
-   "set": "office",
-   "camera": {
-    "preset": "office.screen"
-   },
+   "set": "screenshot",
    "say": "An order-of-magnitude cost estimate, plus or minus fifty percent, tells the owner what the plant may cost.",
-   "screens": {
-    "office_mon_screen": [
-     [
-      0,
-      "screens/estimate.png"
-     ]
-    ]
+   "image": "screens/estimate.png",
+   "camera": {
+    "focus": [
+     0.5,
+     0.45
+    ],
+    "focus_end": [
+     0.47,
+     0.4
+    ],
+    "fill": 1.0,
+    "fill_end": 0.88
    }
   },
   {

@@ -76,6 +76,17 @@ for i, p in enumerate(shot.get("people", [])):
             if len(route) > 2: print(f"[hscr] walking route goes round equipment ({len(route) - 2} corner(s))")
             H.walk(arm, route, 0, secs)
     if p.get("anim") or act or "hscr_mpfb" in arm: H.animate(arm, p.get("anim") or "Standing Idle.fbx", 1, sc.frame_end)   # a person never stands in a T-pose
+    if "hscr_mpfb" in arm and not p.get("sit") and not p.get("walk_to") and "Kneel" in (p.get("anim") or ""):      # kneeling: knee and toes rest on the floor
+        dg = bpy.context.evaluated_depsgraph_get(); low = 9.0
+        parts = [o for o in bpy.data.objects if o.parent == arm and o.type == "MESH"]
+        for fr in range(1, sc.frame_end + 1, max(1, sc.frame_end // 8)):
+            sc.frame_set(fr); dg.update()
+            for o in parts:
+                ev = o.evaluated_get(dg); me = ev.to_mesh(); mw = ev.matrix_world
+                if len(me.vertices): low = min(low, min((mw @ v.co).z for v in me.vertices))
+                ev.to_mesh_clear()
+        if low < 9:
+            arm.location.z += (pos.z - low) + 0.002; print(f"[hscr] {p.get('char')}: kneeling set on the floor ({(pos.z - low) * 1000:+.0f} mm)")
     if "hscr_mpfb" in arm and not p.get("sit") and not p.get("walk_to") and "Kneel" not in (p.get("anim") or ""):   # boots never sink into the floor
         dg = bpy.context.evaluated_depsgraph_get(); low = 9.0
         boots = [o for o in bpy.data.objects if o.parent == arm and o.name.startswith("boot")]

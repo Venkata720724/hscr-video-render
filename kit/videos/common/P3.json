@@ -39,18 +39,20 @@
   },
   {
    "secs": 2.5,
-   "set": "office",
-   "camera": {
-    "preset": "office.screen"
-   },
+   "set": "screenshot",
    "say": "A P&ID.",
-   "screens": {
-    "office_mon_screen": [
-     [
-      0,
-      "screens/pid.png"
-     ]
-    ]
+   "image": "screens/pid.png",
+   "camera": {
+    "focus": [
+     0.5,
+     0.45
+    ],
+    "focus_end": [
+     0.47,
+     0.4
+    ],
+    "fill": 1.0,
+    "fill_end": 0.88
    }
   },
   {
@@ -111,13 +113,13 @@
    "secs": 2.5,
    "set": "plant",
    "camera": {
-    "target": "P-1A.pbs+0.2,0,-0.15",
+    "target": "P-1A.pbs+0.15,0,-0.1",
     "from": [
-     -20,
-     2.6,
-     1.55
+     47,
+     1.9,
+     1.5
     ],
-    "lens": 38
+    "lens": 32
    },
    "say": "A start button.",
    "people": [

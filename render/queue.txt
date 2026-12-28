@@ -1,6 +1,5 @@
 # One video id per line. Saving a change here starts the render.
 # Add a line "mode: check" for a quick check run (one still + clash report per shot, no video).
-mode: check
 F5
 P1
 P2
