@@ -5,6 +5,7 @@ on:
     inputs:
       run_id: { description: "Render run id", required: true }
       vid: { description: "Video id, e.g. P3", required: true }
+      revoice: { description: "Make the narration again (pronunciation fixes)", required: false, default: "yes" }
 permissions: { contents: write, actions: read }
 env: { PY: "3.12" }
 jobs:
@@ -16,13 +17,20 @@ jobs:
         with: { python-version: "${{ env.PY }}" }
       - name: Tools
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng > /dev/null
           pip install -q soundfile numpy pillow
+          if [ "${{ inputs.revoice }}" = "yes" ]; then
+            pip install -q "torch==2.7.1" --index-url https://download.pytorch.org/whl/cpu
+            pip install -q "kokoro>=0.9"
+            pip uninstall -y -q spacy-curated-transformers curated-transformers || true
+            python -m spacy download en_core_web_sm
+          fi
       - uses: actions/download-artifact@v4
         with: { name: prep, path: work, run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}" }
       - uses: actions/download-artifact@v4
         with: { pattern: "frames-${{ inputs.vid }}-*", path: "work/${{ inputs.vid }}/shots", merge-multiple: true, run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}" }
       - name: Assemble ${{ inputs.vid }}
+        env: { HSCR_REVOICE: "${{ inputs.revoice == 'yes' && '1' || '' }}" }
         run: set -o pipefail; python kit/gh_stage.py assemble --vid ${{ inputs.vid }} --work work --assets assets --out out 2>&1 | tee /tmp/job.log
       - name: Save the video to the renders branch
         run: |

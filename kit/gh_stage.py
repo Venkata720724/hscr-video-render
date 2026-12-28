@@ -86,6 +86,9 @@ def render(A):
 def assemble(A):
     wd = os.path.join(A.work, A.vid); video = json.load(open(os.path.join(wd, "video.json")))
     timing = [tuple(t) for t in json.load(open(os.path.join(wd, "timing.json")))]
+    if os.environ.get("HSCR_REVOICE") and any(s.get("say") for s in video["shots"]):   # new narration on the same frames (pronunciation fixes)
+        import shutil; shutil.rmtree(os.path.join(wd, "audio_shots"), ignore_errors=True)
+        timing, _ = P.tts_shots(video, wd, keep_secs=True); print("[assemble] narration re-voiced")
     P.A_glob["assets"] = A.assets
     class O: pass
     o = O(); o.mode = "final"; o.assets = A.assets

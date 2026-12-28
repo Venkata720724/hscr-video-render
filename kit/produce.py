@@ -41,6 +41,16 @@ def silent_timing(video, wd):
         d = len(s.split()) / 140 * 60; timing.append((t, t + d, s)); t += d + 0.3
     sf.write(os.path.join(wd, "narration.wav"), np.zeros(int((t + 1) * 24000)), 24000); return timing, t + 1.0
 
+
+# How the narrator must say engineering terms (the captions keep the written form).
+# P&ID is spelt "P-I-D"; HAZOP and HAZID are said as words ("haz-op", "haz-id"), never letter by letter.
+SAY = [(r"P&IDs\b", "PIDs"), (r"P&ID\b", "PID"), (r"\bHAZOPs\b", "[HAZOPs](/hˈæzˌɑps/)"), (r"\bHAZOP\b", "[HAZOP](/hˈæzˌɑp/)"),
+       (r"\bHAZIDs\b", "[HAZIDs](/hˈæzˌɪdz/)"), (r"\bHAZID\b", "[HAZID](/hˈæzˌɪd/)")]
+def speakable(text):
+    import re
+    for a, b in SAY: text = re.sub(a, b, text)
+    return text
+
 def tts(video, wd):
     """Kokoro TTS, one wav per sentence (24 kHz). Returns [(t0, t1, text)] and total seconds, writes narration.wav."""
     adir = os.path.join(wd, "audio"); os.makedirs(adir, exist_ok=True)
@@ -54,7 +64,7 @@ def tts(video, wd):
             if pipe is None:
                 from kokoro import KPipeline
                 pipe = KPipeline(lang_code="a")
-            chunks = [a for _, _, a in pipe(s, voice=voice, speed=speed)]
+            chunks = [a for _, _, a in pipe(speakable(s), voice=voice, speed=speed)]
             audio = np.concatenate([np.asarray(c) for c in chunks]); sf.write(f, audio, 24000)
         a, sr = sf.read(f); d = len(a) / sr
         timing.append((t, t + d, s)); parts.append((t, a)); t += d + gap
@@ -64,7 +74,7 @@ def tts(video, wd):
     sf.write(os.path.join(wd, "narration.wav"), out, 24000)
     return timing, total
 
-def tts_shots(video, wd, silent=False):
+def tts_shots(video, wd, silent=False, keep_secs=False):
     """Narration tied to shots: each shot's "say" line is spoken from 0.4 s into that shot, and the shot is lengthened
     if the line needs more time (line + 0.6 s), so picture and voice always match. Sets every shot's "secs" (time_scale 1)."""
     import numpy as np, soundfile as sf
@@ -81,11 +91,15 @@ def tts_shots(video, wd, silent=False):
                     if pipe is None:
                         from kokoro import KPipeline
                         pipe = KPipeline(lang_code="a")
-                    chunks = [c for _, _, c in pipe(line, voice=voice, speed=speed)]
+                    chunks = [c for _, _, c in pipe(speakable(line), voice=voice, speed=speed)]
                     sf.write(f, np.concatenate([np.asarray(c) for c in chunks]), 24000)
                 a, sr = sf.read(f); d = len(a) / sr
             t0 = t + float(s.get("say_at", 0.4)); timing.append((t0, t0 + d, line)); parts.append((t0, a))
-            s["secs"] = round(max(float(s["secs"]), float(s.get("say_at", 0.4)) + d + 0.6), 2)
+            if keep_secs:                                              # re-voicing finished frames: the shot length is fixed
+                room = float(s["secs"]) - float(s.get("say_at", 0.4)) - 0.15
+                if d > room: print(f"[tts] shot {k}: new line {d:.2f} s is longer than its slot {room:.2f} s")
+            else:
+                s["secs"] = round(max(float(s["secs"]), float(s.get("say_at", 0.4)) + d + 0.6), 2)
         t += float(s["secs"])
     out = np.zeros(int((t + 1) * 24000) + 1)
     for t0, a in parts: i = int(t0 * 24000); out[i:i + len(a)] += a
