@@ -1,0 +1,27 @@
+{
+ "static": [],
+ "people": [
+  {
+   "frame": 1,
+   "person": "engineer-male-site",
+   "part": "boot_L",
+   "object": "plot",
+   "depth_mm": 31
+  },
+  {
+   "frame": 1,
+   "person": "operator-female-ppe",
+   "part": "boot_R.002",
+   "object": "plot",
+   "depth_mm": 34
+  },
+  {
+   "frame": 15,
+   "person": "hse-officer-male",
+   "part": "boot_L.001",
+   "object": "plot",
+   "depth_mm": 37
+  }
+ ],
+ "camera": []
+}

@@ -1,0 +1,6 @@
+[hscr] camera moved for a clear view: azimuth -120 -> -90, height 2.2 -> 2.2
+[hscr] camera moved for a clear view: azimuth -110 -> -90, height 2.0 -> 2.0
+[hscr] clash check: 0 static, 3 people, 0 camera
+[hscr]   people: {'frame': 1, 'person': 'engineer-male-site', 'part': 'boot_L', 'object': 'plot', 'depth_mm': 31}
+[hscr]   people: {'frame': 1, 'person': 'operator-female-ppe', 'part': 'boot_R.002', 'object': 'plot', 'depth_mm': 34}
+[hscr]   people: {'frame': 15, 'person': 'hse-officer-male', 'part': 'boot_L.001', 'object': 'plot', 'depth_mm': 37}
