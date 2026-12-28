@@ -1,0 +1,6 @@
+[hscr] camera re-aimed to keep people in frame (distance x1.25, aim 65% toward people)
+[hscr] camera re-aimed to keep people in frame (distance x1.0, aim 65% toward people)
+[hscr] camera moved for a clear view: azimuth 25 -> 115, height 1.05 -> 1.05
+[hscr] camera moved for a clear view: azimuth 25 -> 115, height 1.05 -> 1.05
+[hscr] clash check: 0 static, 0 people, 1 camera
+[hscr]   camera: {'frame': 1, 'object': 'P-1A_mf', 'gap_mm': 80, 'inside': False}

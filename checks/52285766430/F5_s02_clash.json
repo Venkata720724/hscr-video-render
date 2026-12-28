@@ -1,0 +1,12 @@
+{
+ "static": [],
+ "people": [],
+ "camera": [
+  {
+   "frame": 1,
+   "object": "P-1A_mf",
+   "gap_mm": 80,
+   "inside": false
+  }
+ ]
+}
