@@ -1,0 +1,21 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+[hscr] camera moved for a clear view: azimuth -120 -> -90, height 2.2 -> 2.2
+[hscr] camera moved for a clear view: azimuth -110 -> -90, height 2.0 -> 2.0
+[hscr] clash check: 0 static, 3 people, 0 camera
+[hscr]   people: {'frame': 1, 'person': 'engineer-male-site', 'part': 'boot_L', 'object': 'plot', 'depth_mm': 31}
+[hscr]   people: {'frame': 1, 'person': 'operator-female-ppe', 'part': 'boot_R.002', 'object': 'plot', 'depth_mm': 34}
+[hscr]   people: {'frame': 15, 'person': 'hse-officer-male', 'part': 'boot_L.001', 'object': 'plot', 'depth_mm': 37}
+[check] done out/checks/P1_s00 still rc 0
+status: success
