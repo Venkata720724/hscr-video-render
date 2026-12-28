@@ -4,139 +4,306 @@
  "plant": "generic",
  "title": "How the certification works",
  "slug": "how-it-works",
- "version": 1,
- "fps": 24,
+ "version": 2,
+ "fps": 30,
  "format": "16:9",
  "voice": "am_michael",
- "narration": "You choose one role in the project team. The other roles work beside you and send you their documents as the project moves. Each deliverable you build uses their numbers, and yours feed theirs. When your document is ready, you issue it for review. Reviewers return comments, exactly as on a real project: what is wrong, and where. You answer each comment, revise, and issue again until it is approved. First you work the project with guidance. Then you work it again on your own, with new numbers. Complete both, and you earn the certificate for your role.",
+ "speed": 0.95,
+ "max_mb": 60,
  "shots": [
   {
-   "secs": 8,
+   "secs": 5,
    "set": "office",
    "camera": {
     "preset": "office.desk"
    },
-   "title": "How the certification works",
+   "say": "How does the certification work? You join a project team, in one role.",
+   "screens": {
+    "office_mon_screen": [
+     [
+      0,
+      "screens/pfd.png"
+     ]
+    ]
+   },
    "people": [
     {
-     "char": "engineer-male-office-rigged.fbx",
+     "char": "engineer-male-office",
      "at": "office.spot1",
-     "yaw": 120,
-     "anim": "Thinking.fbx"
+     "sit": "chair",
+     "anim": "Typing.fbx"
     }
-   ]
+   ],
+   "title": "How the certification works"
   },
   {
-   "secs": 9,
-   "set": "office",
+   "secs": 5,
+   "set": "screenshot",
+   "image": "screens/course_home.png",
    "camera": {
-    "preset": "office.screen"
+    "focus": [
+     0.42,
+     0.45
+    ],
+    "focus_end": [
+     0.33,
+     0.42
+    ],
+    "fill": 1.0,
+    "fill_end": 0.75
    },
+   "say": "You choose one role: project manager, process engineer, safety, instruments, mechanical, or piping.",
    "labels": [
     {
-     "text": "Inputs from other roles",
-     "at": "office_monitor",
-     "t0": 1,
-     "t1": 8
+     "text": "Choose your role",
+     "at": "page:0.33,0.33",
+     "t0": 1.0,
+     "t1": 30
     }
    ]
   },
   {
-   "secs": 10,
-   "set": "office",
+   "secs": 5,
+   "set": "screenshot",
+   "image": "screens/course_brief.png",
    "camera": {
-    "preset": "office.laptop"
+    "focus": [
+     0.75,
+     0.3
+    ],
+    "focus_end": [
+     0.75,
+     0.3
+    ],
+    "fill": 1.0,
+    "fill_end": 0.7
    },
+   "say": "A short briefing tells you what your role delivers, and why every number matters.",
    "labels": [
     {
      "text": "Your role",
-     "at": "laptop",
-     "t0": 1,
-     "t1": 4.5
-    },
-    {
-     "text": "Issue for review",
-     "at": "laptop",
-     "t0": 5,
-     "t1": 9.5
+     "at": "page:0.64,0.12",
+     "t0": 0.8,
+     "t1": 30
     }
    ]
   },
   {
-   "secs": 10,
-   "set": "meeting_room",
+   "secs": 5,
+   "set": "screenshot",
+   "image": "screens/course_team.png",
    "camera": {
-    "preset": "meeting.wide"
+    "focus": [
+     0.7,
+     0.4
+    ],
+    "focus_end": [
+     0.7,
+     0.4
+    ],
+    "fill": 1.0,
+    "fill_end": 0.75
    },
+   "say": "The other roles work beside you, on their own schedule.",
    "labels": [
     {
-     "text": "Comments",
-     "at": "meeting.screen",
-     "t0": 1,
-     "t1": 5
-    },
-    {
-     "text": "Rev B",
-     "at": "meeting.screen",
-     "t0": 5.5,
-     "t1": 9.5
-    }
-   ],
-   "people": [
-    {
-     "char": "dcs-operator-female-rigged.fbx",
-     "at": "meeting.spot1",
-     "yaw": 100,
-     "anim": "Talking.fbx"
+     "text": "The other roles",
+     "at": "page:0.75,0.3",
+     "t0": 0.8,
+     "t1": 30
     }
    ]
   },
   {
-   "secs": 9,
-   "set": "office",
+   "secs": 5,
+   "set": "screenshot",
+   "image": "screens/course_file.png",
    "camera": {
-    "preset": "office.laptop"
+    "focus": [
+     0.7,
+     0.35
+    ],
+    "focus_end": [
+     0.7,
+     0.3
+    ],
+    "fill": 1.0,
+    "fill_end": 0.75
    },
+   "say": "Their documents arrive in the project file as the project moves.",
    "labels": [
     {
-     "text": "Guided run",
-     "at": "laptop",
-     "t0": 1,
-     "t1": 4.5
-    },
-    {
-     "text": "Assessed run",
-     "at": "laptop",
-     "t0": 5,
-     "t1": 8.5
+     "text": "Documents from others",
+     "at": "page:0.72,0.22",
+     "t0": 0.8,
+     "t1": 30
     }
    ]
   },
   {
-   "secs": 6,
-   "set": "office",
+   "secs": 5,
+   "set": "screenshot",
+   "image": "screens/course_lesson_brief.png",
    "camera": {
-    "preset": "office.screen"
+    "focus": [
+     0.45,
+     0.3
+    ],
+    "focus_end": [
+     0.4,
+     0.25
+    ],
+    "fill": 1.0,
+    "fill_end": 0.75
    },
+   "say": "Each deliverable starts from their numbers. You see which inputs it needs, and the concepts you will use.",
    "labels": [
     {
-     "text": "Approved",
-     "at": "office_monitor",
-     "t0": 1,
-     "t1": 5.5
+     "text": "Inputs you need",
+     "at": "page:0.44,0.23",
+     "t0": 1.0,
+     "t1": 30
     }
    ]
   },
   {
-   "secs": 6,
+   "secs": 5,
+   "set": "screenshot",
+   "image": "screens/course_build.png",
+   "camera": {
+    "focus": [
+     0.75,
+     0.4
+    ],
+    "focus_end": [
+     0.75,
+     0.45
+    ],
+    "fill": 1.0,
+    "fill_end": 0.8
+   },
+   "say": "You build the document line by line, with the method behind every value.",
+   "labels": [
+    {
+     "text": "Your calculations",
+     "at": "page:0.6,0.25",
+     "t0": 1.0,
+     "t1": 30
+    }
+   ]
+  },
+  {
+   "secs": 5,
+   "set": "screenshot",
+   "image": "screens/course_comments.png",
+   "camera": {
+    "focus": [
+     0.45,
+     0.5
+    ],
+    "focus_end": [
+     0.38,
+     0.62
+    ],
+    "fill": 1.0,
+    "fill_end": 0.75
+   },
+   "say": "Then you issue it for review. Reviewers return comments, exactly as on a real project: what is wrong, and where.",
+   "labels": [
+    {
+     "text": "Review comments",
+     "at": "page:0.25,0.69",
+     "t0": 1.0,
+     "t1": 30
+    },
+    {
+     "text": "Revise and resubmit",
+     "at": "page:0.45,0.69",
+     "t0": 2.2,
+     "t1": 30
+    }
+   ]
+  },
+  {
+   "secs": 5,
+   "set": "screenshot",
+   "image": "screens/course_comments.png",
+   "camera": {
+    "focus": [
+     0.6,
+     0.65
+    ],
+    "focus_end": [
+     0.72,
+     0.72
+    ],
+    "fill": 1.0,
+    "fill_end": 0.6
+   },
+   "say": "You answer each comment, revise, and issue the next revision until it is approved.",
+   "labels": [
+    {
+     "text": "Your reply",
+     "at": "page:0.79,0.75",
+     "t0": 0.8,
+     "t1": 30
+    }
+   ]
+  },
+  {
+   "secs": 5,
+   "set": "screenshot",
+   "image": "screens/course_home.png",
+   "camera": {
+    "focus": [
+     0.33,
+     0.42
+    ],
+    "focus_end": [
+     0.24,
+     0.44
+    ],
+    "fill": 1.0,
+    "fill_end": 0.6
+   },
+   "say": "First you work the project with guidance. Then you work it again on your own, with new numbers.",
+   "labels": [
+    {
+     "text": "Guided practice",
+     "at": "page:0.2,0.45",
+     "t0": 0.6,
+     "t1": 30
+    },
+    {
+     "text": "Assessment",
+     "at": "page:0.2,0.49",
+     "t0": 2.0,
+     "t1": 30
+    }
+   ]
+  },
+  {
+   "secs": 4,
    "set": "card",
-   "behind": "office",
+   "behind": "plant",
+   "time": "dusk",
    "title": "Plant Lifecycle Certification",
    "sub": "hscrgroups.com",
    "camera": {
-    "preset": "office.desk"
+    "target": "site",
+    "from": [
+     -90,
+     45,
+     18
+    ],
+    "to": [
+     -96,
+     42.75,
+     18
+    ],
+    "lens": 30
    },
-   "time": "dusk"
+   "say": "Complete both, and you earn the HSCR certificate for your role."
   }
  ]
 }

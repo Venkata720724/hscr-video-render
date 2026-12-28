@@ -2,157 +2,216 @@
  "id": "P2",
  "scope": "common",
  "plant": "generic",
- "title": "Instagram Reel / YouTube Short",
+ "title": "Learn the work before you start it",
  "slug": "reel",
- "version": 1,
+ "version": 2,
  "fps": 30,
  "format": "9:16",
  "voice": "am_michael",
- "narration": "This P&ID was drawn by a student. This is what it becomes. In the HSCR Plant Lifecycle Certification you take one role in a real plant project, from concept to start-up. Design it, review it, build it, start it. Learn the work before you start it.",
+ "speed": 0.95,
+ "max_mb": 60,
  "shots": [
   {
-   "secs": 3,
+   "secs": 5,
    "set": "office",
    "camera": {
     "preset": "office.screen"
    },
-   "labels": [
-    {
-     "text": "Drawn by a student",
-     "at": "office_monitor",
-     "t0": 0.3,
-     "t1": 2.8
-    }
-   ]
+   "say": "This P&ID was drawn by a student.",
+   "screens": {
+    "office_mon_screen": [
+     [
+      0,
+      "screens/pid.png"
+     ]
+    ]
+   }
   },
   {
    "secs": 4,
    "set": "plant",
    "camera": {
-    "target": "C-1",
+    "target": "P-1A",
     "from": [
-     -70,
-     26,
-     6
+     -55,
+     5.5,
+     2.4
     ],
-    "lens": 28,
     "to": [
      -65,
-     22,
-     8
-    ]
-   },
-   "labels": [
-    {
-     "text": "Built for real",
-     "at": "C-1",
-     "t0": 0.5,
-     "t1": 3.8
-    }
-   ]
-  },
-  {
-   "secs": 4,
-   "set": "plant",
-   "camera": {
-    "target": "test_spool",
-    "from": [
-     -60,
-     9,
-     3
-    ],
-    "lens": 30,
-    "to": [
-     -70,
-     8,
-     3.2
-    ]
-   },
-   "labels": [
-    {
-     "text": "Build it",
-     "at": "test_spool",
-     "t0": 0.4,
-     "t1": 3.8
-    }
-   ]
-  },
-  {
-   "secs": 4,
-   "set": "meeting_room",
-   "camera": {
-    "target": "meeting.screen+-0.9,0,0",
-    "target_end": "meeting.screen+0.9,0,0",
-    "from": [
-     -90,
-     2.6,
-     1.7
-    ],
-    "to": [
-     -90,
-     2.6,
-     1.7
+     5,
+     2.2
     ],
     "lens": 30
    },
+   "say": "And this is what it becomes.",
    "labels": [
     {
-     "text": "Review it",
-     "at": "meeting.screen",
-     "t0": 0.4,
-     "t1": 3.8
-    }
-   ]
-  },
-  {
-   "secs": 4,
-   "set": "control_room",
-   "camera": {
-    "target": "ccr.wall",
-    "from": [
-     -95,
-     4.2,
-     1.85
-    ],
-    "to": [
-     -90,
-     3.7,
-     1.85
-    ],
-    "lens": 30
-   },
-   "labels": [
+     "text": "P-1A",
+     "at": "P-1A",
+     "t0": 0.6,
+     "t1": 30
+    },
     {
-     "text": "Start it",
-     "at": "ccr.wall",
-     "t0": 0.4,
-     "t1": 3.8
+     "text": "PI-101A",
+     "at": "P-1A.PI",
+     "t0": 1.0,
+     "t1": 30
+    },
+    {
+     "text": "P-1B",
+     "at": "P-1B",
+     "t0": 1.4,
+     "t1": 30
     }
    ]
-  },
-  {
-   "secs": 6,
-   "set": "plant",
-   "camera": {
-    "target": "site",
-    "from": [
-     -80,
-     38,
-     9
-    ],
-    "lens": 26,
-    "to": [
-     -95,
-     55,
-     18
-    ]
-   },
-   "time": "dusk"
   },
   {
    "secs": 5,
+   "set": "office",
+   "camera": {
+    "preset": "office.screen"
+   },
+   "say": "Design it.",
+   "screens": {
+    "office_mon_screen": [
+     [
+      0,
+      "screens/sizing.png"
+     ]
+    ]
+   }
+  },
+  {
+   "secs": 5,
+   "set": "meeting_room",
+   "camera": {
+    "preset": "meeting.wide"
+   },
+   "say": "Review it.",
+   "people": [
+    {
+     "char": "hse-officer-meeting",
+     "at": "meeting.spot1",
+     "sit": "mch4",
+     "anim": "Sitting Talking.fbx"
+    },
+    {
+     "char": "engineer-male-office",
+     "at": "meeting.spot1",
+     "sit": "mch0",
+     "anim": "Typing.fbx"
+    },
+    {
+     "char": "engineer-male-meeting",
+     "at": "meeting.spot1",
+     "sit": "mch1",
+     "anim": "Sitting Idle.fbx"
+    },
+    {
+     "char": "engineer-female-office",
+     "at": "meeting.spot1",
+     "sit": "mch2",
+     "anim": "Sitting Idle.fbx"
+    }
+   ],
+   "screens": {
+    "hazop_screen": [
+     [
+      0,
+      "screens/hazop.png"
+     ]
+    ]
+   }
+  },
+  {
+   "secs": 5,
+   "set": "plant",
+   "camera": {
+    "target": "test_spool.gauge",
+    "from": [
+     -75,
+     5.5,
+     2.2
+    ],
+    "to": [
+     -85,
+     5.0,
+     2.0
+    ],
+    "lens": 32
+   },
+   "say": "Build it.",
+   "people": [
+    {
+     "char": "engineer-male-site",
+     "at": "test_spool.pump+1.2,-0.9,-0.4",
+     "yaw": 150,
+     "anim": "Standing Idle.fbx",
+     "action": {
+      "hold": "clipboard"
+     }
+    }
+   ],
+   "moves": [
+    {
+     "object": "test_PI_needle_spin",
+     "axis": "Z",
+     "deg": -160,
+     "t0": 0.5,
+     "t1": 4.0
+    },
+    {
+     "object": "tp_PI_needle_spin",
+     "axis": "Z",
+     "deg": -160,
+     "t0": 0.5,
+     "t1": 4.0
+    }
+   ]
+  },
+  {
+   "secs": 4,
+   "set": "plant",
+   "camera": {
+    "target": "P-1A.pbs+0,0,-0.1",
+    "from": [
+     60,
+     2.4,
+     1.55
+    ],
+    "lens": 40
+   },
+   "say": "Start it.",
+   "people": [
+    {
+     "char": "operator-male-ppe",
+     "at": "P-1A.pbs_stand",
+     "anim": "Standing Idle.fbx",
+     "action": {
+      "press": "P-1A.pbs",
+      "t0": 0.6,
+      "t1": 2.6
+     }
+    }
+   ],
+   "lamps": {
+    "P-1A_pbs_lampmat": 1.6
+   },
+   "labels": [
+    {
+     "text": "START pressed",
+     "at": "P-1A.pbs",
+     "t0": 1.6,
+     "t1": 30
+    }
+   ]
+  },
+  {
+   "secs": 4,
    "set": "card",
    "behind": "plant",
+   "time": "dusk",
    "title": "Learn the work before you start it",
    "sub": "hscrgroups.com",
    "camera": {
@@ -169,9 +228,7 @@
     ],
     "lens": 30
    },
-   "time": "dusk"
+   "say": "HSCR Plant Lifecycle Certification. Learn the work before you start it."
   }
- ],
- "music": "calm_corporate",
- "burn_captions": true
+ ]
 }

@@ -2,109 +2,170 @@
  "id": "P1",
  "scope": "common",
  "plant": "generic",
- "title": "HSCR Plant Lifecycle Certification: programme film",
- "slug": "programme-film",
- "version": 1,
+ "title": "From an empty plot to a running plant",
+ "slug": "programme",
+ "version": 2,
  "fps": 30,
  "format": "16:9",
  "voice": "am_michael",
- "narration": "Every plant starts as an empty plot of land. Between that plot and a running plant are thousands of decisions, made by engineers who work as one team. Universities teach the equations. Industry expects you to know what to deliver, to whom, and when. In the HSCR Plant Lifecycle Certification, you take one role in a real project and work it from concept to start-up. You size the equipment, draw the P&IDs, answer the review comments, defend your design in HAZOP, witness the tests, and bring the plant on line. Every number is yours, every document is downloadable, and every mistake is caught the way industry catches it: in review. Finish your role, and you walk into your first job already knowing the work. HSCR Plant Lifecycle Certification. Learn the work before you start it.",
+ "speed": 0.95,
+ "max_mb": 60,
  "shots": [
   {
-   "secs": 5,
+   "secs": 6,
    "set": "site_plot",
+   "time": "day",
    "camera": {
     "target": "plot.tripod",
     "from": [
-     -140,
-     7,
-     3.2
+     -120,
+     8.5,
+     2.2
     ],
     "to": [
-     -130,
-     6.5,
-     3.0
+     -110,
+     7.5,
+     2.0
     ],
-    "lens": 30
+    "lens": 32
    },
-   "time": "dawn",
-   "labels": [
+   "say": "Every plant starts as an empty plot of land. The surveyors and the soil-test team come first.",
+   "people": [
     {
-     "text": "Concept",
-     "at": "plot",
-     "t0": 1.0,
-     "t1": 4.5
+     "char": "surveyors-team.zip",
+     "at": "plot.spot1"
     }
-   ]
+   ],
+   "title": "HSCR Plant Lifecycle Certification",
+   "sub": "From an empty plot to a running plant"
   },
   {
-   "secs": 7,
+   "secs": 5,
    "set": "office",
    "camera": {
     "preset": "office.desk"
    },
-   "labels": [
-    {
-     "text": "Design",
-     "at": "laptop",
-     "t0": 1.0,
-     "t1": 6.5
-    }
-   ],
+   "say": "In the design office, the process engineer turns the owner's requirement into flow diagrams, and sizes the equipment.",
+   "screens": {
+    "office_mon_screen": [
+     [
+      0,
+      "screens/pfd.png"
+     ]
+    ],
+    "laptop_screen": [
+     [
+      0,
+      "screens/sizing.png"
+     ]
+    ]
+   },
    "people": [
     {
-     "char": "engineer-male-office-rigged.fbx",
+     "char": "engineer-male-office",
      "at": "office.spot1",
-     "yaw": 120,
-     "anim": "Thinking.fbx"
+     "sit": "chair",
+     "anim": "Typing.fbx"
     }
    ]
   },
   {
-   "secs": 7,
-   "set": "plant",
-   "camera": {
-    "target": "P-1A",
-    "from": [
-     -60,
-     7,
-     1.4
-    ],
-    "lens": 28,
-    "to": [
-     -80,
-     9,
-     9
-    ]
-   },
-   "target_end": "C-1.top"
-  },
-  {
-   "secs": 6,
+   "secs": 5,
    "set": "meeting_room",
    "camera": {
     "preset": "meeting.wide"
    },
-   "labels": [
-    {
-     "text": "HAZOP",
-     "at": "meeting.screen",
-     "t0": 1.0,
-     "t1": 5.5
-    }
-   ],
+   "say": "The instrument engineer reviews the P&ID, and marks up every comment on the drawing.",
    "people": [
     {
-     "char": "engineer-male-office-rigged.fbx",
+     "char": "engineer-female-office",
      "at": "meeting.spot1",
-     "yaw": 100,
-     "anim": "Talking.fbx"
+     "sit": "mch0",
+     "anim": "Sitting Talking.fbx"
     },
     {
-     "char": "dcs-operator-female-rigged.fbx",
-     "at": "meeting.spot2",
-     "yaw": 250,
-     "anim": "Thinking.fbx"
+     "char": "engineer-male-meeting",
+     "at": "meeting.spot1",
+     "sit": "mch1",
+     "anim": "Sitting Idle.fbx"
+    }
+   ],
+   "screens": {
+    "hazop_screen": [
+     [
+      0,
+      "screens/pid_comment.png"
+     ]
+    ]
+   },
+   "labels": [
+    {
+     "text": "P&ID review",
+     "at": "meeting.screen",
+     "t0": 0.8,
+     "t1": 30
+    }
+   ]
+  },
+  {
+   "secs": 5,
+   "set": "meeting_room",
+   "camera": {
+    "preset": "meeting.wide"
+   },
+   "say": "In the HAZOP, the whole team takes the design apart, one deviation at a time. What if there is no flow? More pressure? Less level?",
+   "people": [
+    {
+     "char": "hse-officer-meeting",
+     "at": "meeting.spot1",
+     "sit": "mch4",
+     "anim": "Sitting Talking.fbx"
+    },
+    {
+     "char": "engineer-male-office",
+     "at": "meeting.spot1",
+     "sit": "mch0",
+     "anim": "Typing.fbx"
+    },
+    {
+     "char": "engineer-male-meeting",
+     "at": "meeting.spot1",
+     "sit": "mch1",
+     "anim": "Sitting Idle.fbx"
+    },
+    {
+     "char": "engineer-female-office",
+     "at": "meeting.spot1",
+     "sit": "mch2",
+     "anim": "Sitting Idle.fbx"
+    },
+    {
+     "char": "dcs-operator-female",
+     "at": "meeting.spot1",
+     "sit": "mch3",
+     "anim": "Sitting Talking.fbx"
+    },
+    {
+     "char": "lab-chemist-female",
+     "at": "meeting.spot1",
+     "sit": "mch5",
+     "anim": "Sitting Idle.fbx"
+    }
+   ],
+   "screens": {
+    "hazop_screen": [
+     [
+      0,
+      "screens/hazop.png"
+     ]
+    ]
+   },
+   "labels": [
+    {
+     "text": "HAZOP worksheet",
+     "at": "meeting.screen",
+     "t0": 0.8,
+     "t1": 30
     }
    ]
   },
@@ -112,72 +173,25 @@
    "secs": 5,
    "set": "test_bench",
    "camera": {
-    "preset": "bench.wide"
+    "preset": "bench.pump"
    },
-   "labels": [
-    {
-     "text": "Procurement",
-     "at": "test_pump",
-     "t0": 0.8,
-     "t1": 4.5
-    }
-   ]
-  },
-  {
-   "secs": 6,
-   "set": "plant",
-   "camera": {
-    "target": "test_spool",
-    "from": [
-     -70,
-     10,
-     3
-    ],
-    "lens": 30,
-    "to": [
-     -85,
-     9,
-     3
-    ]
-   },
-   "labels": [
-    {
-     "text": "Construction",
-     "at": "test_spool",
-     "t0": 0.8,
-     "t1": 5.5
-    }
-   ],
+   "say": "At the vendor's works, the engineer witnesses the pump performance test against the guaranteed duty.",
    "people": [
     {
-     "char": "construction-worker-rigged.fbx",
-     "at": "test_spool+-3,-3.6,0",
-     "yaw": 0,
-     "anim": "Walking.fbx",
-     "walk_to": "test_spool+2,-3.6,0"
-    }
-   ]
-  },
-  {
-   "secs": 6,
-   "set": "control_room",
-   "camera": {
-    "preset": "ccr.operator"
-   },
-   "labels": [
-    {
-     "text": "Commissioning",
-     "at": "ccr.console",
-     "t0": 0.8,
-     "t1": 5.5
+     "char": "engineer-male-site",
+     "at": "test_bench.spot2",
+     "anim": "Standing Idle.fbx",
+     "action": {
+      "hold": "clipboard"
+     }
     }
    ],
-   "people": [
+   "labels": [
     {
-     "char": "dcs-operator-female-rigged.fbx",
-     "at": "ccr.spot1",
-     "yaw": 150,
-     "anim": "Pointing.fbx"
+     "text": "Performance test",
+     "at": "test_panel",
+     "t0": 0.8,
+     "t1": 30
     }
    ]
   },
@@ -185,31 +199,172 @@
    "secs": 5,
    "set": "plant",
    "camera": {
-    "target": "P-1A.PI",
+    "target": "test_spool.gauge",
     "from": [
-     -70,
-     1.4,
-     1.3
-    ],
-    "lens": 45,
-    "to": [
      -75,
-     1.1,
-     1.2
-    ]
+     5.5,
+     2.2
+    ],
+    "to": [
+     -85,
+     5.0,
+     2.0
+    ],
+    "lens": 32
    },
+   "say": "On site, every pipe spool is pressure-tested before it goes into service.",
+   "people": [
+    {
+     "char": "engineer-male-site",
+     "at": "test_spool.pump+1.2,-0.9,-0.4",
+     "yaw": 150,
+     "anim": "Standing Idle.fbx",
+     "action": {
+      "hold": "clipboard"
+     }
+    }
+   ],
+   "moves": [
+    {
+     "object": "test_PI_needle_spin",
+     "axis": "Z",
+     "deg": -160,
+     "t0": 0.5,
+     "t1": 4.0
+    },
+    {
+     "object": "tp_PI_needle_spin",
+     "axis": "Z",
+     "deg": -160,
+     "t0": 0.5,
+     "t1": 4.0
+    }
+   ],
    "labels": [
     {
-     "text": "Start-up",
-     "at": "P-1A.PI",
+     "text": "Hydrostatic test",
+     "at": "test_spool",
      "t0": 0.8,
-     "t1": 4.5
+     "t1": 30
     }
    ]
   },
   {
-   "secs": 9,
+   "secs": 5,
    "set": "plant",
+   "camera": {
+    "target": "P-1A.PT",
+    "from": [
+     150,
+     2.6,
+     1.6
+    ],
+    "lens": 38
+   },
+   "say": "During commissioning, every instrument loop is checked, from the field transmitter,",
+   "people": [
+    {
+     "char": "operator-female-ppe",
+     "at": "P-1A.PT_stand",
+     "anim": "Standing Idle.fbx",
+     "action": {
+      "stand": "P-1A.PT_stand",
+      "reach": "P-1A.PT",
+      "t0": 0.6,
+      "t1": 4.4
+     }
+    }
+   ],
+   "labels": [
+    {
+     "text": "Loop check",
+     "at": "P-1A.PT",
+     "t0": 0.8,
+     "t1": 30
+    }
+   ]
+  },
+  {
+   "secs": 4,
+   "set": "control_room",
+   "camera": {
+    "preset": "ccr.operator"
+   },
+   "say": "to the reading on the control-room screen.",
+   "screens": {
+    "mon10_screen": [
+     [
+      0,
+      "screens/dcs_pump_stopped.png"
+     ]
+    ]
+   },
+   "people": [
+    {
+     "char": "dcs-operator-female",
+     "at": "ccr.spot1",
+     "sit": "ch1",
+     "anim": "Typing.fbx"
+    }
+   ]
+  },
+  {
+   "secs": 4,
+   "set": "plant",
+   "camera": {
+    "target": "P-1A.pbs+0,0,-0.1",
+    "from": [
+     60,
+     2.4,
+     1.55
+    ],
+    "lens": 40
+   },
+   "say": "At start-up, the field operator starts the first pump.",
+   "people": [
+    {
+     "char": "operator-male-ppe",
+     "at": "P-1A.pbs_stand",
+     "anim": "Standing Idle.fbx",
+     "action": {
+      "press": "P-1A.pbs",
+      "t0": 0.6,
+      "t1": 2.6
+     }
+    }
+   ],
+   "lamps": {
+    "P-1A_pbs_lampmat": 1.6
+   },
+   "labels": [
+    {
+     "text": "START pressed",
+     "at": "P-1A.pbs",
+     "t0": 1.6,
+     "t1": 30
+    }
+   ]
+  },
+  {
+   "secs": 4,
+   "set": "control_room",
+   "camera": {
+    "preset": "ccr.screens"
+   },
+   "say": "And the control room sees it run.",
+   "screens": {
+    "mon10_screen": [
+     [
+      0,
+      "screens/dcs_pump_running.png"
+     ]
+    ]
+   }
+  },
+  {
+   "secs": 6,
+   "set": "plant",
+   "time": "day",
    "camera": {
     "target": "site",
     "from": [
@@ -217,19 +372,40 @@
      40,
      10
     ],
-    "lens": 26,
     "to": [
      -95,
-     62,
-     24
-    ]
+     58,
+     20
+    ],
+    "lens": 26
    },
-   "time": "dusk"
+   "say": "Between the plot and the running plant are thousands of decisions, made by engineers who work as one team."
   },
   {
    "secs": 6,
+   "set": "plant",
+   "time": "day",
+   "camera": {
+    "target": "C-1",
+    "from": [
+     -60,
+     26,
+     7
+    ],
+    "to": [
+     -75,
+     22,
+     9
+    ],
+    "lens": 28
+   },
+   "say": "In this certification, you take one role in a real project, and you do the work: size it, draw it, defend it in review, test it, and start it up."
+  },
+  {
+   "secs": 4,
    "set": "card",
    "behind": "plant",
+   "time": "dusk",
    "title": "Plant Lifecycle Certification",
    "sub": "hscrgroups.com",
    "camera": {
@@ -246,8 +422,7 @@
     ],
     "lens": 30
    },
-   "time": "dusk"
+   "say": "HSCR Plant Lifecycle Certification. Learn the work before you start it."
   }
- ],
- "music": "calm_corporate"
+ ]
 }

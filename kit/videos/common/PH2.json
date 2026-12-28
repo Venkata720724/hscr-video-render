@@ -3,55 +3,199 @@
  "scope": "common",
  "plant": "generic",
  "title": "Phase 2: Basic engineering",
- "slug": "phase-opener",
- "version": 1,
- "fps": 24,
+ "slug": "phase-2",
+ "version": 2,
+ "fps": 30,
  "format": "16:9",
  "voice": "am_michael",
- "narration": "With the route chosen, the process engineer turns it into a flowsheet: block flow diagram, heat and mass balance, process flow diagram, equipment sizing, line sizing and the first P&IDs. Every other discipline starts from these numbers.",
+ "speed": 0.95,
+ "max_mb": 60,
  "shots": [
   {
-   "secs": 8,
+   "secs": 5,
    "set": "office",
    "camera": {
     "preset": "office.desk"
    },
+   "say": "Phase two: basic engineering. It starts with the block flow diagram.",
+   "screens": {
+    "office_mon_screen": [
+     [
+      0,
+      "screens/bfd.png"
+     ]
+    ]
+   },
    "people": [
     {
-     "char": "engineer-male-office-rigged.fbx",
+     "char": "engineer-male-office",
      "at": "office.spot1",
-     "yaw": 120,
-     "anim": "Thinking.fbx"
+     "sit": "chair",
+     "anim": "Typing.fbx"
     }
    ],
-   "title": "Basic engineering",
-   "sub": "Phase 2"
+   "title": "Phase 2",
+   "sub": "Basic engineering"
   },
   {
-   "secs": 7,
+   "secs": 5,
    "set": "office",
    "camera": {
     "preset": "office.screen"
+   },
+   "say": "The heat and mass balance closes every stream: what goes in must come out.",
+   "screens": {
+    "office_mon_screen": [
+     [
+      0,
+      "screens/hmb.png"
+     ]
+    ]
    }
   },
   {
-   "secs": 8,
+   "secs": 5,
+   "set": "office",
+   "camera": {
+    "preset": "office.screen"
+   },
+   "say": "The process flow diagram shows every major item of equipment, with its stream table.",
+   "screens": {
+    "office_mon_screen": [
+     [
+      0,
+      "screens/pfd.png"
+     ]
+    ]
+   }
+  },
+  {
+   "secs": 5,
+   "set": "office",
+   "camera": {
+    "preset": "office.screen"
+   },
+   "say": "Equipment is sized from those flows: the column diameter, and the pump head.",
+   "screens": {
+    "office_mon_screen": [
+     [
+      0,
+      "screens/sizing.png"
+     ]
+    ]
+   }
+  },
+  {
+   "secs": 5,
+   "set": "office",
+   "camera": {
+    "preset": "office.screen"
+   },
+   "say": "Every line is sized against velocity limits.",
+   "screens": {
+    "office_mon_screen": [
+     [
+      0,
+      "screens/linesizing.png"
+     ]
+    ]
+   }
+  },
+  {
+   "secs": 5,
+   "set": "office",
+   "camera": {
+    "preset": "office.screen"
+   },
+   "say": "The P&ID is issued, revision A, for review by every discipline.",
+   "screens": {
+    "office_mon_screen": [
+     [
+      0,
+      "screens/pid.png"
+     ]
+    ]
+   }
+  },
+  {
+   "secs": 5,
+   "set": "meeting_room",
+   "camera": {
+    "preset": "meeting.wide"
+   },
+   "say": "At the handover, the instrument and mechanical engineers take the numbers for their own designs.",
+   "people": [
+    {
+     "char": "engineer-male-office",
+     "at": "meeting.spot1",
+     "anim": "Talking.fbx"
+    },
+    {
+     "char": "engineer-female-office",
+     "at": "meeting.spot1",
+     "sit": "mch0",
+     "anim": "Sitting Idle.fbx"
+    },
+    {
+     "char": "engineer-male-meeting",
+     "at": "meeting.spot1",
+     "sit": "mch1",
+     "anim": "Sitting Idle.fbx"
+    }
+   ],
+   "screens": {
+    "hazop_screen": [
+     [
+      0,
+      "screens/pid.png"
+     ]
+    ]
+   }
+  },
+  {
+   "secs": 6,
    "set": "plant",
    "camera": {
     "target": "C-1",
     "from": [
+     -55,
+     22,
+     7
+    ],
+    "to": [
      -70,
-     30,
+     19,
      8
     ],
-    "lens": 28,
-    "to": [
-     -80,
-     24,
-     9
-    ]
-   }
+    "lens": 28
+   },
+   "say": "And this is where those numbers end up: the same tags, built in steel.",
+   "labels": [
+    {
+     "text": "C-1",
+     "at": "C-1",
+     "t0": 0.8,
+     "t1": 30
+    },
+    {
+     "text": "E-1 condenser",
+     "at": "E-1",
+     "t0": 1.2,
+     "t1": 30
+    },
+    {
+     "text": "V-1",
+     "at": "V-1",
+     "t0": 1.6,
+     "t1": 30
+    },
+    {
+     "text": "P-1A/B",
+     "at": "P-1A",
+     "t0": 2.0,
+     "t1": 30
+    }
+   ]
   }
- ],
- "max_mb": 15
+ ]
 }

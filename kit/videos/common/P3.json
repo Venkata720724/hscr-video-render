@@ -1,0 +1,191 @@
+{
+ "id": "P3",
+ "scope": "common",
+ "plant": "generic",
+ "title": "Plant Lifecycle Certification: teaser",
+ "slug": "teaser",
+ "version": 1,
+ "fps": 30,
+ "format": "16:9",
+ "voice": "am_michael",
+ "speed": 0.95,
+ "max_mb": 60,
+ "shots": [
+  {
+   "secs": 2.5,
+   "set": "site_plot",
+   "time": "day",
+   "camera": {
+    "target": "plot.tripod",
+    "from": [
+     -120,
+     8.5,
+     2.2
+    ],
+    "to": [
+     -110,
+     7.5,
+     2.0
+    ],
+    "lens": 32
+   },
+   "say": "An empty plot.",
+   "people": [
+    {
+     "char": "surveyors-team.zip",
+     "at": "plot.spot1"
+    }
+   ]
+  },
+  {
+   "secs": 2.5,
+   "set": "office",
+   "camera": {
+    "preset": "office.screen"
+   },
+   "say": "A P&ID.",
+   "screens": {
+    "office_mon_screen": [
+     [
+      0,
+      "screens/pid.png"
+     ]
+    ]
+   }
+  },
+  {
+   "secs": 2.5,
+   "set": "meeting_room",
+   "camera": {
+    "preset": "meeting.wide"
+   },
+   "say": "A HAZOP.",
+   "people": [
+    {
+     "char": "hse-officer-meeting",
+     "at": "meeting.spot1",
+     "sit": "mch4",
+     "anim": "Sitting Talking.fbx"
+    },
+    {
+     "char": "engineer-male-office",
+     "at": "meeting.spot1",
+     "sit": "mch0",
+     "anim": "Typing.fbx"
+    },
+    {
+     "char": "engineer-male-meeting",
+     "at": "meeting.spot1",
+     "sit": "mch1",
+     "anim": "Sitting Idle.fbx"
+    },
+    {
+     "char": "engineer-female-office",
+     "at": "meeting.spot1",
+     "sit": "mch2",
+     "anim": "Sitting Idle.fbx"
+    },
+    {
+     "char": "dcs-operator-female",
+     "at": "meeting.spot1",
+     "sit": "mch3",
+     "anim": "Sitting Talking.fbx"
+    },
+    {
+     "char": "lab-chemist-female",
+     "at": "meeting.spot1",
+     "sit": "mch5",
+     "anim": "Sitting Idle.fbx"
+    }
+   ],
+   "screens": {
+    "hazop_screen": [
+     [
+      0,
+      "screens/hazop.png"
+     ]
+    ]
+   }
+  },
+  {
+   "secs": 2.5,
+   "set": "plant",
+   "camera": {
+    "target": "P-1A.pbs+0,0,-0.1",
+    "from": [
+     60,
+     2.4,
+     1.55
+    ],
+    "lens": 40
+   },
+   "say": "A start button.",
+   "people": [
+    {
+     "char": "operator-male-ppe",
+     "at": "P-1A.pbs_stand",
+     "anim": "Standing Idle.fbx",
+     "action": {
+      "press": "P-1A.pbs",
+      "t0": 0.6,
+      "t1": 2.6
+     }
+    }
+   ],
+   "lamps": {
+    "P-1A_pbs_lampmat": 1.6
+   },
+   "labels": [
+    {
+     "text": "START pressed",
+     "at": "P-1A.pbs",
+     "t0": 1.6,
+     "t1": 30
+    }
+   ]
+  },
+  {
+   "secs": 3,
+   "set": "plant",
+   "time": "dusk",
+   "camera": {
+    "target": "site",
+    "from": [
+     -80,
+     40,
+     10
+    ],
+    "to": [
+     -95,
+     58,
+     20
+    ],
+    "lens": 26
+   },
+   "say": "A running plant."
+  },
+  {
+   "secs": 4,
+   "set": "card",
+   "behind": "plant",
+   "time": "dusk",
+   "title": "HSCR Plant Lifecycle Certification",
+   "sub": "hscrgroups.com",
+   "camera": {
+    "target": "site",
+    "from": [
+     -90,
+     45,
+     18
+    ],
+    "to": [
+     -96,
+     42.75,
+     18
+    ],
+    "lens": 30
+   },
+   "say": "Learn the work before you start it."
+  }
+ ]
+}

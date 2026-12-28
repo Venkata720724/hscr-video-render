@@ -3,71 +3,183 @@
  "scope": "common",
  "plant": "generic",
  "title": "Phase 1: Concept and feasibility",
- "slug": "phase-opener",
- "version": 1,
- "fps": 24,
+ "slug": "phase-1",
+ "version": 2,
+ "fps": 30,
  "format": "16:9",
  "voice": "am_michael",
- "narration": "Every project starts with questions: how much product, which process route, what will it cost, and is it worth it. In this phase the team fixes the basis, compares routes, identifies the major hazards, and takes the go or no-go decision to the board.",
+ "speed": 0.95,
+ "max_mb": 60,
  "shots": [
   {
-   "secs": 8,
+   "secs": 6,
    "set": "site_plot",
+   "time": "day",
    "camera": {
     "target": "plot.tripod",
     "from": [
-     -110,
-     9,
-     1.8
+     -120,
+     8.5,
+     2.2
     ],
     "to": [
-     -100,
-     8,
-     1.7
+     -110,
+     7.5,
+     2.0
     ],
     "lens": 32
    },
-   "time": "day",
+   "say": "Phase one: concept and feasibility. The plot is surveyed, and the soil is tested.",
    "people": [
     {
      "char": "surveyors-team.zip",
-     "at": "plot.spot1",
-     "yaw": 300
+     "at": "plot.spot1"
     }
    ],
-   "title": "Concept and feasibility",
-   "sub": "Phase 1"
+   "title": "Phase 1",
+   "sub": "Concept and feasibility"
   },
   {
-   "secs": 8,
-   "set": "meeting_room",
+   "secs": 5,
+   "set": "office",
    "camera": {
-    "preset": "meeting.wide"
+    "preset": "office.desk"
+   },
+   "say": "The design basis fixes what the plant must do: its capacity, the feed, and the product specification.",
+   "screens": {
+    "office_mon_screen": [
+     [
+      0,
+      "screens/design_basis.png"
+     ]
+    ]
    },
    "people": [
     {
-     "char": "engineer-male-office-rigged.fbx",
-     "at": "meeting.spot1",
-     "yaw": 100,
-     "anim": "Talking.fbx"
+     "char": "engineer-male-office",
+     "at": "office.spot1",
+     "sit": "chair",
+     "anim": "Typing.fbx"
     }
    ]
   },
   {
-   "secs": 7,
+   "secs": 5,
+   "set": "office",
+   "camera": {
+    "preset": "office.screen"
+   },
+   "say": "Three process routes are compared on capital cost, operating cost, recovery and risk.",
+   "screens": {
+    "office_mon_screen": [
+     [
+      0,
+      "screens/routes.png"
+     ]
+    ]
+   }
+  },
+  {
+   "secs": 5,
    "set": "meeting_room",
    "camera": {
     "preset": "meeting.wide"
    },
+   "say": "The HSE engineer leads the hazard identification, before any design is fixed.",
    "people": [
     {
-     "char": "dcs-operator-female-rigged.fbx",
+     "char": "hse-officer-meeting",
      "at": "meeting.spot1",
-     "yaw": 100,
-     "anim": "Thinking.fbx"
+     "anim": "Talking.fbx"
+    },
+    {
+     "char": "engineer-male-meeting",
+     "at": "meeting.spot1",
+     "sit": "mch1",
+     "anim": "Sitting Idle.fbx"
+    },
+    {
+     "char": "engineer-female-office",
+     "at": "meeting.spot1",
+     "sit": "mch3",
+     "anim": "Sitting Idle.fbx"
+    }
+   ],
+   "screens": {
+    "hazop_screen": [
+     [
+      0,
+      "screens/hazid.png"
+     ]
+    ]
+   },
+   "labels": [
+    {
+     "text": "Hazard identification",
+     "at": "meeting.screen",
+     "t0": 0.8,
+     "t1": 30
+    }
+   ]
+  },
+  {
+   "secs": 5,
+   "set": "office",
+   "camera": {
+    "preset": "office.screen"
+   },
+   "say": "An order-of-magnitude cost estimate, plus or minus fifty percent, tells the owner what the plant may cost.",
+   "screens": {
+    "office_mon_screen": [
+     [
+      0,
+      "screens/estimate.png"
+     ]
+    ]
+   }
+  },
+  {
+   "secs": 5,
+   "set": "meeting_room",
+   "camera": {
+    "preset": "meeting.wide"
+   },
+   "say": "The team presents to the board. The decision: proceed to basic engineering.",
+   "people": [
+    {
+     "char": "engineer-male-office",
+     "at": "meeting.spot1",
+     "anim": "Talking.fbx"
+    },
+    {
+     "char": "hse-officer-meeting",
+     "at": "meeting.spot1",
+     "sit": "mch2",
+     "anim": "Sitting Idle.fbx"
+    },
+    {
+     "char": "engineer-female-office",
+     "at": "meeting.spot1",
+     "sit": "mch3",
+     "anim": "Sitting Idle.fbx"
+    }
+   ],
+   "screens": {
+    "hazop_screen": [
+     [
+      0,
+      "screens/board.png"
+     ]
+    ]
+   },
+   "labels": [
+    {
+     "text": "Board approval",
+     "at": "meeting.screen",
+     "t0": 1.5,
+     "t1": 30
     }
    ]
   }
- ],
- "max_mb": 15
+ ]
 }

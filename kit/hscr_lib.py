@@ -1174,10 +1174,12 @@ def pump_piping(name, p, src, dest, Mt, route_z=2.4, dest_z=3.2, nps_s=3, nps_d=
     sd = V(p["side"]); tap = d + V((0, 0, 0.12)); r = NPS_OD[nps_d] / 2
     rod(name + "_PItap", tap + sd * r, tap + sd * (r + 0.08), 0.008, Mt["ss"], 8)
     needle = gauge(name + "_PI", tap + sd * (r + 0.08), tuple(-V(p["sdir"])), stem=0.1, Mt=Mt)
+    ptap = d + V((0, 0, 0.12)); rod(name + "_PTtap", ptap - sd * r, ptap - sd * (r + 0.12), 0.008, Mt["ss"], 8)      # discharge pressure transmitter
+    transmitter(name + "_PT", ptap - sd * (r + 0.12) - V((0, 0, 0.0)) + V((0, 0, 0.04)), tuple(-sd), None, Mt)
     W = p["root"].matrix_world; floor_z = 0.0                                  # pumps stand on a 0.2 m plinth on the ground
     pbs = pushbutton_station(name + "_pbs", W @ V((0.75, -0.95, 0)) - V((0, 0, W.translation.z)), tuple(sd), Mt)
     vd = vent_drain(name + "_vd", p["vent"], sd, floor_z, Mt, p.get("axis", (0, 1, 0)))
-    return dict(PI=tap + sd * (r + 0.08) + V((0, 0, 0.16)), HVs=s + u * 0.45, HVd=d + V((0, 0, hv)), NRV=d + V((0, 0, 0.32)), needle=needle,
+    return dict(PI=tap + sd * (r + 0.08) + V((0, 0, 0.16)), HVs=s + u * 0.45, HVd=d + V((0, 0, hv)), NRV=d + V((0, 0, 0.32)), needle=needle, PT=ptap - sd * (r + 0.12) + V((0, 0, 0.2)),
                 pbs=pbs, vd=vd)
 
 def pump_tags(tagname, p, pp):
@@ -1187,6 +1189,7 @@ def pump_tags(tagname, p, pp):
     tag(tagname + ".casing", p["casing"]); tag(tagname + ".vent", p["vent"]); tag(tagname + ".PI", pp["PI"])
     if "pbs" in pp:
         tag(tagname + ".pbs", pp["pbs"]["start"]); tag(tagname + ".pbs_stand", pp["pbs"]["stand"]); tag(tagname + ".lamp", pp["pbs"]["lamp"])
+        tag(tagname + ".PT", pp["PT"]); tag(tagname + ".PT_stand", V(pp["PT"]) - V(p["side"]) * 0.0 + (V(pp["PT"]) - V(p["discharge"])).normalized() * 0.0 - V((0, 0, V(pp["PT"]).z)) - V(p["side"]) * 0.65)
         tag(tagname + ".funnel", pp["vd"]["funnel"]); tag(tagname + ".vent_stand", V(p["vent"]) + V(p["side"]) * 0.62 - V(p.get("axis", (0, 1, 0))) * 0.15 - V((0, 0, V(p["vent"]).z)))
     tag(tagname + ".suction_valve", pp["HVs"]); tag(tagname + ".discharge_valve", pp["HVd"]); tag(tagname + ".check_valve", pp["NRV"])
 
