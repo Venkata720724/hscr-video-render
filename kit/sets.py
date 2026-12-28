@@ -27,29 +27,32 @@ def column_system(Mt, C, x, y, D, Hs, cond, drum_, reb, pumps_top, pumps_bot, va
     tag(C, (x, y, 0.5 * (z0 + z1))); tag(C + ".top", (x, y, top)); tag(C + ".base", (x, y, 1.0))
     sx0, sx1, sy0, sy1 = x + D / 2 + 1.6, x + D / 2 + 8.6, y - 2.5, y + 3.5
     H.structure(C + "_str", sx0, sy0, sx1, sy1, (5.5, 11.0), Mt)
-    hx = H.exchanger(cond, ((sx0 + sx1) / 2, y + 0.5, 11.17), 0.9, 4.8, Mt)
+    hx = H.exchanger(cond, ((sx0 + sx1) / 2, y + 0.5, 11.17), 0.9, 4.8, Mt, nps=(16, 4, 4, 4), condenser=True)
+    n1 = H.NOZZLES[cond + "_n1"][0]; n2 = H.NOZZLES[cond + "_n2"][0]
     tag(cond, ((sx0 + sx1) / 2, y + 0.5, 12.0))
     dr, zc = H.drum(drum_, ((sx0 + sx1) / 2, y + 0.5, 5.67 - 0.35 + 0.17), 1.2, 3.0, Mt, nozzles=[("in", 1.0, "top", 4), ("out", -1.1, "bottom", 3), ("vac", 0.2, "top", 2)])
     tag(drum_, ((sx0 + sx1) / 2, y + 0.5, 5.5 + 0.17 + 0.6))
     # vapour line: column top nozzle -> up -> across -> condenser inlet nozzle (n1, on top near the channel end)
     cx = (sx0 + sx1) / 2; ty = y + 0.5
-    H.pipe(C + "_ovhd", [(x, y, top), (x, y, top + 0.8), (x, ty, top + 0.8), (cx - 4.8 / 2 + 4.8 * 0.1 + 0.0, ty, top + 0.8), (cx - 2.4 + 0.48, ty, 11.17 + 0.35 + 0.45 + 0.2)], 10, Mt["ss"], (False, False), insul=True)
-    # condensate: condenser bottom -> drum top inlet
-    H.pipe(C + "_cond", [(cx + 1.0, ty - 0.3, 11.17 + 0.35 - 0.45), (cx + 1.0, ty - 0.3, 8.0), (cx + 1.0, ty, 8.0), (cx + 1.0, ty, 5.67 + zc + 0.6 + 0.22 - 0.35 + 0.17 - 0.0)], 4, Mt["ss"], (False, True))
-    pA = H.pump(pumps_top + "A", (cx - 1.4, y - 1.4, 0.2), 90, 3, 2, 5.5, Mt=Mt); pB = H.pump(pumps_top + "B", (cx + 1.4, y - 1.4, 0.2), 90, 3, 2, 5.5, Mt=Mt)
+    vn = H.NOZZLES[C + "_vapour"][0]; top = vn.z
+    H.pipe(C + "_ovhd", [(x, y, top), (x, y, top + 0.8), (x, ty, top + 0.8), (n1.x, ty, top + 0.8), (n1.x, n1.y, n1.z)], 16, Mt["ss"], (False, False), insul=True)
+    # condensate: condenser bottom nozzle -> down -> drum top inlet nozzle
+    din = H.NOZZLES.get(drum_ + "_in", (V((cx + 1.0, ty, 5.67 + zc + 0.6 + 0.22 - 0.35 + 0.17)), None))[0]
+    H.pipe(C + "_cond", [(n2.x, n2.y, n2.z), (n2.x, n2.y, 8.0), (din.x, n2.y, 8.0), (din.x, din.y, 8.0), (din.x, din.y, din.z)], 4, Mt["ss"], (False, False))
+    pA = H.pump(pumps_top + "A", (cx - 1.4, y - 1.4, 0.2), 90, 3, 2, 2.2, Mt=Mt); pB = H.pump(pumps_top + "B", (cx + 1.4, y - 1.4, 0.2), 90, 3, 2, 2.2, Mt=Mt)
     out = V((cx - 1.1, ty, 5.67 - 0.35 + 0.17 + zc - 0.6 - 0.22))
     for p, nm in ((pA, "A"), (pB, "B")):
-        pp = H.pump_piping(f"{pumps_top}{nm}", p, out, (x + D / 2 + 0.9, y - 1.4, 3.2), Mt, route_z=2.6, dest_z=3.2)
+        pp = H.pump_piping(f"{pumps_top}{nm}", p, out, (x + D / 2 + 0.9, y - 1.4, 3.2), Mt, route_z=2.6, dest_z=3.2, src_owner=drum_)
         pump_tags_safe(f"{pumps_top}{nm}", p, pp)
     H.control_valve(C + "_FV_reflux", (x + D / 2 + 1.2, y - 1.4, 3.2), (-1, 0, 0), 2, Mt=Mt)
     # reboiler: vertical thermosyphon west of the column
     rb = H.exchanger(reb, (x - D / 2 - 1.6, y, 0.3), 0.7, 3.4, Mt, vertical=True)
     tag(reb, (x - D / 2 - 1.6, y, 2.0))
     H.pipe(C + "_rebret", [(x - D / 2 - 1.6, y, 0.8 + 3.4 * 0.82 + 0.6), (x - D / 2 - 1.6, y, z0 + 1.2), (x - D / 2 - 0.35, y, z0 + 1.2)], 6, Mt["ss"], (True, False), insul=True)
-    pb = H.pump(pumps_bot + "A", (x - 0.9, y - D / 2 - 3.2, 0.2), 0, 3, 2, 4.0, Mt=Mt); pb2 = H.pump(pumps_bot + "B", (x + 1.7, y - D / 2 - 3.2, 0.2), 0, 3, 2, 4.0, Mt=Mt)
+    pb = H.pump(pumps_bot + "A", (x - 0.9, y - D / 2 - 3.2, 0.2), 0, 3, 2, 4.0, Mt=Mt); pb2 = H.pump(pumps_bot + "B", (x - 0.9, y - D / 2 - 4.7, 0.2), 0, 3, 2, 4.0, Mt=Mt)
     b = V((x, y, z0 - (D / 2 + 0.08) / 2 - 0.3))
     for p, nm in ((pb, "A"), (pb2, "B")):
-        pp = H.pump_piping(f"{pumps_bot}{nm}", p, b, (x + D / 2 + 3.0, y - D / 2 - 5.0, 3.0), Mt, route_z=1.5 if nm == "A" else 1.7, dest_z=3.0)
+        pp = H.pump_piping(f"{pumps_bot}{nm}", p, b, (x + D / 2 + 3.0, y - D / 2 - 5.0, 3.0), Mt, route_z=1.5 if nm == "A" else 1.7, dest_z=3.0, src_owner=C)
         pump_tags_safe(f"{pumps_bot}{nm}", p, pp)
     sk = H.vac_skid(vac, (sx1 + 2.6, y + 0.5, 0.0), 90, Mt); tag(vac, (sx1 + 2.6, y + 0.5, 1.2))
     return dict(top=top, cx=cx)
@@ -140,15 +143,29 @@ def monitor(name, c, yaw, img, Mt, w=0.6, h=0.36):
     H.rod(name + "_stand", (x - 0.06 * math.cos(a), y - 0.06 * math.sin(a), 0.76), (x - 0.06 * math.cos(a), y - 0.06 * math.sin(a), z - h / 2), 0.02, Mt["motor_grey"], 8)
     H.screen_image(name + "_screen", img, (x + 0.017 * math.cos(a), y + 0.017 * math.sin(a), z), w, h, yaw)
 
+def build_screenshot(Mt, img, aspect=1.6):
+    """A full-frame view of a real course page or document: a glowing flat plane, nothing else. Width 1.6 m at x=0, facing -Y."""
+    import bpy
+    w = 1.6; h = w / aspect
+    o = H.screen_image("shot_screen", img, (0, 0, 0), w, h, 270, emit=1.0)
+    sc = bpy.context.scene; sc.view_settings.view_transform = "Standard"; sc.view_settings.look = "None"; sc.view_settings.exposure = 0.0
+    if sc.world and sc.world.node_tree:
+        bg = sc.world.node_tree.nodes.get("Background")
+        if bg: bg.inputs[1].default_value = 0.0
+    for ob in list(bpy.data.objects):
+        if ob.type == "LIGHT": bpy.data.objects.remove(ob)
+    H.STATE["screenshot"] = (w, h)
+    return o
+
 def build_control_room(Mt):
     room("ccr", 0, 0, 10, 7, 3.2, Mt)
     for k, x in enumerate((2.5, 5.0, 7.5)):
         desk(f"console{k}", (x, 4.6), Mt, 2.2, 0.9)
         for j, dx in enumerate((-0.65, 0.0, 0.65)):
-            monitor(f"mon{k}{j}", (x + dx, 4.95, 1.12), 270, f"screens/dcs_{(k * 3 + j) % 3 + 1}.png", Mt)
+            monitor(f"mon{k}{j}", (x + dx, 4.95, 1.12), 270, "screens/" + ("dcs_pump_stopped", "dcs_column", "dcs_overview")[(k * 3 + j) % 3] + ".png", Mt)
         chair(f"ch{k}", (x, 3.7), 90, Mt)
-    H.boxm("wall_screen_frame", (2.5, 0.06, 1.15), (5, 6.93, 2.35), Mt["black"], bevel=0.01)
-    H.screen_image("wall_screen", "screens/dcs_overview.png", (5, 6.895, 2.35), 2.4, 1.05, 270)
+    H.boxm("wall_screen_frame", (2.5, 0.05, 1.15), (5, 6.895, 2.35), Mt["black"], bevel=0.01)          # on the wall face (y = 6.925)
+    H.screen_image("wall_screen", "screens/dcs_overview.png", (5, 6.867, 2.35), 2.4, 1.05, 270)
     tag("ccr", (5, 4.6, 1.1)); tag("ccr.wall", (5, 6.9, 2.35)); tag("ccr.spot1", (4.3, 3.75, 0)); tag("ccr.spot2", (6.2, 3.55, 0)); tag("ccr.spot3", (6.9, 3.6, 0)); tag("ccr.console", (5.0, 4.9, 1.12)); tag("ccr.door", (5, 0.5, 1.6))
 
 def build_office(Mt):
@@ -167,10 +184,10 @@ def build_meeting_room(Mt):
     room("meet", 0, 0, 8, 6, 3.0, Mt, floor="tiles")
     H.boxm("table", (3.6, 1.4, 0.05), (4, 2.8, 0.74), H.mat("desk_top", (0.55, 0.47, 0.38), 0.6), bevel=0.01)
     for s in (-1, 1): H.boxm("table_leg", (0.1, 1.0, 0.72), (4 + s * 1.5, 2.8, 0.36), Mt["motor_grey"])
-    for k, (x, y, yaw) in enumerate(((3.0, 1.7, 90), (5.0, 1.7, 90), (3.0, 3.9, 270), (5.0, 3.9, 270))): chair(f"mch{k}", (x, y), yaw, Mt)
-    H.boxm("hazop_frame", (2.7, 0.06, 1.56), (4, 5.95, 1.7), Mt["black"], bevel=0.01)
-    H.screen_image("hazop_screen", "screens/hazop.png", (4, 5.915, 1.7), 2.6, 1.46, 270)
-    tag("meeting", (4, 2.8, 1.0)); tag("meeting.screen", (4, 5.9, 1.7)); tag("meeting.spot1", (1.75, 2.9, 0)); tag("meeting.spot2", (6.25, 2.9, 0)); tag("meeting.spot3", (4.0, 4.6, 0))
+    for k, (x, y, yaw) in enumerate(((3.0, 1.7, 90), (5.0, 1.7, 90), (3.0, 3.9, 270), (5.0, 3.9, 270), (1.35, 2.8, 0), (6.65, 2.8, 180))): chair(f"mch{k}", (x, y), yaw, Mt)
+    H.boxm("hazop_frame", (2.7, 0.05, 1.56), (4, 5.895, 1.7), Mt["black"], bevel=0.01)              # on the wall face (y = 5.925)
+    H.screen_image("hazop_screen", "screens/hazop.png", (4, 5.867, 1.7), 2.6, 1.46, 270)
+    tag("meeting", (4, 2.8, 1.0)); tag("meeting.screen", (4, 5.9, 1.7)); tag("meeting.spot1", (1.2, 4.6, 0)); tag("meeting.spot2", (6.8, 4.6, 0)); tag("meeting.spot3", (4.0, 4.6, 0))
 
 def build_test_bench(Mt):
     """Vendor workshop: a pump on a test bed with a test tank, flow meter, pressure gauges and a control panel."""
@@ -179,8 +196,9 @@ def build_test_bench(Mt):
     p = H.pump("P-TEST", (7.8, 6, 0.5), 0, 3, 2, 7.5, Mt=Mt, foundation=False)
     tk = H.tank("TEST-TANK", (12.5, 6), 2.4, 2.4, Mt)
     s = p["suction"]; d = p["discharge"]
-    H.pipe("t_suct", [(s.x, s.y, s.z), (s.x - 0.4, s.y, s.z), (s.x - 0.4, s.y - 2.2, s.z), (12.5 - 1.2 * 0.866, s.y - 2.2, s.z), (12.5 - 1.2 * 0.5, 6 - 1.2 * 0.866 - 0.3, 0.6 + 0.0)], 3, Mt["ss"], (True, False))
-    H.pipe("t_disch", [(d.x, d.y, d.z), (d.x, d.y, 2.2), (12.5, d.y, 2.2), (12.5, 6 - 0.5, 2.2), (12.5 - 0.0, 6 - 0.5, 2.9)], 2, Mt["ss"], (True, False))
+    of, oa = H.NOZZLES["TEST-TANK_outlet"]; inf, ia = H.NOZZLES["TEST-TANK_inlet"]; ol = of + oa * 0.4; il = inf + ia * 0.4
+    H.pipe("t_suct", [(s.x, s.y, s.z), (s.x - 0.4, s.y, s.z), (s.x - 0.4, ol.y, s.z), (ol.x, ol.y, s.z), (ol.x, ol.y, of.z), tuple(of)], 3, Mt["ss"], (True, False))
+    H.pipe("t_disch", [(d.x, d.y, d.z), (d.x, d.y, 2.2), (il.x, d.y, 2.2), (il.x, il.y, 2.2), (il.x, il.y, inf.z), tuple(inf)], 2, Mt["ss"], (True, False))
     H.gauge("PI-test", (d.x + 0.13, d.y, d.z + 0.25), (0, -1, 0), stem=0.12, Mt=Mt)
     H.control_valve("FV-test", (10.0, d.y, 2.2), (1, 0, 0), 2, Mt=Mt)
     H.boxm("panel", (1.0, 0.4, 1.9), (4.5, 9.5, 0.95), H.mat("panel", (0.75, 0.76, 0.74), 0.5, 0.3), bevel=0.01)
@@ -225,13 +243,18 @@ def tank_farm(Mt, tanks, bund, stair_x):
     for s in range(4): H.boxm("bund_step", (0.9, 0.3, 0.03), (stair_x, y1 + 0.7 - 0.3 * s, 0.27 * (4 - s)), Mt["grating"], bevel=0)
     tag("bund", ((x0 + x1) / 2, (y0 + y1) / 2, 1.0))
 
-def transfer_pumps(Mt, name, x, y, kw, tank_y, tank_r=3.0):
-    """A/B pump pair outside the bund: suction from the tank's bottom outlet over the bund wall, discharge to the pipe rack side."""
+def transfer_pumps(Mt, name, x, y, kw, tank_y, tank_r=3.0, tank=None):
+    """A/B pump pair outside the bund: suction from the tank's bottom outlet nozzle over the bund wall (one common line),
+    discharges into one header that ends at the unit battery limit with a blind flange (tie-in point)."""
+    src = H.NOZZLES[tank + "_outlet"][0] if tank and tank + "_outlet" in H.NOZZLES else V((x, tank_y + tank_r + 0.4, 0.6))
+    hz, hy = 3.0, y + 3.5
     for k, dx in enumerate((-1.3, 1.3)):
         p = H.pump(f"{name}{'AB'[k]}", (x + dx, y, 0.2), 90, 3, 2, kw, Mt=Mt)
-        src = V((x + dx * 0.4, tank_y + tank_r + 0.4, 0.6))
-        pp = H.pump_piping(f"{name}{'AB'[k]}", p, src, (x + dx, y + 3.5, 3.0), Mt, route_z=1.5, dest_z=3.0)
+        pp = H.pump_piping(f"{name}{'AB'[k]}", p, src, (x + dx, hy, hz), Mt, route_z=1.5, dest_z=hz, src_owner=tank,
+                           src_axis=H.NOZZLES[tank + "_outlet"][1] if tank and tank + "_outlet" in H.NOZZLES else None)
         pump_tags_safe(f"{name}{'AB'[k]}", p, pp)
+    H.pipe(name + "A_disch_hdr", [(x - 1.3, hy, hz), (x + 1.3, hy, hz), (x + 2.6, hy, hz)], 3, Mt["ss"], (False, False))
+    H.blind(name + "_BL", (x + 2.6, hy, hz), (1, 0, 0), 3, Mt)
 
 def test_pump_unit(Mt, cx, cy):
     """Portable motor-driven hydrotest pump, as hired for site tests: tubular frame on two wheels with a push handle,
@@ -282,7 +305,9 @@ def test_area(Mt, x, y):
     H.rod("vent", (x1 - 0.5, y, z + 0.08), (x1 - 0.5, y, z + 0.45), 0.012, Mt["ss"], 8); H.ball_valve("vent_v", (x1 - 0.5, y, z + 0.32), (0, 0, 1), 0.75, Mt=Mt)
     H.rod("drain", (x0 + 0.5, y, z - 0.08), (x0 + 0.5, y, 0.35), 0.012, Mt["ss"], 8)
     test_pump_unit(Mt, x0 + 0.6, y - 1.6)
-    H.pipe("test_hose", [(x0 + 1.01, y - 1.71, 0.44), (x0 + 1.1, y - 1.71, 0.44), (x0 + 1.1, y - 0.15, 0.44), (x0 + 1.1, y - 0.15, z - 0.1)], 0.75, Mt["black"], (False, False))
+    # test connection under the spool: nipple and ball valve; the hose from the test pump ends on it
+    H.rod("test_conn", (x0 + 1.1, y, z - 0.07), (x0 + 1.1, y, z - 0.24), 0.014, Mt["ss"], 12); H.ball_valve("test_conn_v", (x0 + 1.1, y, z - 0.17), (0, 0, 1), 0.75, Mt=Mt)
+    H.pipe("test_hose", [(x0 + 1.01, y - 1.71, 0.44), (x0 + 1.1, y - 1.71, 0.44), (x0 + 1.1, y - 0.25, 0.44), (x0 + 1.1, y, 0.44), (x0 + 1.1, y, z - 0.24)], 0.75, Mt["black"], (False, False))
     H.gauge("test_PI", (x0 + 1.4, y - 0.12, z + 0.05), (0, -1, 0), stem=0.15, Mt=Mt)
     tape = H.mat("tape", (0.8, 0.1, 0.08), 0.6); posts = [(x0 - 1.5, y - 2.6), (x1 + 1.5, y - 2.6), (x1 + 1.5, y + 1.6), (x0 - 1.5, y + 1.6), (x0 - 1.5, y - 2.6)]
     for i in range(len(posts) - 1):
@@ -309,7 +334,7 @@ PRESETS = {
  "office.desk":   dict(set="office", pos=(5.7, 1.3, 1.7), pos2=(5.4, 1.6, 1.62), look=(3.3, 3.8, 0.95), lens=28, spots={"office.spot1": 120}),
  "office.screen": dict(set="office", pos=(3.65, 2.85, 1.25), pos2=(3.6, 3.05, 1.2), look=(3.25, 3.95, 1.0), lens=35, spots={}),
  "office.laptop": dict(set="office", pos=(3.9, 3.0, 1.2), pos2=(3.8, 3.2, 1.15), look=(3.5, 3.85, 0.88), lens=40, spots={}),
- "meeting.wide":  dict(set="meeting_room", pos=(7.5, 0.6, 2.2), pos2=(7.2, 0.9, 2.15), look=(3.9, 3.4, 1.2), lens=24, spots={"meeting.spot1": 100, "meeting.spot2": 250}),
+ "meeting.wide":  dict(set="meeting_room", pos=(7.5, 0.6, 2.2), pos2=(7.2, 0.9, 2.15), look=(3.9, 3.4, 1.2), lens=24, spots={"meeting.spot1": 57, "meeting.spot2": 303}),
  "meeting.screen":dict(set="meeting_room", pos=(4.0, 0.5, 1.75), pos2=(4.0, 1.0, 1.7), look=(4.0, 5.9, 1.6), lens=26, spots={}),
  "bench.wide":    dict(set="test_bench", pos=(2.4, 1.0, 2.5), pos2=(2.9, 1.4, 2.4), look=(8.4, 6.2, 1.0), lens=24, spots={"test_bench.spot1": 130}),
  "bench.pump":    dict(set="test_bench", pos=(9.9, 3.0, 1.5), pos2=(9.6, 3.3, 1.45), look=(8.3, 6.3, 1.0), lens=30, spots={"test_bench.spot2": 210}),

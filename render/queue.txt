@@ -1,18 +1,4 @@
-# One video id per line (see kit/docs/VIDEO_CARDS.md). Saving a change here starts the render.
-# Release 1 (16 videos)
-P1
-P2
-C1
-PH1
-PH2
-PH3
-PH4
-PH5
-PH6
-PH7
-PH8
-F1
-F3
+# One video id per line. Saving a change here starts the run.
+# "mode: check" renders one still + clash report per shot to the checks branch (no video).
+mode: check
 F5
-X1
-C2

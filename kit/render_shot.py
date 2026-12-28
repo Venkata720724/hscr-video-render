@@ -23,6 +23,11 @@ plant = video.get("plant", "generic"); H.STATE["plant"] = plant             # "g
 if st == "plant":
     importlib.import_module(f"plants.{plant}.world").build(Mt, shot.get("time", "day"))
 elif st == "site_plot": S.build_site_plot(Mt, shot.get("time", "dawn"))
+elif st == "screenshot":
+    from PIL import Image as _I
+    _p = H.find_asset(shot["image"].replace("screens/", "screens/generic/", 1)) or ""
+    _asp = (lambda im: im.width / im.height)(_I.open(_p)) if _p else 1.6
+    S.build_screenshot(Mt, shot["image"], _asp)
 else: S.COMMON_SETS[st](Mt)
 
 # ---------------------------------------------------------------- people
@@ -46,6 +51,19 @@ for i, p in enumerate(shot.get("people", [])):
             C = w[2]; d = V((pos.x - C.x, pos.y - C.y, 0)); d = d.normalized() if d.length > 1e-3 else V((0, 1, 0))
             pos = V((C.x, C.y, 0)) + d * (w[4] + 0.42); p["yaw"] = math.degrees(math.atan2(-d.y, -d.x)) + 90
             if not 0.75 < C.z < 1.5: print(f"[hscr] WARNING: handwheel at {C.z:.2f} m is out of comfortable reach")
+    def _face(target, stand):
+        f_ = V(target) - V(stand); f_.z = 0; return math.degrees(math.atan2(f_.y, f_.x)) + 90
+    if act.get("press") and (act["press"] + "_stand") in H.TAGS:             # stand in front of the push-button station, facing it
+        pos = H.where(act["press"] + "_stand"); pos.z = 0.0; p["yaw"] = _face(H.where(act["press"]), pos)
+    if act.get("stand"):                                                        # any action: stand at this point, facing the action's target
+        pos = H.where(act["stand"]); pos.z = 0.0
+        tgt_ = act.get("reach") or act.get("look_at")
+        if tgt_: p["yaw"] = _face(H.where(tgt_), pos)
+    if p.get("sit"):                                                            # seated on a chair: {"sit": "ch1"} (chair seat centre, facing its desk)
+        seat = bpy.data.objects.get(p["sit"] + "_seat"); back = bpy.data.objects.get(p["sit"] + "_back")
+        if seat and back:
+            f_ = seat.location - back.location; f_.z = 0; f_.normalize()
+            pos = V((seat.location.x, seat.location.y, 0)) - f_ * p.get("sit_back", 0.08); p["yaw"] = math.degrees(math.atan2(f_.y, f_.x)) + 90
     arm = H.character(p.get("char", "mechanic-rigged.fbx"), pos, p.get("yaw", 0), p.get("height", 1.75)); PEOPLE.append(arm)
     if p.get("walk_to"):                                   # path first, so the animation follows the way the person faces
         end = H.where(p["walk_to"]); end.z = pos.z
@@ -59,11 +77,38 @@ for i, p in enumerate(shot.get("people", [])):
     if p.get("anim") or act: H.animate(arm, p.get("anim") or "Standing Idle.fbx", 1, sc.frame_end)
     if act.get("turn_valve") and "hscr_mpfb" in arm:
         PA.turn_valve(arm, H.where(act["turn_valve"]), act.get("t0", 0.6), act.get("t1", secs - 0.4), sc.render.fps, open_=act.get("open", True))
+    if "hscr_mpfb" in arm:
+        fps_ = sc.render.fps
+        if act.get("press"):                                 # press a push-button (START) once, mid-way through t0..t1
+            PA.reach(arm, H.where(act["press"]) + V((0, 0, 0)), act.get("t0", 0.8), act.get("t1", min(secs - 0.3, 3.2)), fps_, "R", push=0.025)
+        if act.get("reach"):                                 # one hand to a point (a vent lever, a gauge), held, then back
+            PA.reach(arm, H.where(act["reach"]), act.get("t0", 0.6), act.get("t1", secs - 0.4), fps_, act.get("hand", "R"))
+        if act.get("hold"):                                  # radio at the ear (with Talking On A Cell Phone) or a clipboard read at chest height
+            kind = act["hold"]
+            if kind == "radio":                              # radio raised to the right ear, held there while speaking
+                PA.hold(arm, H.radio_prop(f"p{i}", Mt), "R", (0.0, 0.05, 0.03), (math.radians(90), 0, 0))
+                Wm = arm.matrix_world; head_ = Wm @ arm.data.bones["mixamorig:Head"].head_local
+                right_ = (Wm.to_3x3() @ V((-1, 0, 0))).normalized(); fwd_ = (Wm.to_3x3() @ V((0, -1, 0))).normalized()
+                PA.reach(arm, head_ + right_ * 0.11 + fwd_ * 0.06 - V((0, 0, 0.02)), act.get("t0", 0.3), secs + 1, fps_, "R", ease=0.6)
+            elif kind == "clipboard":
+                cb = H.clipboard_prop(f"p{i}", Mt); PA.hold(arm, cb, "L", (0.02, 0.1, 0.0), (0, 0, math.radians(90)))
+                fwd_ = arm.matrix_world.to_3x3() @ V((0, -1, 0)); chest = arm.matrix_world.translation + V((0, 0, 1.12)) + fwd_ * 0.32
+                PA.reach(arm, chest + (arm.matrix_world.to_3x3() @ V((0.08, 0, 0))), 0.0, secs + 1, fps_, "L", ease=0.01)
     import bpy; bpy.context.scene.frame_set(1)
 
 # ---------------------------------------------------------------- camera preset (checked angles indoors): used as given
-cam = shot["camera"]
-if "preset" in cam:
+cam = shot.get("camera", {})
+if st == "screenshot":
+    w_, h_ = H.STATE["screenshot"]; lens = 50.0; fw = 36.0                     # sensor width 36 mm
+    def at(u, v, fill):                                                         # camera that shows `fill` of the page width centred on (u, v)
+        x = (u - 0.5) * w_; z = (0.5 - v) * h_; d = lens / fw * w_ * fill
+        hw = w_ * fill / 2; hh = hw * H_ / W_                                   # keep the view inside the page
+        x = max(-w_ / 2 + hw, min(w_ / 2 - hw, x)); z = max(-h_ / 2 + hh, min(h_ / 2 - hh, z)) if hh < h_ / 2 else 0.0
+        return dict(pos=(x, -d, z), look=(x, 0, z), lens=lens)
+    f0 = cam.get("focus", [0.5, 0.5]); f1 = cam.get("focus_end", f0)
+    z0 = cam.get("fill", min(1.0, (h_ * W_ / H_) / w_)); z1 = cam.get("fill_end", z0 * 0.9)
+    H.camera_path([dict(t=0, **at(f0[0], f0[1], z0)), dict(t=secs, **at(f1[0], f1[1], z1))]); cam = None
+elif "preset" in cam:
     pr = S.PRESETS[cam["preset"]]
     H.camera_path([dict(t=0, pos=pr["pos"], look=pr["look"], lens=pr["lens"]), dict(t=secs, pos=pr["pos2"] if cam.get("move", True) else pr["pos"], look=pr["look"], lens=pr["lens"])])
     cam = None
@@ -142,12 +187,84 @@ for m in shot.get("moves", []):
     if not o: print("[hscr] no object for move:", m["object"]); continue
     fr0 = int(m.get("t0", 0) * sc.render.fps) + 1; fr1 = int(m.get("t1", secs) * sc.render.fps) + 1
     ax = "XYZ".index(m.get("axis", "Z")); base = o.rotation_euler[ax]
+    o.rotation_euler[ax] = base + math.radians(m.get("from_deg", 0)); o.keyframe_insert("rotation_euler", index=ax, frame=1)
     o.keyframe_insert("rotation_euler", index=ax, frame=fr0); o.rotation_euler[ax] = base + math.radians(m.get("deg", 90)); o.keyframe_insert("rotation_euler", index=ax, frame=fr1)
 
+# ---------------------------------------------------------------- screens that change during the shot: {"mon00_screen": [[0, "screens/a.png"], [6.5, "screens/b.png"]]}
+for oname, seq in shot.get("screens", {}).items():
+    import bpy
+    o = bpy.data.objects.get(oname)
+    if not o or not o.active_material: print("[hscr] no screen object:", oname); continue
+    nt = o.active_material.node_tree; b = nt.nodes["Principled BSDF"]
+    cur = None
+    for i, (t, img) in enumerate(seq):
+        p = H.find_asset(img.replace("screens/", f"screens/{plant}/", 1)) or H.find_asset(img.replace("screens/", "screens/generic/", 1))
+        if not p: print("[hscr] missing screen image:", img); continue
+        tx = nt.nodes.new("ShaderNodeTexImage"); tx.image = bpy.data.images.load(p)
+        if cur is None: cur = tx.outputs["Color"]; continue
+        mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"
+        nt.links.new(cur, mx.inputs[6]); nt.links.new(tx.outputs["Color"], mx.inputs[7])
+        fr = int(t * sc.render.fps) + 1; f = mx.inputs[0]
+        f.default_value = 0.0; f.keyframe_insert("default_value", frame=fr - 1); f.default_value = 1.0; f.keyframe_insert("default_value", frame=fr)
+        cur = mx.outputs[2]
+    if cur is not None:
+        for l in [l for l in nt.links if l.to_socket == b.inputs["Emission Color"]]: nt.links.remove(l)
+        nt.links.new(cur, b.inputs["Emission Color"])
+    ad = o.active_material.node_tree.animation_data
+    if ad and ad.action:
+        fcs = list(getattr(ad.action, "fcurves", []) or [])
+        for ly in getattr(ad.action, "layers", []):
+            for stp in ly.strips:
+                for cb in stp.channelbags: fcs += list(cb.fcurves)
+        for fc in fcs:
+            for kp in fc.keyframe_points: kp.interpolation = "CONSTANT"
+
+# ---------------------------------------------------------------- lamps that light ({"P-1A_pbs_lampmat": 4.2}) and liquid streams shown between two times
+for mname, t_on in shot.get("lamps", {}).items():
+    import bpy
+    m_ = bpy.data.materials.get(mname)
+    if not m_: print("[hscr] no lamp material:", mname); continue
+    b_ = m_.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]; fr = int(t_on * sc.render.fps) + 1
+    b_.default_value = 0.0; b_.keyframe_insert("default_value", frame=max(1, fr - 1)); b_.default_value = 25.0; b_.keyframe_insert("default_value", frame=fr)
+for oname, (ta, tb) in shot.get("streams", {}).items():
+    import bpy
+    o_ = bpy.data.objects.get(oname)
+    if not o_: print("[hscr] no stream object:", oname); continue
+    for fr, hid in ((1, True), (int(ta * sc.render.fps) + 1, False), (int(tb * sc.render.fps) + 1, True)):
+        o_.hide_render = hid; o_.keyframe_insert("hide_render", frame=fr); o_.hide_viewport = hid; o_.keyframe_insert("hide_viewport", frame=fr)
+for oname in shot.get("hide_streams_default", ["_vd_stream"]):     # every other vent stream stays hidden
+    import bpy
+    for o_ in bpy.data.objects:
+        if o_.name.endswith(oname) and o_.name not in shot.get("streams", {}): o_.hide_render = True; o_.hide_viewport = True
+
 # ---------------------------------------------------------------- overlay records
+def _lab_at(a_):
+    if isinstance(a_, str) and a_.startswith("page:"):                       # a point on a screenshot page, (u, v) from the top-left
+        u, v = [float(x) for x in a_[5:].split(",")]; w_, h_ = H.STATE["screenshot"]; return ((u - 0.5) * w_, 0.0, (0.5 - v) * h_)
+    return tuple(H.where(a_))
 for lb in shot.get("labels", []):
-    H.label(lb["text"], tuple(H.where(lb["at"])), lb.get("t0", 0.4), lb.get("t1", secs - 0.2), lb.get("side", "right"))
+    H.label(lb["text"], _lab_at(lb["at"]), lb.get("t0", 0.4), lb.get("t1", secs - 0.2), lb.get("side", "right"))
 if shot.get("title"): H.title(shot["title"], 0, secs, shot.get("sub", ""))
 H.bake_overlay()
 with open(os.path.join(out, "shot.json"), "w") as f: json.dump(dict(shot=shot, secs=secs, card=shot.get("set") == "card"), f)
+
+# ---------------------------------------------------------------- clash check: nothing may pass through anything (static, people, camera)
+if os.environ.get("HSCR_CLASH", "1") == "1":
+    import bpy, clash as CL
+    os.makedirs(out, exist_ok=True)
+    people_parts = {o.name for r_ in PEOPLE for o in bpy.data.objects if o.parent == r_}
+    env = [b for b in CL.bodies() if b.name not in people_parts and not b.name.startswith(("ik_", "rot_", "pole_"))]
+    frames = list(range(1, sc.frame_end + 1, max(1, sc.render.fps // 4))) + [sc.frame_end]
+    contact = {b.name for b in env if "_hw" in b.name}            # hands may hold handwheels
+    contact |= {b.name for b in env if any(w in b.name for w in ("_pbs", "_radio", "_clip"))}
+    rep = dict(static=CL.static_clashes(env), people=CL.dedupe(CL.moving_clashes(PEOPLE, env, frames, contact=contact), ("person", "object")),
+               camera=CL.dedupe(CL.camera_clashes(sc.camera, env, frames), ("object",)))
+    json.dump(rep, open(os.path.join(out, "clash.json"), "w"), indent=1)
+    n = sum(len(v) for v in rep.values())
+    print(f"[hscr] clash check: {len(rep['static'])} static, {len(rep['people'])} people, {len(rep['camera'])} camera")
+    for kind, items in rep.items():
+        for it in items[:10]: print(f"[hscr]   {kind}: {it}")
+    sc.frame_set(1)
+    if n and os.environ.get("HSCR_CLASH_STRICT", "1") == "1":
+        print("[hscr] CLASH: not rendering this shot until the clashes are fixed"); sys.exit(3)
 H.finish(f"s{k:02d}")

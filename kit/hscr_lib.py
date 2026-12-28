@@ -13,7 +13,9 @@ A video script does:   import hscr_lib as H
                         H.finish()                        # saves the .blend and the overlay JSON, renders if asked
 Read API.md for every function with its arguments.
 """
+import bpy
 import bpy, bmesh, math, os, sys, json, random, glob, zipfile, mathutils
+from mathutils import Matrix
 V = mathutils.Vector; Q = mathutils.Quaternion; PI = math.pi
 random.seed(11)
 STATE = dict(fps=24, res=(1920, 1080), out="frames", assets="assets", overlay=[], captions=[], titles=[], cam=None, mode="preview")
@@ -47,6 +49,7 @@ def setup(seconds, fps=24, res=(1920, 1080), outdoor=True):
     try: sc.view_settings.look = "AgX - Medium High Contrast" if sc.view_settings.view_transform == "AgX" else "Medium High Contrast"
     except Exception: pass
     sc.view_settings.exposure = -0.7
+    sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = 0.5        # natural blur on moving people and camera
     sc.render.image_settings.file_format = "JPEG"; sc.render.image_settings.quality = 93
     os.makedirs(STATE["out"], exist_ok=True); sc.render.filepath = os.path.join(STATE["out"], "f_")
     sc.render.use_overwrite = False; sc.render.use_placeholder = True; sc.render.use_persistent_data = True
@@ -250,6 +253,12 @@ def join(objs, name):
 NPS_OD = {0.5: 0.0213, 0.75: 0.0267, 1: 0.0334, 1.5: 0.0483, 2: 0.0603, 3: 0.0889, 4: 0.1143, 6: 0.1683, 8: 0.2191, 10: 0.273, 12: 0.3239, 16: 0.4064, 24: 0.6096}
 def snap(nps): return min(NPS_OD, key=lambda k: abs(k - nps))
 
+def blind(name, at, axis, nps, Mt, parent=None):
+    """Blind flange closing a line end (battery limit / future tie-in)."""
+    od = NPS_OD[snap(nps)]; D = max(0.09, od * 2.1 + 0.05); t = max(0.014, od * 0.18); ax = V(axis).normalized()
+    flange(name + "_f", V(at), ax, nps, Mt["steel_grey"], mat("bolt", (0.25, 0.25, 0.26), 0.5, 0.8), parent)
+    cyl(name + "_blind", D / 2, t, V(at) + ax * t, Mt["steel_grey"], ax.to_track_quat("Z", "Y").to_euler(), 40, parent)
+
 def flange(name, at, axis, nps, m, mb, parent=None):
     """ASME B16.5 class 150 style weld-neck flange (approximate dimensions) with bolts and nuts, facing along axis."""
     nps = snap(nps); od = NPS_OD[nps]; D = max(0.09, od * 2.1 + 0.05); t = max(0.014, od * 0.18); nb = 4 if nps <= 1.5 else 8 if nps <= 8 else 12
@@ -267,6 +276,8 @@ def pipe(name, pts, nps, m, flanges=(True, True), insul=False, parent=None, mb=N
     """A pipe through points (orthogonal runs) with long-radius elbows; flanges at the ends if asked.
     insul=True adds 50 mm insulation with aluminium cladding (bands every 1 m)."""
     od = NPS_OD[nps]; r = od / 2 + (0.05 if insul else 0); R = max(od * bend, od)
+    _W = parent.matrix_world if parent is not None else Matrix()
+    STATE.setdefault("pipes", []).append((name, tuple(_W @ V(pts[0])), tuple(_W @ V(pts[-1])), od))
     mm = mat("cladding", (0.74, 0.75, 0.74), 0.38, 0.9) if insul else m
     pts0 = [V(p) for p in pts]; pts = [pts0[0]]
     for p in pts0[1:]:
@@ -373,8 +384,11 @@ def gauge(name, c, facing=(0, -1, 0), stem=0.12, parent=None, Mt=None):
     for k in range(9):                                  # scale ticks over 270 degrees
         a = math.radians(225 - 270 * k / 8); q = rot.to_quaternion(); pt = head + f * 0.0175 + q @ V((0.04 * math.cos(a), 0.04 * math.sin(a), 0))
         boxm(name + f"_tick{k}", (0.002, 0.008, 0.0008), pt, Mt["black"], (rot.to_matrix() @ mathutils.Matrix.Rotation(a - PI / 2, 3, "Z")).to_euler(), parent, 0)
-    needle = boxm(name + "_needle", (0.003, 0.036, 0.0008), head + f * 0.0185 + rot.to_quaternion() @ V((0, 0.012, 0)), mat("needle_red", (0.6, 0.05, 0.03), 0.5), rot, parent, 0)
-    return needle
+    piv = bpy.data.objects.new(name + "_needle_piv", None); link(piv, parent); piv.location = head + f * 0.0185; piv.rotation_euler = rot
+    spin = bpy.data.objects.new(name + "_needle_spin", None); link(spin, piv); spin.rotation_euler = (0, 0, math.radians(135))   # needle at zero (lower left)
+    needle = boxm(name + "_needle", (0.003, 0.036, 0.0008), (0, 0.012, 0), mat("needle_red", (0.6, 0.05, 0.03), 0.5), (0, 0, 0), spin, 0)
+    cyl(name + "_hub", 0.004, 0.002, (0, 0, 0.001), Mt["black"], (0, 0, 0), 12, piv)
+    return spin
 
 def transmitter(name, c, facing=(0, -1, 0), parent=None, Mt=None):
     """Pressure/DP transmitter: dual-compartment housing with display cap, sensor module and a 3-valve manifold."""
@@ -434,14 +448,17 @@ def pump(name, c, yaw_deg=0, nps_s=3, nps_d=2, kw=7.5, parent=None, Mt=None, fou
     # coupling guard (perforated look: thin shell) and motor
     lathe(name + "_guard", [(R * 0.5, 0), (R * 0.75, 0.04), (R * 0.75, 0.32), (R * 0.5, 0.36)], Mt["yellow"], (-0.07, 0, zc), (0, PI / 2, 0), 32, P)
     mR, mL = motor(name + "_m", V((0.3, 0, zc)), V((-1, 0, 0)), kw, P, Mt)
+    screen_image(name + "_m_np", "signs/np_" + name + ".png", (0.3 + 0.05 + mL / 2, -mR * 1.17 - 0.004, zc + mR * 0.25), 0.11, 0.044, 270, emit=0.0, parent=P)   # motor nameplate on the walkway side
     boxm(name + "_mpad", (mL * 0.9, 0.36, zc - mR - 0.13), (0.3 + 0.05 + mL / 2, 0, 0.13 + (zc - mR - 0.13) / 2), Mt["steel_grey"], parent=P)
-    vz = zc + R * 0.92                                   # casing vent: short stub with a small ball valve on top of the volute
-    rod(name + "_vent", (-0.62, 0.09, vz), (-0.62, 0.09, vz + 0.16), 0.011, Mt["ss"], 8, P)
-    lathe(name + "_ventv", [(0.016, -0.03), (0.022, -0.01), (0.022, 0.01), (0.016, 0.03)], Mt["ss"], (-0.62, 0.09, vz + 0.1), (0, 0, 0), 16, P)
-    rod(name + "_ventlever", (-0.62, 0.09, vz + 0.12), (-0.62, 0.22, vz + 0.12), 0.006, Mt["red"], 6, P)
+    vz = zc + R * 0.92                                   # casing vent: stub up from the volute, piped out to the walkway side, ball valve there
+    vy = -0.42                                           # valve just outside the baseplate edge, where the operator can reach it
+    rod(name + "_vent", (-0.62, 0.0, vz - 0.02), (-0.62, 0.0, vz + 0.12), 0.011, Mt["ss"], 8, P)
+    rod(name + "_ventrun", (-0.62, 0.0, vz + 0.12), (-0.62, vy + 0.03, vz + 0.12), 0.011, Mt["ss"], 8, P)
+    lathe(name + "_ventv", [(0.016, -0.03), (0.022, -0.01), (0.022, 0.01), (0.016, 0.03)], Mt["ss"], (-0.62, vy, vz + 0.12), (PI / 2, 0, 0), 16, P)
+    rod(name + "_ventlever", (-0.62, vy, vz + 0.145), (-0.50, vy, vz + 0.145), 0.006, Mt["red"], 6, P)
     bpy.context.view_layer.update(); W = root.matrix_world
     return dict(root=root, suction=W @ V((sx, 0, zc)), discharge=W @ V((-0.55, 0, dz)), shaft_height=zc,
-                vent=W @ V((-0.62, 0.09, vz + 0.12)), casing=W @ V((-0.55, 0, zc)), sdir=(W.to_3x3() @ V((-1, 0, 0))).normalized(),
+                vent=W @ V((-0.62, vy, vz + 0.12)), casing=W @ V((-0.55, 0, zc)), axis=(W.to_3x3() @ V((1, 0, 0))).normalized(), sdir=(W.to_3x3() @ V((-1, 0, 0))).normalized(),
                 side=(W.to_3x3() @ V((0, -1, 0))).normalized())
 
 # =====================================================================================================  vessels
@@ -449,8 +466,13 @@ def ell_head(R, n=10, up=True):
     """2:1 semi-elliptical head profile (radius, z) from the tangent line outward."""
     return [(R * math.cos(t), (R / 2) * math.sin(t) * (1 if up else -1)) for t in [i * (PI / 2) / n for i in range(n + 1)]]
 
+NOZZLES = {}          # nozzle name -> (flange face point in world, axis): pipes connect exactly here
 def nozzle(name, at, axis, nps, m, parent=None, proj=0.2):
     nps = snap(nps); a = V(at); ax = V(axis).normalized(); od = NPS_OD[nps]; end = a + ax * proj
+    face = end + ax * (max(0.014, od * 0.18) / 2 + 0.002)          # flange face (the flange is centred on end)
+    if parent is not None:
+        bpy.context.view_layer.update(); W = parent.matrix_world; NOZZLES[name] = (W @ face, (W.to_3x3() @ ax).normalized())
+    else: NOZZLES[name] = (face.copy(), ax.copy())
     rod(name, a - ax * 0.05, end, od / 2, m, 24, parent)
     lathe(name + "_pad", [(od * 0.9, 0), (od * 0.9, 0.012), (0, 0.012)], m, a, ax.to_track_quat("Z", "Y").to_euler(), 24, parent)
     flange(name + "_f", end, ax, nps, m, mat("bolt", (0.25, 0.25, 0.26), 0.5, 0.8), parent); return end
@@ -512,7 +534,7 @@ def column(name, c, D, H_shell, Mt, skirt=3.0, platforms=(), insulated=True, noz
     for nm, zz, ang, nps in nozzles:
         a = math.radians(ang); d = V((math.cos(a), math.sin(a), 0))
         nozzle(name + "_" + nm, V((x, y, z0 + zz)) + d * Ri * 0.98, d, nps, Mt["ss"], parent, proj=0.25)
-    nozzle(name + "_vapour", (x, y, z1 + Ri / 2 - 0.02), (0, 0, 1), max(4, min(16, int(D * 12))), Mt["ss"], parent, proj=0.35)
+    nozzle(name + "_vapour", (x, y, z1 + Ri / 2 - 0.02), (0, 0, 1), max(4, min(16, round(D * 16))), Mt["ss"], parent, proj=0.35)
     nozzle(name + "_btm", (x, y, z0 - Ri / 2 + 0.02), (0, 0, -1), 3, Mt["ss"], parent, proj=0.3)
     for zz, ang in ((1.0, ladder_yaw + 40), (H_shell - 1.2, ladder_yaw + 40)):           # manways with davit
         a = math.radians(ang); d = V((math.cos(a), math.sin(a), 0)); p = V((x, y, z0 + zz)) + d * Ri
@@ -554,8 +576,10 @@ def drum(name, c, D, L, Mt, axis_yaw=0, nozzles=(), parent=None, bridle=True):
         transmitter(name + "_LT", V((L * 0.15, R + 0.35, zc - 0.15)), (0, 1, 0), P, Mt)
     bpy.context.view_layer.update(); return root, zc
 
-def exchanger(name, c, D, L, Mt, axis_yaw=0, parent=None, vertical=False):
-    """Shell-and-tube exchanger: bolted channel and cover, shell with saddles (or lugs if vertical), four nozzles."""
+def exchanger(name, c, D, L, Mt, axis_yaw=0, parent=None, vertical=False, nps=(3, 3, 2, 2), condenser=False):
+    """Shell-and-tube exchanger: bolted channel and cover, shell with saddles (or lugs if vertical), four nozzles.
+    nps = sizes of n1 (shell in), n2 (shell out), n3/n4 (tube side). condenser=True puts n2 (condensate out) under the shell.
+    The flange faces are in NOZZLES[name + '_n1'] etc."""
     R = D / 2; root = bpy.data.objects.new(name, None); link(root, parent); root.location = c; root.rotation_euler = (0, 0, math.radians(axis_yaw)); P = root
     if vertical:
         rot = (0, 0, 0); zc = 0; ax = V((0, 0, 1)); base = V((0, 0, 0.5))
@@ -573,9 +597,12 @@ def exchanger(name, c, D, L, Mt, axis_yaw=0, parent=None, vertical=False):
             off = V((0, math.cos(a) * R * 1.15, math.sin(a) * R * 1.15)) if not vertical else V((math.cos(a) * R * 1.15, math.sin(a) * R * 1.15, 0))
             cyl(name + "_cb", 0.008, 0.1, o(t) + off, Mt["bolt"], rot, 6, P)
     side = V((0, 0, 1)) if not vertical else V((1, 0, 0))
-    nozzle(name + "_n1", o(L * 0.1) + side * R, side, 3, Mt["steel_grey"], P, 0.2); nozzle(name + "_n2", o(L * 0.72) + side * R, side, 3, Mt["steel_grey"], P, 0.2)
-    nozzle(name + "_n3", o(-L * 0.08) - side * R * 1.0, -side, 2, Mt["steel_grey"], P, 0.2) if vertical else nozzle(name + "_n3", o(-L * 0.08) + V((0, -R, 0)), V((0, -1, 0)), 2, Mt["steel_grey"], P, 0.2)
-    nozzle(name + "_n4", o(-L * 0.08) + V((0, R, 0)), V((0, 1, 0)), 2, Mt["steel_grey"], P, 0.2)
+    bpy.context.view_layer.update()
+    nozzle(name + "_n1", o(L * 0.1) + side * R, side, nps[0], Mt["steel_grey"], P, 0.2)
+    if condenser and not vertical: nozzle(name + "_n2", o(L * 0.45) - side * R, -side, nps[1], Mt["steel_grey"], P, 0.15)
+    else: nozzle(name + "_n2", o(L * 0.72) + side * R, side, nps[1], Mt["steel_grey"], P, 0.2)
+    nozzle(name + "_n3", o(-L * 0.08) - side * R * 1.0, -side, nps[2], Mt["steel_grey"], P, 0.2) if vertical else nozzle(name + "_n3", o(-L * 0.08) + V((0, -R, 0)), V((0, -1, 0)), nps[2], Mt["steel_grey"], P, 0.2)
+    nozzle(name + "_n4", o(-L * 0.08) + V((0, R, 0)), V((0, 1, 0)), nps[3], Mt["steel_grey"], P, 0.2)
     if not vertical:
         for t in (L * 0.15, L * 0.7):
             boxm(name + "_saddle", (0.18, D * 0.9, zc - R * 0.5), o(t) + V((0, 0, -zc + (zc - R * 0.5) / 2)), Mt["steel_grey"], parent=P)
@@ -949,7 +976,8 @@ def vac_skid(name, c, yaw, Mt, parent=None):
     lathe(name + "_sep", [(0, 0)] + [(r, 0.4 + 0.25 - z) for r, z in ell_head(0.45, 8)][::-1][:1] + [(0.45, 0.45), (0.45, 1.9)] + [(r, 1.9 + z) for r, z in ell_head(0.45)], Mt["ss"], (0.9, -0.4, 0.36), (0, 0, 0), 40, P)
     for k in range(3): rod(name + f"_sleg{k}", (0.9 + 0.35 * math.cos(2 * PI * k / 3), -0.4 + 0.35 * math.sin(2 * PI * k / 3), 0.36), (0.9 + 0.35 * math.cos(2 * PI * k / 3), -0.4 + 0.35 * math.sin(2 * PI * k / 3), 0.85), 0.03, Mt["ss"], 8, P)
     exchanger(name + "_cooler", (-0.6, -0.6, 0.36), 0.25, 1.4, Mt, 0, P)
-    pipe(name + "_p1", [(-0.7, 0.4, 1.1), (-0.7, 0.4, 1.6), (0.9, 0.4, 1.6), (0.9, -0.4, 1.6)], 2, Mt["ss"], (False, False), parent=P)
+    pipe(name + "_p1", [(-0.7, 0.4, 1.1), (-0.7, 0.4, 1.6), (0.9, 0.4, 1.6), (0.9, -0.4 + 0.47, 1.6)], 2, Mt["ss"], (False, False), parent=P)
+    nozzle(name + "_sep_in", (0.9, -0.4 + 0.45, 1.6), (0, 1, 0), 2, Mt["ss"], P, 0.02)
     bpy.context.view_layer.update(); return root
 
 def structure(name, x0, y0, x1, y1, decks, Mt, stair_side="W", parent=None):
@@ -1032,29 +1060,134 @@ def ortho(a, b, z):
     """Orthogonal pipe route at height z from point a to point b (x first, then y)."""
     return [V((a.x, a.y, z)), V((b.x, a.y, z)), V((b.x, b.y, z))]
 
-def pump_piping(name, p, src, dest, Mt, route_z=2.4, dest_z=3.2, nps_s=3, nps_d=2, src_is_nozzle_down=True):
-    """Complete, connected piping for one pump: suction from src (an equipment nozzle end) comes down, runs at route_z,
-    drops in front of the suction nozzle and enters it horizontally through a gate valve; discharge rises continuously
-    from the nozzle through a pressure gauge tapping, check valve and gate valve, then runs at dest_z to dest.
-    Returns the gauge needle object (for animation) and the key points."""
-    s = V(p["suction"]); u = V(p["sdir"]); q = s + u * 0.9; src = V(src)
-    path = [src] + ortho(src, q, route_z) + [V((q.x, q.y, s.z)), s] if src.z > route_z - 0.05 or src_is_nozzle_down else [src] + ortho(src, q, route_z) + [V((q.x, q.y, s.z)), s]
+def seg_hits(a, b, r, ignore=()):
+    """Objects a straight pipe of radius r from a to b would pass through (rays along the axis and four sides)."""
+    sc = bpy.context.scene; dg = bpy.context.evaluated_depsgraph_get(); a = V(a); b = V(b); d = b - a; L = d.length
+    if L < 0.05: return []
+    f = d.normalized(); u = f.cross(V((0, 0, 1))); u = u.normalized() if u.length > 1e-3 else V((1, 0, 0)); w = f.cross(u).normalized()
+    hits = []
+    for off in (V(), u * r * 1.15, -u * r * 1.15, w * r * 1.15, -w * r * 1.15):
+        o = a + off + f * 0.03; left = L - 0.06
+        while left > 0:
+            hit, loc, n, i, ob, m = sc.ray_cast(dg, o, f, distance=left)
+            if not hit: break
+            if ob is not None and not any(ob.name.startswith(p) for p in ignore): hits.append((ob.name, loc.copy()))
+            step = (loc - o).length + 0.005; o = o + f * step; left -= step
+    return hits
+
+def choose_route(cands, r, ignore):
+    """First candidate polyline that passes through nothing (except the ignored equipment); else the one with fewest hits."""
+    best = None
+    for pts in cands:
+        hits = [h for i in range(len(pts) - 1) for h in seg_hits(pts[i], pts[i + 1], r, ignore)]
+        if not hits: return pts, []
+        if best is None or len(hits) < len(best[1]): best = (pts, hits)
+    return best
+
+def ortho_y(a, b, z):
+    """Orthogonal route at height z, y first, then x."""
+    return [V((a.x, a.y, z)), V((a.x, b.y, z)), V((b.x, b.y, z))]
+
+
+def pushbutton_station(name, c, facing, Mt):
+    """Local control station on a post: START (green, flush), STOP (red, mushroom), green RUN lamp, HSCR tag plate.
+    facing = direction the operator stands in front of it. The lamp glows when its material's emission is keyed (render_shot 'lamps')."""
+    c = V(c); f = V(facing).normalized(); yaw = math.atan2(f.y, f.x)
+    rod(name + "_post", c, c + V((0, 0, 1.05)), 0.03, Mt["steel_grey"], 12)
+    boxm(name + "_foot", (0.18, 0.18, 0.012), c + V((0, 0, 0.006)), Mt["steel_grey"])
+    box = c + V((0, 0, 1.2)) + f * 0.05
+    boxm(name + "_box", (0.09, 0.16, 0.26), box, mat("pbs_grey", (0.55, 0.56, 0.56), 0.5), (0, 0, yaw), bevel=0.008)
+    side = V((-f.y, f.x, 0)); fz = box + f * 0.047
+    lampm = mat(name + "_lampmat", (0.42, 0.5, 0.42), 0.15, emit=((0.25, 1.0, 0.3), 0.0))
+    lathe(name + "_lamp", [(0.02, 0), (0.02, 0.008), (0.016, 0.016), (0.008, 0.021), (0, 0.022)], lampm, fz + V((0, 0, 0.08)) - f * 0.004, f.to_track_quat("Z", "Y").to_euler(), 24)
+    cyl(name + "_lampring", 0.023, 0.006, fz + V((0, 0, 0.08)), Mt["ss"], (0, PI / 2, yaw), 24)
+    cyl(name + "_start", 0.019, 0.012, fz + V((0, 0, 0.0)), mat("btn_green", (0.05, 0.4, 0.08), 0.4), (0, PI / 2, yaw), 24)
+    cyl(name + "_stop", 0.024, 0.02, fz + V((0, 0, -0.08)), mat("btn_red", (0.6, 0.04, 0.03), 0.4), (0, PI / 2, yaw), 24)
+    plate = screen_image(name + "_plate", "signs/plate_" + name.split("_")[0] + ".png", fz + V((0, 0, -0.145)), 0.075, 0.03, math.degrees(yaw), emit=0.0)
+    return dict(start=fz + V((0, 0, 0.0)), lamp=fz + V((0, 0, 0.08)), stand=c + f * 0.62)
+
+def vent_drain(name, vent_pt, side, floor_z, Mt, axis=(0, 1, 0)):
+    """Vent outlet from the casing-vent ball valve to a tundish (drain funnel) on the ground beside the plinth, plus the
+    liquid stream shown while the vent is open (render_shot 'streams'). axis = pump shaft direction (suction to motor)."""
+    v = V(vent_pt); sd = V(side).normalized(); ax = V(axis).normalized()
+    a1 = v + sd * 0.03; a2 = v + sd * 0.12; end = a2 - V((0, 0, 0.3))
+    rod(name + "_hose1", a1, a2, 0.007, Mt["ss"], 8); rod(name + "_hose2", a2, end, 0.007, Mt["ss"], 8)
+    fun = V((end.x, end.y, floor_z + 0.24)) - ax * 0.0
+    lathe(name + "_tundish", [(0.012, -0.24), (0.016, -0.24), (0.016, -0.05), (0.075, 0.02), (0.082, 0.05), (0.076, 0.05), (0.07, 0.025), (0.012, -0.04)], Mt["ss"], fun, (0, 0, 0), 24)
+    liq = mat("vent_liquid", (0.75, 0.8, 0.82), 0.05, alpha=0.55)
+    st = rod(name + "_stream", end - V((0, 0, 0.005)), fun + V((0, 0, 0.03)), 0.004, liq, 8)
+    return dict(funnel=fun, outlet=end, stream=st)
+
+def radio_prop(name, Mt):
+    o = boxm(name + "_radio", (0.06, 0.035, 0.13), (0, 0, 0), mat("radio_black", (0.03, 0.03, 0.03), 0.5), bevel=0.008)
+    rod(name + "_radio_ant", (0.018, 0, 0.065), (0.018, 0, 0.15), 0.005, Mt["black"], 6).parent = o
+    return o
+
+def clipboard_prop(name, Mt):
+    o = boxm(name + "_clip", (0.23, 0.012, 0.32), (0, 0, 0), mat("clip_brown", (0.35, 0.22, 0.1), 0.6), bevel=0.003)
+    p = screen_image(name + "_clip_sheet", "signs/checklist.png", (0, -0.0075, -0.01), 0.21, 0.28, 270, emit=0.0); p.parent = o
+    boxm(name + "_clip_clamp", (0.08, 0.02, 0.025), (0, -0.008, 0.15), Mt["ss"]).parent = o
+    return o
+
+def pump_piping(name, p, src, dest, Mt, route_z=2.4, dest_z=3.2, nps_s=3, nps_d=2, src_is_nozzle_down=True, src_owner=None, src_axis=None):
+    """Complete, connected piping for one pump: suction from src (an equipment nozzle end) comes down, runs at a clear
+    height, drops in front of the suction nozzle and enters it horizontally through a gate valve; discharge rises from
+    the nozzle through a pressure gauge tapping, check valve and gate valve (at hand height), then runs to dest.
+    Routes are chosen so the pipes pass through no other equipment (checked against everything already built);
+    where a bottoms line must leave a column skirt, a skirt sleeve is fitted. Returns the key points."""
+    s = V(p["suction"]); u = V(p["sdir"]); q = s + u * 0.9; src = V(src); fam = name[:-1]
+    ign = (name, fam + "A_", fam + "B_") + ((src_owner,) if src_owner else ())
+    rs = NPS_OD[nps_s] / 2
+    cands = []
+    lead = [src] + ([src + V(src_axis).normalized() * 0.4] if src_axis is not None else [])   # leave a side nozzle along its axis first
+    st = lead[-1]
+    for z in (route_z, route_z + 0.6, route_z + 1.2, route_z - 0.5, route_z + 1.8):
+        if z < s.z + 0.4: continue
+        for fn in (ortho, ortho_y): cands.append(lead + fn(st, q, z) + [V((q.x, q.y, s.z)), s])
+    path, hits = choose_route(cands, rs, ign)
+    if hits: print(f"[hscr] WARNING: {name} suction passes through {sorted(set(h[0] for h in hits))[:4]}")
     pipe(name + "_suct", path, nps_s, Mt["ss"], (False, False))
+    for i in range(len(path) - 1):                   # sleeves where the line leaves a column skirt
+        for nm_, loc in seg_hits(path[i], path[i + 1], 0.0, ()):
+            if nm_.endswith("_skirt"):
+                f = (V(path[i + 1]) - V(path[i])).normalized()
+                lathe(nm_ + "_sleeve_" + name, [(rs + 0.03, -0.06), (rs + 0.05, -0.06), (rs + 0.05, 0.06), (rs + 0.03, 0.06)], Mt["steel_grey"], loc, f.to_track_quat("Z", "Y").to_euler(), 24)
+                STATE.setdefault("allow", []).append((name + "_suct", nm_))
     gate_valve(name + "_HVs", s + u * 0.45, u, nps_s, up=(0, 0, 1), Mt=Mt)
-    d = V(p["discharge"]); top = d + V((0, 0, 1.45)); dest = V(dest)
-    pipe(name + "_disch", [d, top] + ([V((top.x, top.y, dest_z))] if dest_z > top.z else []) + ortho(V((top.x, top.y, max(dest_z, top.z))), dest, max(dest_z, top.z))[1:], nps_d, Mt["ss"], (False, False))
-    check_valve(name + "_NRV", d + V((0, 0, 0.5)), (0, 0, 1), nps_d, Mt=Mt)
-    gate_valve(name + "_HVd", d + V((0, 0, 1.05)), (0, 0, 1), nps_d, up=tuple(-V(p["sdir"])), Mt=Mt)
-    sd = V(p["side"]); tap = d + V((0, 0, 0.22)); r = NPS_OD[nps_d] / 2
+    # discharge: check valve and isolation valve low enough to reach (handwheel about 1.3 m above the floor)
+    d = V(p["discharge"]); dest = V(dest); hv = max(0.6, min(1.05, 1.30 - d.z)); top = d + V((0, 0, hv + 0.55))
+    rd = NPS_OD[nps_d] / 2; dc = []
+    for z in (dest_z, dest_z + 0.6, dest_z + 1.2, dest_z - 0.4):
+        if z < top.z: continue
+        for fn in (ortho, ortho_y):
+            pts = [d, top, V((top.x, top.y, z))] + fn(V((top.x, top.y, z)), dest, z)[1:]
+            if abs(dest.z - z) > 1e-3: pts.append(dest)
+            dc.append(pts)
+    dpath, dh = choose_route(dc or [[d, top] + ortho(top, dest, max(dest_z, top.z))], rd, ign)
+    if dh: print(f"[hscr] WARNING: {name} discharge passes through {sorted(set(h[0] for h in dh))[:4]}")
+    clean = [dpath[0]]
+    for pt in dpath[1:]:
+        if (V(pt) - V(clean[-1])).length > 1e-3: clean.append(pt)
+    pipe(name + "_disch", clean, nps_d, Mt["ss"], (False, False))
+    check_valve(name + "_NRV", d + V((0, 0, 0.32)), (0, 0, 1), nps_d, Mt=Mt)
+    gate_valve(name + "_HVd", d + V((0, 0, hv)), (0, 0, 1), nps_d, up=tuple(-V(p["sdir"])), Mt=Mt)
+    sd = V(p["side"]); tap = d + V((0, 0, 0.12)); r = NPS_OD[nps_d] / 2
     rod(name + "_PItap", tap + sd * r, tap + sd * (r + 0.08), 0.008, Mt["ss"], 8)
     needle = gauge(name + "_PI", tap + sd * (r + 0.08), tuple(-V(p["sdir"])), stem=0.1, Mt=Mt)
-    return dict(PI=tap + sd * (r + 0.08) + V((0, 0, 0.16)), HVs=s + u * 0.45, HVd=d + V((0, 0, 1.05)), NRV=d + V((0, 0, 0.5)))
+    W = p["root"].matrix_world; floor_z = 0.0                                  # pumps stand on a 0.2 m plinth on the ground
+    pbs = pushbutton_station(name + "_pbs", W @ V((0.75, -0.95, 0)) - V((0, 0, W.translation.z)), tuple(sd), Mt)
+    vd = vent_drain(name + "_vd", p["vent"], sd, floor_z, Mt, p.get("axis", (0, 1, 0)))
+    return dict(PI=tap + sd * (r + 0.08) + V((0, 0, 0.16)), HVs=s + u * 0.45, HVd=d + V((0, 0, hv)), NRV=d + V((0, 0, 0.32)), needle=needle,
+                pbs=pbs, vd=vd)
 
 def pump_tags(tagname, p, pp):
     """Register the standard tags of a pump: the pump, its suction, discharge, casing, vent, gauge and valves."""
     root = p["root"].location
     tag(tagname, root + V((0, 0, 0.6))); tag(tagname + ".suction", p["suction"]); tag(tagname + ".discharge", p["discharge"])
     tag(tagname + ".casing", p["casing"]); tag(tagname + ".vent", p["vent"]); tag(tagname + ".PI", pp["PI"])
+    if "pbs" in pp:
+        tag(tagname + ".pbs", pp["pbs"]["start"]); tag(tagname + ".pbs_stand", pp["pbs"]["stand"]); tag(tagname + ".lamp", pp["pbs"]["lamp"])
+        tag(tagname + ".funnel", pp["vd"]["funnel"]); tag(tagname + ".vent_stand", V(p["vent"]) + V(p["side"]) * 0.62 - V(p.get("axis", (0, 1, 0))) * 0.15 - V((0, 0, V(p["vent"]).z)))
     tag(tagname + ".suction_valve", pp["HVs"]); tag(tagname + ".discharge_valve", pp["HVd"]); tag(tagname + ".check_valve", pp["NRV"])
 
 def path_clear(a, b, width=0.35):

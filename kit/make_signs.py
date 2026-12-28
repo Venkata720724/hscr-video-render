@@ -18,3 +18,33 @@ sign("sign_control_room.png", [("Central Control Room", 120), ("Authorised perso
 sign("sign_site.png", [("Proposed Plant Site", 120), ("Survey and soil investigation in progress", 64)])
 sign("sign_room.png", [("Plant Lifecycle Certification", 110), ("hscrgroups.com", 64)], w=2400, h=560)
 print("signs written")
+
+# ---------------------------------------------------------------- small plates: pump push-button stations, motor nameplates, equipment ID boards
+import json, re
+def plate(fn, title, sub="", w=750, h=300, bg=(246, 246, 243), fg=(30, 30, 30)):
+    im = Image.new("RGBA", (w, h), bg + (255,)); d = ImageDraw.Draw(im); d.rectangle((0, 0, w - 1, h - 1), outline=(60, 60, 60, 255), width=8)
+    lg = LOGO.resize((int(LOGO.width * 70 / LOGO.height), 70), Image.LANCZOS); im.alpha_composite(lg, (24, 22))
+    f1 = ImageFont.truetype(os.path.join(F, "Poppins-SemiBold.ttf"), 96); f2 = ImageFont.truetype(os.path.join(F, "Poppins-Regular.ttf"), 40)
+    d.text((24, 104), title, font=f1, fill=fg + (255,));
+    if sub: d.text((24, 226), sub, font=f2, fill=fg + (255,))
+    im.convert("RGB").save(os.path.join(KIT, "assets_kit", "signs", fn), quality=95)
+TAGS = json.load(open(os.path.join(KIT, "tags.json")))
+pumps = sorted({k.split(".")[0] for grp in TAGS.values() for k in grp})
+pumps = [p for p in pumps if re.fullmatch(r"P-\d+[A-Z]", p)]
+import plant_data as P
+KW = {"P-1": P.P1["kw"], "P-2": 4.0, "P-3": 5.5, "P-4": 7.5}          # as built in sets.py / plants/generic/world.py
+for p in pumps:
+    plate(f"plate_{p}.png", p, "START  /  STOP")
+    fam = re.sub(r"[A-Z]$", "", p)
+    plate(f"np_{p}.png", p, (f"{KW[fam]} kW  415 V  2950 rpm" if fam in KW else "415 V  50 Hz  2950 rpm"), bg=(205, 208, 210))
+for eq, svc in (("C-1", "Solvent recovery column"), ("V-1", "Reflux drum"), ("TK-1", "Feed tank"), ("TK-2", "Product tank"), ("TK-3", "Water tank"),
+                ("C-101", "NMP distillation column"), ("C-102", "NMP finishing column")):
+    plate(f"eq_{eq}.png", eq, svc, w=1200, h=420)
+im = Image.new("RGB", (630, 840), (250, 250, 247)); d = ImageDraw.Draw(im)
+fa = ImageFont.truetype(os.path.join(F, "Poppins-SemiBold.ttf"), 34); fb = ImageFont.truetype(os.path.join(F, "Poppins-Regular.ttf"), 26)
+d.text((30, 30), "P-1A pre-start checklist", font=fa, fill=(20, 20, 20)); y = 100
+for t in ("Work permit closed", "Isolations removed", "Coupling guard fitted", "Bearing oil at mark", "Seal flush open", "Suction valve open",
+          "Casing vented", "Discharge valve closed", "Min-flow line open", "Control room informed"):
+    d.rectangle((30, y, 58, y + 28), outline=(30, 30, 30), width=3); d.text((76, y - 4), t, font=fb, fill=(30, 30, 30)); y += 66
+im.save(os.path.join(KIT, "assets_kit", "signs", "checklist.png"))
+print("plates written:", len(pumps), "pumps")

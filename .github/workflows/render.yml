@@ -23,6 +23,7 @@ jobs:
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       vids: ${{ steps.plan.outputs.vids }}
+      mode: ${{ steps.plan.outputs.mode }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -77,8 +78,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: prep, path: work }
       - name: Render ${{ matrix.vid }} shot ${{ matrix.shot }} frames ${{ matrix.frames }}
-        run: set -o pipefail; python kit/gh_stage.py render --vid ${{ matrix.vid }} --shot ${{ matrix.shot }} --frames ${{ matrix.frames }} --work work --assets assets --blender tools/blender 2>&1 | tee -a /tmp/job.log
+        run: set -o pipefail; python kit/gh_stage.py render --vid ${{ matrix.vid }} --shot ${{ matrix.shot }} --frames ${{ matrix.frames }} --work work --assets assets --blender tools/blender --out out 2>&1 | tee -a /tmp/job.log
+      - name: Save the check
+        if: ${{ always() && startsWith(matrix.frames, 'check') }}
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: bash tools/push_checks.sh out/checks
       - uses: actions/upload-artifact@v4
+        if: ${{ !startsWith(matrix.frames, 'check') }}
         with:
           name: frames-${{ matrix.name }}
           path: work/${{ matrix.vid }}/shots
@@ -93,7 +99,7 @@ jobs:
 
   assemble:
     needs: [prep, render]
-    if: ${{ always() && needs.prep.result == 'success' && needs.prep.outputs.vids != '[]' }}
+    if: ${{ always() && needs.prep.result == 'success' && needs.prep.outputs.vids != '[]' && needs.prep.outputs.mode != 'check' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

@@ -102,6 +102,7 @@ Tell me which of these matter most, and I'll add them to the engine.
 | `produce.py` | Makes one video end to end (voice, timing, render, overlay, music, MP4, STATE.md) |
 | `validate.py` | Checks a shot file before rendering |
 | `gen_tags.py` | Rebuilds the tag list after changing a plant |
-| `make_screens.py` | Draws the stand-in screen images |
+| `make_docs.py` | Draws every document and DCS screen of the generic plant from `plant_data.py` |
+| `make_screens.py` | Stand-in screens for plant packages that have no real pages yet (NMP) |
 | `assets_kit/screens/` | Stand-in screen images (generic and nmp) |
 | `tags.json` | Machine-readable tag list, used by `validate.py` |

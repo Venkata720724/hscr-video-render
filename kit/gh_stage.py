@@ -18,19 +18,28 @@ def video_path(vid):
     return hits[0]
 
 def prep(A):
-    ids = [l.split("#")[0].strip() for l in open(A.queue) if l.split("#")[0].strip()]
+    lines = [l.split("#")[0].strip() for l in open(A.queue) if l.split("#")[0].strip()]
+    mode = "check" if "mode: check" in lines else "render"            # check: one still + clash report per shot, no video
+    ids = [l for l in lines if not l.startswith("mode:")]
     P.A_glob["assets"] = A.assets; jobs = []
     for vid in ids:
         video = json.load(open(video_path(vid))); wd = os.path.join(A.work, vid); os.makedirs(wd, exist_ok=True)
         errs = validate.check(video)
         if errs: raise SystemExit(f"{vid}: JSON problems:\n- " + "\n- ".join(errs))
-        timing, total = P.tts(video, wd)
-        shots_s = sum(float(s["secs"]) for s in video["shots"])
-        video["time_scale"] = max(0.6, min(1.8, total / shots_s)) if video.get("fit_to_voice", True) else 1.0
+        if any(s.get("say") for s in video["shots"]):                  # narration tied to shots: shots lengthen to fit their lines
+            timing, total = P.tts_shots(video, wd); video["time_scale"] = 1.0
+        else:
+            timing, total = P.tts(video, wd)
+            shots_s = sum(float(s["secs"]) for s in video["shots"])
+            video["time_scale"] = max(0.6, min(1.8, total / shots_s)) if video.get("fit_to_voice", True) else 1.0
         json.dump(video, open(os.path.join(wd, "video.json"), "w"), indent=1)
         json.dump(timing, open(os.path.join(wd, "timing.json"), "w"))
         P.srt(timing, os.path.join(wd, "captions.srt"))
         fps = int(video.get("fps", 24))
+        if mode == "check":
+            for k, s in enumerate(video["shots"]):
+                n = int(round(float(s["secs"]) * video["time_scale"] * fps)); jobs.append(dict(vid=vid, shot=k, frames=f"check{max(1, n // 2)}", name=f"{vid}-s{k:02d}-check"))
+            print(f"[prep] {vid}: CHECK run, {len(video['shots'])} shots"); continue
         for k, s in enumerate(video["shots"]):
             n = int(round(float(s["secs"]) * video["time_scale"] * fps)); a = 1
             while a <= n:
@@ -40,11 +49,27 @@ def prep(A):
         print(f"[prep] {vid}: narration {total:.1f} s, time scale {video['time_scale']:.2f}, {len(video['shots'])} shots")
     if len(jobs) > A.max_jobs: raise SystemExit(f"{len(jobs)} render jobs: more than {A.max_jobs}; put fewer videos in the queue")
     out = os.environ.get("GITHUB_OUTPUT")
-    line = "matrix=" + json.dumps(dict(include=jobs)) + "\n" + "vids=" + json.dumps(ids) + "\n"
+    line = "matrix=" + json.dumps(dict(include=jobs)) + "\n" + "vids=" + json.dumps(ids) + "\n" + "mode=" + mode + "\n"
     if out: open(out, "a").write(line)
     print(f"[prep] {len(jobs)} render jobs"); print(line)
 
+def check(A):
+    """One still at the middle of the shot and the clash report (people, camera, static), without stopping on clashes."""
+    wd = os.path.join(A.work, A.vid); vjson = os.path.join(wd, "video.json"); mid = A.frames[5:]
+    env = dict(os.environ, HSCR_CLASH_STRICT="0")
+    cmd = [A.blender, "-b", "--factory-startup", "-P", os.path.join(KIT, "render_shot.py"), "--", "--video", vjson, "--shot", str(A.shot),
+           "--out", os.path.join(wd, "shots"), "--assets", A.assets, "--mode", "preview", "--cpu", "--stills", mid]
+    r = subprocess.run(cmd, env=env, text=True, capture_output=True); log = (r.stdout or "") + (r.stderr or "")
+    sd = os.path.join(wd, "shots", f"s{A.shot:02d}"); od = os.path.join(A.out, "checks"); os.makedirs(od, exist_ok=True)
+    base = os.path.join(od, f"{A.vid}_s{A.shot:02d}")
+    open(base + ".log", "w").write("\n".join(l for l in log.splitlines() if "[hscr]" in l or "Error" in l or "Traceback" in l or l.startswith("  File"))[-20000:])
+    st = glob.glob(os.path.join(sd, "still_*.jpg"))
+    if st: import shutil; shutil.copy(st[0], base + ".jpg")
+    if os.path.exists(os.path.join(sd, "clash.json")): import shutil; shutil.copy(os.path.join(sd, "clash.json"), base + "_clash.json")
+    print(open(base + ".log").read()[-4000:]); print("[check] done", base, "still" if st else "NO STILL", "rc", r.returncode)
+
 def render(A):
+    if A.frames.startswith("check"): return check(A)
     wd = os.path.join(A.work, A.vid); vjson = os.path.join(wd, "video.json")
     env = dict(os.environ, HSCR_FRAMES=A.frames)
     cmd = [A.blender, "-b", "--factory-startup", "-P", os.path.join(KIT, "render_shot.py"), "--", "--video", vjson, "--shot", str(A.shot),

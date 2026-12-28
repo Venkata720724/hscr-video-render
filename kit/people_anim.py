@@ -16,7 +16,8 @@ MAP = {
     "lab-chemist-female-rigged.fbx": "lab-chemist-female",
 }
 GROUPS = {"surveyors-team.zip": ["engineer-male-site", "hse-officer-male", "operator-female-ppe"]}
-PRESETS = {"operator-male-ppe", "operator-female-ppe", "engineer-male-site", "hse-officer-male", "engineer-male-office", "dcs-operator-female", "lab-chemist-female"}
+PRESETS = {"operator-male-ppe", "operator-female-ppe", "engineer-male-site", "hse-officer-male", "engineer-male-office", "dcs-operator-female", "lab-chemist-female",
+           "engineer-male-meeting", "hse-officer-meeting", "engineer-female-office"}
 
 def preset_for(name):
     n = os.path.basename(name).replace("mpfb:", "")
@@ -134,12 +135,17 @@ def walk(rig, route, clip_path, fr0, fr1, fps=24):
         root = rig.matrix_world.translation.copy(); fw = V((-math.sin(yaw), math.cos(yaw), 0)) * -1   # facing direction
         fl = [rig.matrix_world @ rig.pose.bones[_b(x)].head - root for x in ("LeftFoot", "RightFoot")]
         feet[fr] = [(f.dot(fw), f.z) for f in fl]; base[fr] = hp.z * R.k
-    s = 0.0; prev = None
+    s = 0.0; prev = None; last_yaw = [None]
     for fr in range(fr0, fr1 + 1):          # pass 2: advance by the planted foot, along the route
         if prev is not None:
             (la, lz), (ra, rz) = feet[fr - 1]; (lb, lz2), (rb, rz2) = feet[fr]
             wl = 1 / (1 + math.exp((lz2 - rz2) / 0.006)); s -= (lb - la) * wl + (rb - ra) * (1 - wl)
-        prev = fr; s_ = min(max(0.0, s), L); p, d = at(s_); yaw = math.atan2(d.y, d.x) + math.pi / 2
+        prev = fr; s_ = min(max(0.0, s), L); p, d = at(s_)
+        ahead = at(min(L, s_ + 0.45))[0]; behind = at(max(0.0, s_ - 0.45))[0]; dd = ahead - behind      # corners are rounded over ~0.9 m
+        if dd.length > 1e-3: d = dd
+        yaw = math.atan2(d.y, d.x) + math.pi / 2
+        if last_yaw[0] is not None: yaw = last_yaw[0] + ((yaw - last_yaw[0] + math.pi) % (2 * math.pi) - math.pi)   # no 360-degree flips
+        last_yaw[0] = yaw
         rig.location = (p.x, p.y, z0 + base[fr]); rig.rotation_euler = (0, 0, yaw)
         rig.keyframe_insert("location", frame=fr); rig.keyframe_insert("rotation_euler", frame=fr)
     R.done(); _mods(True)
@@ -255,3 +261,30 @@ def _fcurves(act):
                 for cb in strip.channelbags: out.extend(cb.fcurves)
     except Exception: pass
     return out
+
+# ---------------------------------------------------------------------------------------------------- reach, press, hold
+def reach(rig, point, t0, t1, fps=24, hand="R", push=0.0, ease=0.5):
+    """Move one hand to a point (a button, a vent lever, a chest-height clipboard) from t0 to t1 (s) on top of the baked
+    clip: the hand arrives in `ease` seconds, stays, and returns. push > 0 presses that far along the line from the
+    shoulder once, half-way through (a push-button)."""
+    import bpy
+    sc = bpy.context.scene; P_ = "Left" if hand == "L" else "Right"; PB = rig.pose.bones; W = rig.matrix_world
+    F0 = int(t0 * fps) + 1; F1 = int(t1 * fps) + 1; E = max(4, int(ease * fps))
+    e = bpy.data.objects.new(f"ik_{rig.name}_{hand}_reach{F0}", None); sc.collection.objects.link(e)
+    pl = bpy.data.objects.new(f"pole_{rig.name}_{hand}_reach{F0}", None); sc.collection.objects.link(pl)
+    pl.location = W @ (rig.data.bones[_b(P_ + "ForeArm")].head_local + V((0.5 if hand == "L" else -0.5, 0.25, -0.35)))
+    c = PB[_b(P_ + "ForeArm")].constraints.new("IK"); c.target = e; c.chain_count = 2; c.pole_target = pl; c.pole_angle = math.radians(-90); c.use_tail = True
+    c.influence = 0; c.keyframe_insert("influence", frame=max(1, F0)); c.influence = 1; c.keyframe_insert("influence", frame=F0 + E)
+    c.keyframe_insert("influence", frame=max(F0 + E, F1 - E)); c.influence = 0; c.keyframe_insert("influence", frame=F1)
+    sh = W @ rig.data.bones[_b(P_ + "Shoulder")].head_local; P = V(point); d = (P - sh).normalized()
+    hand_len = (rig.data.bones[_b(P_ + "Hand")].length) * W.to_scale()[0]
+    for fr in range(max(1, F0), F1 + 1):
+        x = (fr - F0) / max(1, F1 - F0); pr = push * max(0.0, math.sin(math.pi * min(1, max(0, (x - 0.35) / 0.3))))
+        e.location = P - d * (hand_len * 0.9 - pr); e.keyframe_insert("location", frame=fr)
+
+def hold(rig, prop, hand="R", offset=(0, 0.08, 0.02), rot=(0, 0, 0)):
+    """Put a prop (radio, clipboard) in a hand: it follows the hand bone for the whole shot."""
+    import bpy
+    bn = _b(("Left" if hand == "L" else "Right") + "Hand")
+    prop.parent = rig; prop.parent_type = "BONE"; prop.parent_bone = bn
+    prop.location = V(offset) - V((0, rig.data.bones[bn].length, 0)); prop.rotation_euler = rot

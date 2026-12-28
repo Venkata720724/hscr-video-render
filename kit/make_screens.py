@@ -6,6 +6,9 @@ base = sys.argv[1] if len(sys.argv) > 1 else "assets/screens"
 # tag sets: "generic" screens for COMMON videos (plant-neutral), one folder per plant package for plant-specific videos
 TAGSETS = {"generic": dict(C1="C-1", C2="C-1", P="P-1A", FV="FV-1", E="E-1", V="V-1", PI="PI-1", FI="FI-1", TI="TI-1", LI="LI-1", AI="AI-1", unit="PROCESS UNIT", prod="Product", c1t="C-1 COLUMN", c2t="C-1 OVERHEAD", air="UTILITIES"),
            "nmp": dict(C1="C-101", C2="C-102", P="P-104A", FV="FV-141", E="E-109", V="V-102", PI="PI-1412", FI="FI-141", TI="TI-1201", LI="LI-1021", AI="AI-1071", unit="NMP RECOVERY", prod="Recovered NMP", c1t="C-102 NMP PURIFICATION", c2t="C-101 DEWATERING", air="AIR SIDE AND SCRUBBER")}
+# the generic plant's screens are now real pages drawn by make_docs.py from plant_data.py (one consistent data set);
+# this script only draws the stand-ins for plant packages that do not have their pages yet
+TAGSETS.pop("generic", None)
 for PLANT, T in TAGSETS.items():
   out = os.path.join(base, PLANT); os.makedirs(out, exist_ok=True)
   def font(sz, bold=False):

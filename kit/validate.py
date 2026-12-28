@@ -4,16 +4,17 @@ import json, os, sys, re
 KIT = os.path.dirname(os.path.abspath(__file__))
 _src = open(os.path.join(KIT, "sets.py")).read(); PRESETS = eval(_src[_src.index("PRESETS = {") + 10:_src.index("}\n\nCOMMON_SETS") + 1])
 TAGS = json.load(open(os.path.join(KIT, "tags.json")))
-SETS = ["plant", "site_plot", "control_room", "office", "meeting_room", "test_bench", "card"]
+SETS = ["plant", "site_plot", "control_room", "office", "meeting_room", "test_bench", "card", "screenshot"]
 RIGGED = {"construction-worker-rigged.fbx", "female-mechanic-rigged.fbx", "mechanic-rigged.fbx",
           "operator-male-ppe-rigged.fbx", "operator-female-ppe-rigged.fbx", "engineer-male-site-rigged.fbx", "engineer-male-office-rigged.fbx",
           "dcs-operator-female-rigged.fbx", "hse-officer-male-rigged.fbx", "lab-chemist-female-rigged.fbx",
-          "operator-male-ppe", "operator-female-ppe", "engineer-male-site", "hse-officer-male", "engineer-male-office", "dcs-operator-female", "lab-chemist-female"}
+          "operator-male-ppe", "operator-female-ppe", "engineer-male-site", "hse-officer-male", "engineer-male-office", "dcs-operator-female", "lab-chemist-female",
+          "engineer-male-meeting", "hse-officer-meeting", "engineer-female-office"}
 STATIC = {"nuclear_report_engineer.zip", "field_technician_with_tablet.zip", "orange_high-visibility_safety_gear.glb", "construction_worker_in_high_visibility.glb",
           "009-male-worker-welder-00.zip", "firefighter_in_turnout_gear.glb", "on-site_architect.glb", "young_scientist_in_a_white_lab_coat.glb",
           "blue_overalls_technician.zip", "surveyors-team.zip"}
 ANIMS = {"Walking.fbx", "Standing Idle.fbx", "Pointing.fbx", "Talking.fbx", "Thinking.fbx", "Head Nod Yes.fbx", "Talking On A Cell Phone.fbx",
-         "Picking Up.fbx", "Kneeling Idle.fbx", "Climbing Ladder.fbx", "Shaking Hands 2.fbx"}     # standing animations only: people cannot sit on chairs
+         "Picking Up.fbx", "Kneeling Idle.fbx", "Climbing Ladder.fbx", "Shaking Hands 2.fbx", "Sitting Idle.fbx", "Typing.fbx", "Sitting Talking.fbx"}   # seated clips need "sit": chair
 OUTDOOR_OK = {"construction-worker-rigged.fbx", "nuclear_report_engineer.zip", "field_technician_with_tablet.zip", "orange_high-visibility_safety_gear.glb",
               "construction_worker_in_high_visibility.glb", "firefighter_in_turnout_gear.glb", "surveyors-team.zip",
               "operator-male-ppe", "operator-female-ppe", "engineer-male-site", "hse-officer-male"}   # PPE in the plant
@@ -43,6 +44,8 @@ def ok_tag(t, names):
 NOTES = []
 def check(v):
     E = []; NOTES.clear()
+    synced = any(s.get("say") for s in v.get("shots", []))
+    if synced: v = dict(v, narration=" ".join(s.get("say", "") for s in v["shots"]))
     for k in ("id", "scope", "plant", "title", "narration", "shots"):
         if k not in v: E.append(f"missing key '{k}'")
     if E: return E
@@ -52,11 +55,18 @@ def check(v):
     if "plant:" + v["plant"] not in TAGS: E.append(f"unknown plant '{v['plant']}'; known: " + ", ".join(k[6:] for k in TAGS if k.startswith("plant:")))
     words = len(" ".join(v["narration"]) .split()) if isinstance(v["narration"], list) else len(v["narration"].split())
     total = sum(float(s.get("secs", 0)) for s in v["shots"]); need = words / 140 * 60 + 1.5
-    if not 0.6 <= need / max(total, 0.1) <= 1.8: E.append(f"shots add up to {total:.0f} s but the narration needs about {need:.0f} s: change the shot seconds")
+    if not synced and not 0.6 <= need / max(total, 0.1) <= 1.8: E.append(f"shots add up to {total:.0f} s but the narration needs about {need:.0f} s: change the shot seconds")
     for i, s in enumerate(v["shots"]):
         w = f"shot {i}"; st = s.get("set")
         if st not in SETS: E.append(f"{w}: set '{st}' is not one of {SETS}"); continue
         if not 1.5 <= float(s.get("secs", 0)) <= 15: E.append(f"{w}: secs must be 1.5 to 15")
+        if st == "screenshot":
+            img = s.get("image", "")
+            if not os.path.exists(os.path.join(KIT, "assets_kit", img.replace("screens/", "screens/generic/", 1))): E.append(f"{w}: screenshot image '{img}' not found")
+            for lb in s.get("labels", []):
+                if not str(lb.get("at", "")).startswith("page:"): E.append(f"{w}: screenshot labels need at 'page:u,v'")
+                if len(lb.get("text", "").split()) > 4: E.append(f"{w}: label '{lb.get('text')}' has more than 4 words")
+            continue
         real = s.get("behind", "plant") if st == "card" else st; names = tags_for(v, real)
         c = s.get("camera")
         if not c: E.append(f"{w}: camera missing"); continue
@@ -64,8 +74,9 @@ def check(v):
         if "preset" in c:
             pr = PRESETS.get(c["preset"])
             if not pr or pr["set"] != real: E.append(f"{w}: preset '{c['preset']}' is not a preset of set '{real}': use one of {sorted(k for k, p in PRESETS.items() if p['set'] == real)}"); continue
-            if len(s.get("people", [])) > len(pr["spots"]): E.append(f"{w}: preset '{c['preset']}' has room for {len(pr['spots'])} people")
-            for p in s.get("people", []):
+            standing = [p for p in s.get("people", []) if not p.get("sit")]
+            if len(standing) > len(pr["spots"]): E.append(f"{w}: preset '{c['preset']}' has room for {len(pr['spots'])} standing people")
+            for p in standing:
                 if p.get("at") not in pr["spots"]: E.append(f"{w}: with preset '{c['preset']}' people stand only on {list(pr['spots'])}")
                 if p.get("walk_to"): E.append(f"{w}: no walking in preset shots")
             for p in s.get("people", []):
@@ -96,12 +107,16 @@ def check(v):
             if len(lb.get("text", "").split()) > 4: E.append(f"{w}: label '{lb.get('text')}' has more than 4 words")
             if not ok_tag(lb.get("at"), names): E.append(f"{w}: label anchor '{lb.get('at')}' is not a tag of set '{real}'")
             if lb.get("t1", 99) - lb.get("t0", 0) < 2: E.append(f"{w}: label '{lb.get('text')}' must stay at least 2 s")
-        if len(s.get("people", [])) > 2: E.append(f"{w}: at most 2 people per shot")
+        if len([p for p in s.get("people", []) if not p.get("sit")]) > 2: E.append(f"{w}: at most 2 standing people per shot")
         for p in s.get("people", []):
             ch = p.get("char")
             if ch not in RIGGED | STATIC: E.append(f"{w}: character '{ch}' is not in the list")
             elif ch in STATIC and (p.get("anim") or p.get("walk_to")): E.append(f"{w}: '{ch}' cannot move: remove anim and walk_to")
-            if p.get("anim") and p["anim"] not in ANIMS: E.append(f"{w}: animation '{p['anim']}' is not allowed (standing animations only: {sorted(ANIMS)})")
+            if p.get("anim") and p["anim"] not in ANIMS: E.append(f"{w}: animation '{p['anim']}' is not allowed: {sorted(ANIMS)}")
+            if p.get("anim") in ("Sitting Idle.fbx", "Typing.fbx", "Sitting Talking.fbx") and not p.get("sit"): E.append(f"{w}: a seated clip needs 'sit': a chair")
+            for ak in ("press", "reach", "stand", "turn_valve"):
+                av = (p.get("action") or {}).get(ak)
+                if av and not ok_tag(av, names): E.append(f"{w}: action {ak} '{av}' is not a tag of set '{real}'")
             if p.get("walk_to") and p.get("anim") != "Walking.fbx": E.append(f"{w}: walk_to needs anim 'Walking.fbx'")
             if real == "plant" and ch not in OUTDOOR_OK: E.append(f"{w}: '{ch}' has no hard hat: not allowed in the plant (PPE)")
             if not ok_tag(p.get("at"), names): E.append(f"{w}: person position '{p.get('at')}' is not a tag of set '{real}'"); continue

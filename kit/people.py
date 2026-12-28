@@ -26,6 +26,11 @@ PRESETS = {
   "lab-chemist-female":  dict(body=dict(gender=0.0, age=0.5, muscle=0.45, weight=0.5, height=0.5, african=0.3, asian=0.45, caucasian=0.25),
                               skin=(0.26, 0.145, 0.09), top=(0.45, 0.30, 0.40), bottom=(0.06, 0.06, 0.08), hat=None, vest=None, glasses=True, gloves=False, feet="shoe", hair="bun", tape=False, coat=True),
 }
+# indoor variants (meetings, reviews): the same people without hard hat, vest, glasses and boots
+PRESETS["engineer-male-meeting"] = dict(PRESETS["engineer-male-site"], hat=None, vest=None, glasses=False, feet="shoe")
+PRESETS["hse-officer-meeting"] = dict(PRESETS["hse-officer-male"], hat=None, vest=None, glasses=False, feet="shoe")
+PRESETS["engineer-female-office"] = dict(PRESETS["dcs-operator-female"], top=(0.72, 0.74, 0.78), bottom=(0.12, 0.13, 0.16),
+                                         body=dict(PRESETS["dcs-operator-female"]["body"], age=0.55, height=0.5, weight=0.55))
 PR = PRESETS[PRESET_NAME]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 addon_utils.enable("bl_ext.user_default.mpfb", default_set=True)

@@ -64,6 +64,35 @@ def tts(video, wd):
     sf.write(os.path.join(wd, "narration.wav"), out, 24000)
     return timing, total
 
+def tts_shots(video, wd, silent=False):
+    """Narration tied to shots: each shot's "say" line is spoken from 0.4 s into that shot, and the shot is lengthened
+    if the line needs more time (line + 0.6 s), so picture and voice always match. Sets every shot's "secs" (time_scale 1)."""
+    import numpy as np, soundfile as sf
+    adir = os.path.join(wd, "audio_shots"); os.makedirs(adir, exist_ok=True)
+    voice = video.get("voice", "am_michael"); speed = float(video.get("speed", 0.95)); pipe = None
+    t = 0.0; timing = []; parts = []
+    for k, s in enumerate(video["shots"]):
+        line = (s.get("say") or "").strip(); d = 0.0; a = None
+        if line:
+            f = os.path.join(adir, f"s{k:02d}.wav")
+            if silent: d = len(line.split()) / 150 * 60 / speed; a = np.zeros(int(d * 24000))
+            else:
+                if not os.path.exists(f):
+                    if pipe is None:
+                        from kokoro import KPipeline
+                        pipe = KPipeline(lang_code="a")
+                    chunks = [c for _, _, c in pipe(line, voice=voice, speed=speed)]
+                    sf.write(f, np.concatenate([np.asarray(c) for c in chunks]), 24000)
+                a, sr = sf.read(f); d = len(a) / sr
+            t0 = t + float(s.get("say_at", 0.4)); timing.append((t0, t0 + d, line)); parts.append((t0, a))
+            s["secs"] = round(max(float(s["secs"]), float(s.get("say_at", 0.4)) + d + 0.6), 2)
+        t += float(s["secs"])
+    out = np.zeros(int((t + 1) * 24000) + 1)
+    for t0, a in parts: i = int(t0 * 24000); out[i:i + len(a)] += a
+    sf.write(os.path.join(wd, "narration.wav"), out, 24000)
+    video["narration"] = " ".join(x[2] for x in timing)
+    return timing, t
+
 def srt(timing, path, offset=0.0):
     def ts(x): h = int(x // 3600); m = int(x % 3600 // 60); s = x % 60; return f"{h:02d}:{m:02d}:{int(s):02d},{int((s % 1) * 1000):03d}"
     with open(path, "w") as f:
