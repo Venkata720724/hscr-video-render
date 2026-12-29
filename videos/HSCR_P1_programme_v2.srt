@@ -1,0 +1,74 @@
+1
+00:00:00,400 --> 00:00:07,575
+Every plant starts as an empty plot of
+land. The surveyors and the soil-test team
+come first.
+
+2
+00:00:08,580 --> 00:00:17,679
+In the design office, the process engineer
+turns the owner's requirement into flow
+diagrams, and sizes the equipment.
+
+3
+00:00:18,679 --> 00:00:27,304
+The instrument engineer reviews the P&ID
+with the process engineer. Every comment
+is marked on the drawing.
+
+4
+00:00:28,299 --> 00:00:38,875
+In the HAZOP, the whole team takes the
+design apart, one deviation at a time.
+What if there is no flow? More pressure?
+Less level?
+
+5
+00:00:39,869 --> 00:00:47,294
+At the vendor's works, the engineer
+witnesses the pump performance test
+against the guaranteed duty.
+
+6
+00:00:48,299 --> 00:00:53,924
+On site, every pipe spool is
+pressure-tested before it goes into
+service.
+
+7
+00:00:54,919 --> 00:01:00,719
+During commissioning, every instrument
+loop is checked, from the field
+transmitter,
+
+8
+00:01:01,719 --> 00:01:05,069
+to the reading on the control-room screen.
+
+9
+00:01:06,069 --> 00:01:10,444
+At start-up, the field operator starts the
+first pump.
+
+10
+00:01:11,449 --> 00:01:14,324
+And the control room sees it run.
+
+11
+00:01:15,449 --> 00:01:23,324
+Between the plot and the running plant are
+thousands of decisions, made by engineers
+who work as one team.
+
+12
+00:01:24,329 --> 00:01:34,629
+In this certification, you take one role
+in a real project, and you do the work:
+size it, draw it, defend it in review,
+test it, and start it up.
+
+13
+00:01:35,629 --> 00:01:41,754
+HSCR Plant Lifecycle Certification. Learn
+the work before you start it.
+
