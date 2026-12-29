@@ -272,6 +272,9 @@ def build(preset, out):
         parent_head(lens)
     rig["hscr_mpfb"] = preset; rig["hscr_native"] = preset
     for o in bpy.data.objects: o.select_set(False)
+    bpy.ops.file.pack_all()                                  # every texture inside the file: no missing (pink) images on another machine
+    bad = [im.name for im in bpy.data.images if im.source == "FILE" and not im.packed_file]
+    if bad: raise SystemExit("images not packed: " + ", ".join(bad))
     bpy.ops.wm.save_as_mainfile(filepath=out)
     print("[mixamo_people] saved", out)
 

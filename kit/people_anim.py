@@ -182,7 +182,7 @@ def turn_valve(rig, near, t0, t1, fps=24, strokes=None, open_=True):
     u = toward; v = ax.cross(u).normalized()
     def rimpt(a): return C + (u * math.cos(a) + v * math.sin(a)) * WR
     side_sign = 1 if v.dot(rig.matrix_world.to_3x3() @ V((1, 0, 0))) > 0 else -1     # +v toward the person's left
-    G0 = {"L": math.radians(40) * side_sign, "R": -math.radians(40) * side_sign}
+    G0 = {"L": math.radians(float(os.environ.get("HSCR_GRIP_DEG", 75))) * side_sign, "R": -math.radians(float(os.environ.get("HSCR_GRIP_DEG", 75))) * side_sign}
     seq = []; f = FG + 2; STROKE = math.radians(50); n = strokes or max(1, int((FR0 - FG - 4) / 36))
     for i in range(n): seq += [(f, f + 20, "turn"), (f + 20, f + 28, "regripL"), (f + 28, f + 36, "regripR")]; f += 36
     sgn = 1 if open_ else -1
@@ -238,7 +238,7 @@ def turn_valve(rig, near, t0, t1, fps=24, strokes=None, open_=True):
         for sd in "LR":
             e, r, M0, y0, pr = tgt[sd]; a = grip(sd, fr); G = rimpt(a); rad = (G - C).normalized(); lf = lift(sd, fr)
             inward = (-rad * 0.75 + fwd * 0.65).normalized(); fingers = (inward + palm_down * 0.22).normalized()
-            contact = G - palm_down * (tube + 0.016 + 0.05 * lf + 0.13 * ap) + rad * (0.04 * lf + 0.07 * ap)
+            contact = G - palm_down * (tube + 0.016 + 0.02 * lf + 0.13 * ap) + rad * (0.015 * lf + 0.07 * ap)
             e.location = contact - fingers * HL * 0.62; e.keyframe_insert("location", frame=fr)
             Rw = frame(fingers, palm_down) @ frame(y0, pr).inverted(); r.rotation_quaternion = (Rw @ M0).to_quaternion(); r.keyframe_insert("rotation_quaternion", frame=fr)
         piv.rotation_quaternion = Q(ax, turned(fr) * sgn); piv.keyframe_insert("rotation_quaternion", frame=fr)
@@ -256,7 +256,7 @@ def turn_valve(rig, near, t0, t1, fps=24, strokes=None, open_=True):
                 M = (W @ rig.data.bones[nm].matrix_local).to_3x3(); dx = (M @ V((0, 0, 1))).dot(n_); dz = -(M @ V((1, 0, 0))).dot(n_)
                 axis, sg = (V((1, 0, 0)), 1 if dx > 0 else -1) if abs(dx) > abs(dz) else (V((0, 0, 1)), 1 if dz > 0 else -1)
                 for fr in range(F0, F1 + 1):
-                    g = sm((fr - (FG - 6)) / 6) * (1 - sm((fr - FR0) / 8)); l_ = lift(sd, fr); g *= (1 - l_ * 1.2) if l_ < 0.8 else 0
+                    g = sm((fr - (FG - 6)) / 6) * (1 - sm((fr - FR0) / 8)); l_ = lift(sd, fr); g *= 1 - 0.35 * l_                    # regrip: the hand slides along the rim half-closed, it does not open and flop
                     base = Q([fc[(nm, i)].evaluate(fr) for i in range(4)])
                     PB[nm].rotation_quaternion = base @ Q(axis, sg * math.radians(angs[j - 1]) * max(0.0, g)); PB[nm].keyframe_insert("rotation_quaternion", frame=fr)
 
