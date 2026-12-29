@@ -1,0 +1,29 @@
+1
+00:00:00,400 --> 00:00:03,649
+This P&ID was drawn by a student.
+
+2
+00:00:04,650 --> 00:00:07,325
+And this is what it becomes.
+
+3
+00:00:08,650 --> 00:00:10,300
+Design it.
+
+4
+00:00:11,650 --> 00:00:13,300
+Review it.
+
+5
+00:00:16,649 --> 00:00:18,174
+Build it.
+
+6
+00:00:21,649 --> 00:00:23,174
+Start it.
+
+7
+00:00:25,649 --> 00:00:31,774
+HSCR Plant Lifecycle Certification. Learn
+the work before you start it.
+
