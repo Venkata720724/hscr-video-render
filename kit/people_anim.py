@@ -205,7 +205,14 @@ def turn_valve(rig, near, t0, t1, fps=24, strokes=None, open_=True):
     def palm_rest(sd):
         p_ = "Left" if sd == "L" else "Right"; m1 = rig.data.bones[_b(p_ + "HandMiddle1")]; m3 = rig.data.bones[_b(p_ + "HandMiddle3")]
         h1, t1_, t3 = W @ m1.head_local, W @ m1.tail_local, W @ m3.tail_local; d1 = (t1_ - h1).normalized(); dt = t3 - h1
-        return (dt - d1 * dt.dot(d1)).normalized()
+        n = dt - d1 * dt.dot(d1)
+        if n.length < 0.01 * dt.length:        # straight fingers in the rest pose (Mixamo's own characters): palm normal from the knuckle line
+            hb = rig.data.bones[_b(p_ + "Hand")]; hy = (W.to_3x3() @ hb.matrix_local.to_3x3() @ V((0, 1, 0))).normalized()
+            across = (W @ rig.data.bones[_b(p_ + "HandIndex1")].head_local) - (W @ rig.data.bones[_b(p_ + "HandPinky1")].head_local)
+            n = hy.cross(across)
+            up = W.to_3x3() @ V((0, 0, 1))
+            if n.dot(up) > 0: n = -n                 # T-pose: palms face down
+        return n.normalized()
     def frame(a, b): a = a.normalized(); b = (b - a * b.dot(a)).normalized(); return Mx((b, a, b.cross(a))).transposed()
     palm_down = -(shoulder - C).normalized(); palm_down = (palm_down - ax * 0) .normalized()
     if abs(ax.z) > 0.7: palm_down = -ax if (shoulder - C).dot(ax) > 0 else ax                 # horizontal wheel: palm on top
