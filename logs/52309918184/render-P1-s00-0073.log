@@ -1,0 +1,102 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+[hscr] engineer-male-site: lifted 36 mm so the boots stand on the floor
+[hscr] hse-officer-male: lifted 40 mm so the boots stand on the floor
+[hscr] operator-female-ppe: lifted 34 mm so the boots stand on the floor
+[hscr] camera moved for a clear view: azimuth -120 -> -90, height 2.2 -> 2.2
+[hscr] camera moved for a clear view: azimuth -110 -> -90, height 2.0 -> 2.0
+[hscr] clash check: 0 static, 0 people, 0 camera
+04:24.407  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0073.jpg'
+06:27.889  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0074.jpg'
+08:32.082  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0075.jpg'
+10:36.199  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0076.jpg'
+12:41.149  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0077.jpg'
+14:45.392  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0078.jpg'
+16:48.708  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0079.jpg'
+18:54.575  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0080.jpg'
+21:01.592  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0081.jpg'
+23:08.101  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0082.jpg'
+25:13.734  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0083.jpg'
+27:19.047  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0084.jpg'
+29:23.996  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0085.jpg'
+31:29.110  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0086.jpg'
+33:34.078  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0087.jpg'
+35:40.230  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0088.jpg'
+37:46.024  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0089.jpg'
+39:51.176  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0090.jpg'
+41:56.637  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0091.jpg'
+44:01.168  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0092.jpg'
+46:04.774  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0093.jpg'
+48:08.399  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0094.jpg'
+50:11.211  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0095.jpg'
+52:13.788  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0096.jpg'
+54:16.555  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0097.jpg'
+56:20.962  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0098.jpg'
+58:24.638  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0099.jpg'
+01:00:28.293  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0100.jpg'
+01:02:32.589  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0101.jpg'
+01:04:37.268  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0102.jpg'
+01:06:41.759  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0103.jpg'
+01:08:45.749  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0104.jpg'
+01:10:49.389  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0105.jpg'
+01:12:53.261  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0106.jpg'
+01:14:58.216  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0107.jpg'
+01:17:02.959  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0108.jpg'
+01:19:07.486  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0109.jpg'
+01:21:11.542  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0110.jpg'
+01:23:17.555  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0111.jpg'
+01:25:21.687  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0112.jpg'
+01:27:25.632  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0113.jpg'
+01:29:29.024  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0114.jpg'
+01:31:32.317  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0115.jpg'
+01:33:34.461  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0116.jpg'
+01:35:37.495  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0117.jpg'
+01:37:40.466  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0118.jpg'
+01:39:43.864  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0119.jpg'
+01:41:47.137  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0120.jpg'
+01:43:51.534  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0121.jpg'
+01:45:54.379  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0122.jpg'
+01:47:57.609  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0123.jpg'
+01:50:01.248  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0124.jpg'
+01:52:04.568  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0125.jpg'
+01:54:08.878  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0126.jpg'
+01:56:13.365  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0127.jpg'
+01:58:17.878  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0128.jpg'
+02:00:22.547  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0129.jpg'
+02:02:25.460  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0130.jpg'
+02:04:29.045  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0131.jpg'
+02:06:33.686  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0132.jpg'
+02:08:38.140  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0133.jpg'
+02:10:42.299  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0134.jpg'
+02:12:46.351  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0135.jpg'
+02:14:51.574  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0136.jpg'
+02:16:56.523  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0137.jpg'
+02:19:01.367  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0138.jpg'
+02:21:06.814  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0139.jpg'
+02:23:12.024  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0140.jpg'
+02:25:17.980  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0141.jpg'
+02:27:23.069  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0142.jpg'
+02:29:28.522  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0143.jpg'
+02:31:33.813  render           | Saved: '/home/runner/work/hscr-video-render/hscr-video-render/work/P1/shots/s00/f_0144.jpg'
+FBX version: 7700
+[hscr] engineer-male-site: lifted 36 mm so the boots stand on the floor
+FBX version: 7700
+[hscr] hse-officer-male: lifted 40 mm so the boots stand on the floor
+FBX version: 7700
+[hscr] operator-female-ppe: lifted 34 mm so the boots stand on the floor
+[hscr] camera moved for a clear view: azimuth -120 -> -90, height 2.2 -> 2.2
+[hscr] camera moved for a clear view: azimuth -110 -> -90, height 2.0 -> 2.0
+[hscr] clash check: 0 static, 0 people, 0 camera
+Info: Saved as "s00.blend"
+status: success
