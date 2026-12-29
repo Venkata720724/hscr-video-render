@@ -184,6 +184,8 @@ def turn_valve(rig, near, t0, t1, fps=24, strokes=None, open_=True):
     side_sign = 1 if v.dot(rig.matrix_world.to_3x3() @ V((1, 0, 0))) > 0 else -1     # +v toward the person's left
     G0 = {"L": math.radians(float(os.environ.get("HSCR_GRIP_DEG", 75))) * side_sign, "R": -math.radians(float(os.environ.get("HSCR_GRIP_DEG", 75))) * side_sign}
     seq = []; f = FG + 2; STROKE = math.radians(50); n = strokes or max(1, int((FR0 - FG - 4) / 36))
+    sgn0 = 1 if open_ else -1
+    G0 = {k: v - sgn0 * STROKE / 2 for k, v in G0.items()}      # each stroke is centred on the hand's own side: no hand crosses to the middle
     for i in range(n): seq += [(f, f + 20, "turn"), (f + 20, f + 28, "regripL"), (f + 28, f + 36, "regripR")]; f += 36
     sgn = 1 if open_ else -1
     def sm(x): x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
@@ -222,7 +224,7 @@ def turn_valve(rig, near, t0, t1, fps=24, strokes=None, open_=True):
         e = bpy.data.objects.new(f"ik_{rig.name}_{sd}", None); sc.collection.objects.link(e)
         r = bpy.data.objects.new(f"rot_{rig.name}_{sd}", None); sc.collection.objects.link(r); r.rotation_mode = "QUATERNION"
         pl = bpy.data.objects.new(f"pole_{rig.name}_{sd}", None); sc.collection.objects.link(pl)
-        pl.location = W @ (rig.data.bones[_b(p_ + "ForeArm")].head_local + V((0.45 if sd == "L" else -0.45, 0.3, -0.1)))
+        pl.location = W @ (rig.data.bones[_b(p_ + "ForeArm")].head_local + V((0.45 if sd == "L" else -0.45, 0.3, -0.1)))   # replaced below
         c = PB[_b(p_ + "ForeArm")].constraints.new("IK"); c.target = e; c.chain_count = 2; c.pole_target = pl; c.pole_angle = math.radians(-90); c.use_tail = True
         c2 = PB[_b(p_ + "Hand")].constraints.new("COPY_ROTATION"); c2.target = r
         for cc in (c, c2):
@@ -230,6 +232,18 @@ def turn_valve(rig, near, t0, t1, fps=24, strokes=None, open_=True):
             cc.keyframe_insert("influence", frame=FR0); cc.influence = 0; cc.keyframe_insert("influence", frame=F1)
         M0 = (W @ rig.data.bones[_b(p_ + "Hand")].matrix_local).to_3x3(); y0 = (M0 @ V((0, 1, 0))).normalized()
         tgt[sd] = (e, r, M0, y0, palm_rest(sd))
+    # elbows point outward and a little back, never in toward the chest: pole targets beside each shoulder, and the pole
+    # angle that really gives an outward elbow is chosen by measuring it (the right value depends on the skeleton)
+    sc.frame_set(F0); bpy.context.view_layer.update()
+    bwp = lambda n: rig.matrix_world @ PB[_b(n)].head
+    latL = (bwp("LeftUpLeg") - bwp("RightUpLeg")); latL.z = 0; latL.normalize()
+    bfw = latL.cross(V((0, 0, 1))).normalized()
+    if bfw.dot(C - bwp("Hips")) < 0: bfw = -bfw
+    for sd in "LR":
+        p_ = "Left" if sd == "L" else "Right"; lat = latL if sd == "L" else -latL
+        pl = bpy.data.objects[f"pole_{rig.name}_{sd}"]
+        pl.location = bwp(p_ + "Arm") + lat * 0.45 - bfw * 0.30 + V((0, 0, -0.30))
+    BEST_POLE = {}
     HL = 0.095; tube = WR * 0.08
     fwd = -(rig.matrix_world.to_3x3() @ V((0, 1, 0))).normalized() * -1
     fwd = (C - shoulder); fwd.z = 0; fwd.normalize()
@@ -242,6 +256,21 @@ def turn_valve(rig, near, t0, t1, fps=24, strokes=None, open_=True):
             e.location = contact - fingers * HL * 0.62; e.keyframe_insert("location", frame=fr)
             Rw = frame(fingers, palm_down) @ frame(y0, pr).inverted(); r.rotation_quaternion = (Rw @ M0).to_quaternion(); r.keyframe_insert("rotation_quaternion", frame=fr)
         piv.rotation_quaternion = Q(ax, turned(fr) * sgn); piv.keyframe_insert("rotation_quaternion", frame=fr)
+    probe = int((FG + FR0) / 2)
+    for sd in "LR":
+        p_ = "Left" if sd == "L" else "Right"; lat = latL if sd == "L" else -latL
+        c = next(cc for cc in PB[_b(p_ + "ForeArm")].constraints if cc.type == "IK")
+        best = None
+        for pa in range(-180, 180, 15):
+            c.pole_angle = math.radians(pa); outs = []
+            for pf in range(FG + 6, FR0 - 4, 9):
+                sc.frame_set(pf); bpy.context.view_layer.update()
+                sh, el, wr = bwp(p_ + "Arm"), bwp(p_ + "ForeArm"), bwp(p_ + "Hand")
+                mid = (sh + wr) / 2; outs.append((el - mid).dot(lat) + 0.5 * (el - mid).dot(-bfw) - 0.3 * max(0, (el - mid).z))
+            out = min(outs) + 0.2 * sum(outs) / len(outs)
+            if best is None or out > best[0]: best = (out, pa)
+        c.pole_angle = math.radians(best[1]); BEST_POLE[sd] = best
+    print("[hscr] elbow pole angles", {k: v[1] for k, v in BEST_POLE.items()})
     # fingers curl round the rim while holding (added on top of the baked clip)
     CURL = {"Index": (70, 80, 50), "Middle": (72, 82, 50), "Ring": (72, 82, 50), "Pinky": (70, 80, 50), "Thumb": (25, 30, 25)}
     fc = {}

@@ -165,7 +165,7 @@ def build(preset, out):
         w = min(1.0, (crotch - p.z) / 0.08)                              # blend in below the crotch
         q = V((ax.x, ax.y, p.z)) + d.normalized() * (R if outer else max(R, d.length))
         return p.lerp(q, w)
-    collar = [((0, 0, neck.z + 0.03), (0, 0, 1))]
+    collar = [((0, 0, neck.z + 0.012), (0, 0, 1))]
     cov = shell("coverall", cov_keep, cov_push, M_cov, 0.003, 3, cuts=collar, remap=trousers)
     garments = [meshes[n] for n in ("Tops", "Bottoms") if n in meshes]
     for g in garments: shell("coverall_" + g.name.lower(), cov_keep, cov_push, M_cov, 0.003, 2, 1, g, cuts=collar, remap=lambda p: trousers(p, True))

@@ -83,6 +83,10 @@ appr = STAND - FACE * 1.8 + V((0, 0, 1.2))
 H.camera_path([dict(t=0, pos=tuple(CAM + V((0, 0, 0.05))), look=tuple(appr), lens=28),
                dict(t=4.2, pos=tuple(CAM), look=tuple(look_end), lens=34),
                dict(t=10, pos=tuple(CAM + (look_end - CAM).normalized() * 0.15), look=tuple(look_end), lens=35)])
+# --- fill light for the pump bay: the structure above shades the valve; a soft overhead fill like an overcast sky
+fl = bpy.data.lights.new("bay_fill", "AREA"); fl.shape = "DISK"; fl.size = 4.0; fl.energy = 450; fl.color = (1.0, 0.98, 0.95)
+flo = bpy.data.objects.new("bay_fill", fl); sc.collection.objects.link(flo); flo.location = (C.x, C.y, 3.2)
+# fill light done
 # --- the operator
 with bpy.data.libraries.load(os.path.join(MX, "remy_op.blend")) as (src, dst): dst.objects = list(src.objects)
 rig = None
@@ -123,6 +127,23 @@ if os.environ.get("CLASH"):
                 if nm.startswith(pre.rsplit("_", 1)[0]): continue
                 if pt.overlap(t): worst.setdefault((nm, o.name), []).append(fr)
     print("[test] CLASHES:", {k: (len(v), v[0], v[-1]) for k, v in worst.items()} or "none")
+    raise SystemExit
+if os.environ.get("ARMDBG"):
+    def bw(n): return rig.matrix_world @ rig.pose.bones["mixamorig:" + n].head
+    for fr in range(150, 280, 12):
+        sc.frame_set(fr); bpy.context.view_layer.update()
+        hipL, hipR = bw("LeftUpLeg"), bw("RightUpLeg"); fwd = (hipL - hipR).cross(V((0, 0, 1))).normalized()
+        if fwd.dot(V((C.x, C.y, 0)) - V((bw("Hips").x, bw("Hips").y, 0))) < 0: fwd = -fwd
+        tw = (V((C.x, C.y, 0)) - V((bw("Hips").x, bw("Hips").y, 0))).normalized()
+        ang = math.degrees(math.atan2(fwd.cross(tw).z, fwd.dot(tw)))
+        out = []
+        for sd, sg in (("Left", 1), ("Right", -1)):
+            sh, el, wr = bw(sd + "Arm"), bw(sd + "ForeArm"), bw(sd + "Hand")
+            lat = (hipL - hipR).normalized() * sg                         # outward for this side
+            mid = (sh + wr) / 2
+            sp = bw("Spine1"); rel = el - sp; side_d = rel.dot(lat); front_d = rel.dot(fwd)
+            out.append(f"{sd}: elbow out {((el - mid).dot(lat)) * 100:.0f} cm, beside spine {side_d * 100:.0f} cm, in front {front_d * 100:.0f} cm")
+        print(f"[test] fr {fr}: wheel is {ang:.0f} deg off the body's front; " + "; ".join(out))
     raise SystemExit
 if os.environ.get("HANDDBG"):
     sc.frame_set(200); cam = H.STATE["cam"]; cam.animation_data_clear()
