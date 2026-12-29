@@ -165,7 +165,7 @@ def build(preset, out):
         w = min(1.0, (crotch - p.z) / 0.08)                              # blend in below the crotch
         q = V((ax.x, ax.y, p.z)) + d.normalized() * (R if outer else max(R, d.length))
         return p.lerp(q, w)
-    collar = [((0, 0, neck.z + 0.012), (0, 0, 1))]
+    collar = [((0, 0, neck.z + 0.06), (0, 0, 1))]
     cov = shell("coverall", cov_keep, cov_push, M_cov, 0.003, 3, cuts=collar, remap=trousers)
     garments = [meshes[n] for n in ("Tops", "Bottoms") if n in meshes]
     for g in garments: shell("coverall_" + g.name.lower(), cov_keep, cov_push, M_cov, 0.003, 2, 1, g, cuts=collar, remap=lambda p: trousers(p, True))
@@ -223,7 +223,9 @@ def build(preset, out):
         bpy.context.view_layer.update(); o.matrix_world = mw
     hv = [body.matrix_world @ v.co for v in body.data.vertices if any(k == dom(v) for k in ("Head", "HeadTop_End"))]
     if PR.get("hat"):
-        topz = max(p.z for p in hv); cx = sum(p.x for p in hv) / len(hv); cy = sum(p.y for p in hv) / len(hv)
+        topz = max(p.z for p in hv); ht = bh("HeadTop_End"); hd = bh("Head")
+        cx = ht.x; cy = (ht.y + hd.y) / 2                   # skull centre from the head bones (the face pulls a vertex average forward)
+        print("[mixamo_people] hat centre", round(cx, 3), round(cy, 3), "vertex avg y", round(sum(p.y for p in hv) / len(hv), 3))
         wid = max(p.x for p in hv) - min(p.x for p in hv); dep = max(p.y for p in hv) - min(p.y for p in hv)
         hair = meshes.get("Hair"); htop = topz
         if hair: htop = max(htop, max((hair.matrix_world @ v.co).z for v in hair.data.vertices))
@@ -231,10 +233,10 @@ def build(preset, out):
         bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=1)
         hat = bpy.context.object; hat.name = "hardhat"
         bmh = bmesh.new(); bmh.from_mesh(hat.data); bmesh.ops.delete(bmh, geom=[v for v in bmh.verts if v.co.z < -0.02], context="VERTS"); bmh.to_mesh(hat.data); bmh.free()
-        Rz = 0.115; hat.scale = (Rx, Ry, Rz); hat.location = (cx, cy + 0.004, htop + 0.012 - Rz)
+        Rz = 0.115; hat.scale = (Rx, Ry, Rz); hat.location = (cx, cy + 0.004, topz + 0.03 - Rz)
         s = hat.modifiers.new("s", "SOLIDIFY"); s.thickness = 0.03; s.offset = 1
         bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=1, depth=0.006)
-        brim = bpy.context.object; brim.name = "hat_brim"; brim.scale = (Rx * 1.07, Ry * 1.12, 1); brim.location = (cx, cy - 0.018, htop + 0.012 - Rz - 0.004)
+        brim = bpy.context.object; brim.name = "hat_brim"; brim.scale = (Rx * 1.07, Ry * 1.12, 1); brim.location = (cx, cy - 0.018, topz + 0.03 - Rz - 0.004)
         M_hat = plain("hardhat", PR["hat"], 0.38)
         for o in (hat, brim):
             o.data.materials.append(M_hat)
