@@ -4,7 +4,7 @@
  "plant": "generic",
  "title": "Line-up and start of a centrifugal pump",
  "slug": "pump-start",
- "version": 3,
+ "version": 4,
  "fps": 30,
  "format": "16:9",
  "voice": "am_michael",
@@ -25,8 +25,8 @@
    "people": [
     {
      "char": "mx:remy-operator",
-     "at": "P-1A.pbs_stand",
-     "walk_from": "P-1A.pbs_stand+2.6,-4.2,0",
+     "at": "P-1A.pbs_stand+-0.35,0.3,0",
+     "walk_from": "P-1A.pbs_stand+-0.5,-3.6,0",
      "action": {
       "look_at": "P-1A"
      }
