@@ -1,1 +1,1 @@
-T1 shots=1 frames=1-48
+F5 shots=0

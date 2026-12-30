@@ -19,19 +19,9 @@
    "camera": {
     "auto": true,
     "rel": 60,
-    "dist": 3.2
+    "dist": 4.2
    },
    "say": "Line-up and start of the reflux pump, P-1A. P-1B is its standby.",
-   "people": [
-    {
-     "char": "mx:remy-operator",
-     "at": "P-1A.pbs_stand+-0.35,0.3,0",
-     "walk_from": "P-1A.pbs_stand+-0.5,-3.6,0",
-     "action": {
-      "look_at": "P-1A"
-     }
-    }
-   ],
    "labels": [
     {
      "text": "P-1A reflux pump",
