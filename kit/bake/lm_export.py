@@ -14,6 +14,7 @@ for p in sorted(glob.glob(os.path.join(A.exr, "*.exr"))):
     im = bpy.data.images.load(p); w, h = im.size
     a = np.array(im.pixels[:], np.float32).reshape(h, w, 4)[..., :3]; bpy.data.images.remove(im)
     imgs[os.path.basename(p)[:-4]] = a
+VC = {os.path.basename(p)[:-4]: np.load(p).astype(np.float32) for p in glob.glob(os.path.join(A.exr, "vc_*.npy"))}
 lum = np.concatenate([(a @ np.array([0.2126, 0.7152, 0.0722], np.float32)).ravel() for a in imgs.values()])
 S = float(np.percentile(lum[lum > 1e-4], 99.7)) * 1.05
 man = {"scale": S, "tiles": {}}
@@ -21,6 +22,7 @@ for k, a in imgs.items():
     v = np.clip(a / S, 0, 1); v = np.where(v <= 0.0031308, v * 12.92, 1.055 * v ** (1 / 2.4) - 0.055)          # sRGB encode
     Image.fromarray((np.flipud(v) * 255 + 0.5).astype(np.uint8)).save(os.path.join(A.out, "lm", k + ".webp"), quality=86, method=5)
     man["tiles"][k] = f"lm/{k}.webp"
+man["vc"] = sorted(VC)
 json.dump(man, open(os.path.join(A.out, "lm", "manifest.json"), "w"), indent=1)
 print("lightmaps", len(imgs), "scale", round(S, 4))
 # ---------------------------------------------------------------- geometry: baked tiles keep only their baked UVs and one placeholder material
@@ -28,6 +30,11 @@ sc = bpy.context.scene
 base = bpy.data.materials.new("lm_baked")
 for ob in sc.objects:
     if ob.type != "MESH": continue
+    if ob.name.startswith("vc_") and ob.name in VC:                     # baked vertex colours, on the same scale S as the textures
+        me = ob.data; v = np.clip(VC[ob.name] / S, 0, 1); a = np.ones((len(v), 4), np.float32); a[:, :3] = v
+        ca = me.color_attributes["lm"]; ca.data.foreach_set("color", a.ravel()); me.color_attributes.active_color_name = "lm"
+        for p in me.polygons: p.material_index = 0
+        me.materials.clear(); me.materials.append(base)
     if ob.name.startswith("lm_"):
         me = ob.data
         if len(me.uv_layers) > 1: me.uv_layers.remove(me.uv_layers[0])
@@ -47,5 +54,5 @@ for o in list(sc.objects):
     if o.type != "MESH": bpy.data.objects.remove(o, do_unlink=True)
 out = os.path.join(A.out, f"plant_{A.plant}.glb")
 bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_yup=True, export_image_format="JPEG", export_jpeg_quality=85,
-                          export_texcoords=True, export_normals=True, export_apply=False)
+                          export_texcoords=True, export_normals=True, export_apply=False, export_vertex_color="ACTIVE")
 print("glb MB", round(os.path.getsize(out) / 1e6, 1))

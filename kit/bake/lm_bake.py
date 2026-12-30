@@ -13,6 +13,15 @@ sc.render.threads_mode = "AUTO"; sc.render.bake.margin = 8; sc.render.bake.margi
 for key in A.tiles.split(","):
     ob = bpy.data.objects.get(key)
     if not ob: print("missing", key); continue
+    if key.startswith("vc_"):                                           # thin parts: bake into their vertex colours
+        for s in ob.material_slots:
+            if s.material is None: s.material = bpy.data.materials.get("lm_none") or bpy.data.materials.new("lm_none")
+        ob.data.color_attributes.active_color_name = "lm"
+        bpy.ops.object.select_all(action="DESELECT"); ob.select_set(True); bpy.context.view_layer.objects.active = ob
+        bpy.ops.object.bake(type="DIFFUSE", pass_filter={"COLOR", "DIRECT", "INDIRECT"}, target="VERTEX_COLORS", use_clear=True)
+        import numpy as np
+        a = np.zeros(len(ob.data.vertices) * 4, np.float32); ob.data.color_attributes["lm"].data.foreach_get("color", a)
+        np.save(os.path.join(A.out, key + ".npy"), a.reshape(-1, 4)[:, :3].astype(np.float16)); print("baked", key, "vertex colours", flush=True); continue
     n = info[key]["size"]; img = bpy.data.images.new(key, n, n, float_buffer=True)
     for s in ob.material_slots:
         if s.material is None: s.material = bpy.data.materials.get("lm_none") or bpy.data.materials.new("lm_none"); s.material.use_nodes = True

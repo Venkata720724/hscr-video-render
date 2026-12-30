@@ -3,14 +3,27 @@ import os
 from PIL import Image, ImageDraw, ImageFont
 KIT = os.path.dirname(os.path.abspath(__file__)); F = os.path.join(KIT, "fonts")
 LOGO = Image.open(os.path.join(KIT, "assets_kit", "logo", "hscr_logo_on_light.png")).convert("RGBA")
+BADGE = LOGO.crop((0, 0, LOGO.height, LOGO.height))                     # the square HSCR mark
+def fit(d, t, path, size, maxw):
+    while size > 30:
+        f = ImageFont.truetype(path, size)
+        if d.textlength(t, font=f) <= maxw: return f
+        size -= 4
+    return ImageFont.truetype(path, size)
 def sign(fn, lines, w=2400, h=600, accent=(176, 90, 41)):
-    im = Image.new("RGBA", (w, h), (246, 246, 243, 255)); d = ImageDraw.Draw(im)
-    d.rectangle((0, 0, w - 1, h - 1), outline=(40, 40, 40, 255), width=14); d.rectangle((0, h - 38, w, h), fill=accent + (255,))
-    lg = LOGO.resize((int(LOGO.width * 190 / LOGO.height), 190), Image.LANCZOS); im.alpha_composite(lg, ((w - lg.width) // 2, 60))
-    y = 290
-    for i, (t, size) in enumerate(lines):
-        f = ImageFont.truetype(os.path.join(F, "Poppins-SemiBold.ttf" if i == 0 else "Poppins-Regular.ttf"), size)
-        tw = d.textlength(t, font=f); d.text(((w - tw) / 2, y), t, font=f, fill=(30, 30, 30, 255)); y += size + 22
+    """Plant signboard: copper panel with a large HSCR mark on the left, white face with the company line, a big bold
+    name and one sub-line, dark frame and a dark foot band. Readable from 30 m."""
+    im = Image.new("RGBA", (w, h), (250, 250, 247, 255)); d = ImageDraw.Draw(im)
+    pw = h; d.rectangle((0, 0, pw, h), fill=accent + (255,))
+    bg = BADGE.resize((int(h * .72), int(h * .72)), Image.LANCZOS); im.alpha_composite(bg, ((pw - bg.width) // 2, (h - bg.height) // 2))
+    d.rectangle((0, h - 46, w, h), fill=(29, 29, 29, 255)); d.rectangle((0, 0, w - 1, h - 1), outline=(29, 29, 29, 255), width=16)
+    x0, maxw = pw + 70, w - pw - 140
+    fc = ImageFont.truetype(os.path.join(F, "Poppins-SemiBold.ttf"), int(h * .09))
+    d.text((x0, int(h * .08)), "HSCR RESEARCH & TECHNOLOGIES", font=fc, fill=accent + (255,))
+    t0, s0 = lines[0]; f0 = fit(d, t0, os.path.join(F, "Poppins-Bold.ttf") if os.path.exists(os.path.join(F, "Poppins-Bold.ttf")) else os.path.join(F, "Poppins-SemiBold.ttf"), int(h * .27), maxw)
+    d.text((x0, int(h * .21)), t0, font=f0, fill=(22, 22, 22, 255))
+    if len(lines) > 1:
+        f1 = fit(d, lines[1][0], os.path.join(F, "Poppins-Regular.ttf"), int(h * .105), maxw); d.text((x0, int(h * .6)), lines[1][0], font=f1, fill=(55, 55, 55, 255))
     im.convert("RGB").save(os.path.join(KIT, "assets_kit", "signs", fn), quality=95)
 sign("sign_unit_generic.png", [("Process Unit 100", 120), ("Distillation and solvent recovery", 64)])
 sign("sign_unit_nmp.png", [("Solvent Recovery Unit", 120), ("Solvent recovery for the electrode coating line", 64)])
