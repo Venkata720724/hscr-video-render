@@ -1,0 +1,39 @@
+name: Re-assemble a video
+# Puts a rendered video together again from an earlier run's frames (kept 5 days), with the current kit:
+# for fixes to titles, labels, end card or narration timing that need no new 3D frames.
+on:
+  workflow_dispatch:
+    inputs:
+      vid: { description: "video id, e.g. F5", required: true }
+      run_id: { description: "run id whose frames to use", required: true }
+permissions:
+  contents: write
+  actions: read
+env:
+  PY: "3.13"
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PY }}" }
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q soundfile numpy pillow
+      - uses: actions/download-artifact@v4
+        with: { name: prep, path: work, run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "frames-${{ inputs.vid }}-*", path: "work/${{ inputs.vid }}/shots", merge-multiple: true, run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}" }
+      - name: Assemble ${{ inputs.vid }}
+        run: set -o pipefail; python kit/gh_stage.py assemble --vid ${{ inputs.vid }} --work work --assets assets --out out 2>&1 | tee -a /tmp/job.log
+      - name: Save the video to the renders branch
+        run: |
+          git config user.name "hscr-render-bot"; git config user.email "actions@users.noreply.github.com"
+          mkdir -p /tmp/o && cp out/* /tmp/o/
+          git fetch -q origin renders
+          git checkout -q -B renders origin/renders
+          mkdir -p videos && cp /tmp/o/* videos/ && git add videos
+          git commit -qm "Re-assemble ${{ inputs.vid }} from run ${{ inputs.run_id }}" || exit 0
+          for i in 1 2 3 4 5; do git push -q origin renders && break; git pull -q --rebase origin renders; done
