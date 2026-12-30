@@ -38,8 +38,9 @@ jobs:
           import json, os
           info = json.load(open("work/tiles.json")); N = 10
           bins = [[0, []] for _ in range(N)]
-          for k, v in sorted(info.items(), key=lambda kv: -kv[1]["size"] ** 2):
-              b = min(bins, key=lambda b: b[0]); b[0] += v["size"] ** 2; b[1].append(k)
+          W = lambda v: v["size"] ** 2 if v["size"] else v.get("verts", 0) * 60       # texels to bake, or vertices for vertex colours
+          for k, v in sorted(info.items(), key=lambda kv: -W(kv[1])):
+              b = min(bins, key=lambda b: b[0]); b[0] += W(v) + 1; b[1].append(k)
           shards = [{"i": i, "tiles": ",".join(b[1])} for i, b in enumerate(bins) if b[1]]
           open(os.environ["GITHUB_OUTPUT"], "a").write("shards=" + json.dumps(shards) + "\n")
           print(len(info), "tiles on", len(shards), "runners")
