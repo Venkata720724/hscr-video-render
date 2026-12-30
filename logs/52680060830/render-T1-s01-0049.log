@@ -1,0 +1,58 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+[hscr] WARNING: P-106A suction passes through ['C-103_access', 'C-103_bot']
+[hscr] WARNING: P-106B suction passes through ['C-103_access', 'C-103_bot']
+[hscr] clash check: 10 static, 0 people, 0 camera
+[hscr]   static: {'a': 'coating_hall', 'b': 'ret_duct_2', 'depth_mm': 200, 'at': [-22.41, 40.2, 9.44]}
+[hscr]   static: {'a': 'coating_hall', 'b': 'exhaust_duct_0', 'depth_mm': 200, 'at': [-22.69, 40.2, 8.49]}
+[hscr]   static: {'a': 'ret_duct_supb_w.001', 'b': 'exhaust_duct_0', 'depth_mm': 97, 'at': [-22.28, 38.5, 8.4]}
+[hscr]   static: {'a': 'ret_duct_supb_f-1.001', 'b': 'exhaust_duct_0', 'depth_mm': 104, 'at': [-22.28, 38.57, 8.4]}
+[hscr]   static: {'a': 'ret_duct_0', 'b': 'E-101_post.001', 'depth_mm': 50, 'at': [-23.55, 31.35, 4.32]}
+[hscr]   static: {'a': 'ret_duct_0', 'b': 'exhaust_duct_1', 'depth_mm': 300, 'at': [-22.7, 32.49, 4.41]}
+[hscr]   static: {'a': 'P-106A_suct', 'b': 'C-103_skirt', 'depth_mm': 44, 'at': [16.5, 29.24, 1.2]}
+[hscr]   static: {'a': 'P-106A_suct', 'b': 'C-103_bot', 'depth_mm': 22, 'at': [16.5, 29.23, 1.44]}
+[hscr]   static: {'a': 'C-103_skirt', 'b': 'P-106B_suct', 'depth_mm': 44, 'at': [16.5, 29.24, 1.2]}
+[hscr]   static: {'a': 'C-103_bot', 'b': 'P-106B_suct', 'depth_mm': 22, 'at': [16.5, 29.23, 1.44]}
+[hscr] CLASH: not rendering this shot until the clashes are fixed
+render failed: 56 frames missing
+[hscr] WARNING: P-106A suction passes through ['C-103_access', 'C-103_bot']
+[hscr] WARNING: P-106B suction passes through ['C-103_access', 'C-103_bot']
+[hscr] clash check: 10 static, 0 people, 0 camera
+[hscr]   static: {'a': 'coating_hall', 'b': 'ret_duct_2', 'depth_mm': 200, 'at': [-22.41, 40.2, 9.44]}
+[hscr]   static: {'a': 'coating_hall', 'b': 'exhaust_duct_0', 'depth_mm': 200, 'at': [-22.69, 40.2, 8.49]}
+[hscr]   static: {'a': 'ret_duct_supb_w.001', 'b': 'exhaust_duct_0', 'depth_mm': 97, 'at': [-22.28, 38.5, 8.4]}
+[hscr]   static: {'a': 'ret_duct_supb_f-1.001', 'b': 'exhaust_duct_0', 'depth_mm': 104, 'at': [-22.28, 38.57, 8.4]}
+[hscr]   static: {'a': 'ret_duct_0', 'b': 'E-101_post.001', 'depth_mm': 50, 'at': [-23.55, 31.35, 4.32]}
+[hscr]   static: {'a': 'ret_duct_0', 'b': 'exhaust_duct_1', 'depth_mm': 300, 'at': [-22.7, 32.49, 4.41]}
+[hscr]   static: {'a': 'P-106A_suct', 'b': 'C-103_skirt', 'depth_mm': 44, 'at': [16.5, 29.24, 1.2]}
+[hscr]   static: {'a': 'P-106A_suct', 'b': 'C-103_bot', 'depth_mm': 22, 'at': [16.5, 29.23, 1.44]}
+[hscr]   static: {'a': 'C-103_skirt', 'b': 'P-106B_suct', 'depth_mm': 44, 'at': [16.5, 29.24, 1.2]}
+[hscr]   static: {'a': 'C-103_bot', 'b': 'P-106B_suct', 'depth_mm': 22, 'at': [16.5, 29.23, 1.44]}
+[hscr] CLASH: not rendering this shot until the clashes are fixed
+
+[hscr] WARNING: P-106A suction passes through ['C-103_access', 'C-103_bot']
+[hscr] WARNING: P-106B suction passes through ['C-103_access', 'C-103_bot']
+[hscr] clash check: 10 static, 0 people, 0 camera
+[hscr]   static: {'a': 'coating_hall', 'b': 'ret_duct_2', 'depth_mm': 200, 'at': [-22.41, 40.2, 9.44]}
+[hscr]   static: {'a': 'coating_hall', 'b': 'exhaust_duct_0', 'depth_mm': 200, 'at': [-22.69, 40.2, 8.49]}
+[hscr]   static: {'a': 'ret_duct_supb_w.001', 'b': 'exhaust_duct_0', 'depth_mm': 97, 'at': [-22.28, 38.5, 8.4]}
+[hscr]   static: {'a': 'ret_duct_supb_f-1.001', 'b': 'exhaust_duct_0', 'depth_mm': 104, 'at': [-22.28, 38.57, 8.4]}
+[hscr]   static: {'a': 'ret_duct_0', 'b': 'E-101_post.001', 'depth_mm': 50, 'at': [-23.55, 31.35, 4.32]}
+[hscr]   static: {'a': 'ret_duct_0', 'b': 'exhaust_duct_1', 'depth_mm': 300, 'at': [-22.7, 32.49, 4.41]}
+[hscr]   static: {'a': 'P-106A_suct', 'b': 'C-103_skirt', 'depth_mm': 44, 'at': [16.5, 29.24, 1.2]}
+[hscr]   static: {'a': 'P-106A_suct', 'b': 'C-103_bot', 'depth_mm': 22, 'at': [16.5, 29.23, 1.44]}
+[hscr]   static: {'a': 'C-103_skirt', 'b': 'P-106B_suct', 'depth_mm': 44, 'at': [16.5, 29.24, 1.2]}
+[hscr]   static: {'a': 'C-103_bot', 'b': 'P-106B_suct', 'depth_mm': 22, 'at': [16.5, 29.23, 1.44]}
+[hscr] CLASH: not rendering this shot until the clashes are fixed
+status: failure
