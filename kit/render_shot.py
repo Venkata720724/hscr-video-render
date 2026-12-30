@@ -19,7 +19,7 @@ Mt = H.M()
 st = shot.get("set", "plant")
 if st == "card":                                  # title/end card on a darkened still of another set: render that set, overlay darkens it
     st = shot.get("behind", "plant")
-plant = video.get("plant", "generic"); H.STATE["plant"] = plant             # "generic" for COMMON videos, the package name (e.g. "nmp") for plant-specific ones
+plant = shot.get("plant", video.get("plant", "generic")); H.STATE["plant"] = plant             # "generic" for COMMON videos, the package name (e.g. "nmp") for plant-specific ones
 if st == "plant":
     importlib.import_module(f"plants.{plant}.world").build(Mt, shot.get("time", "day"))
 elif st == "site_plot": S.build_site_plot(Mt, shot.get("time", "dawn"))

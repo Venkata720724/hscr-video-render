@@ -4,7 +4,7 @@ import json, os, sys, re
 KIT = os.path.dirname(os.path.abspath(__file__))
 _src = open(os.path.join(KIT, "sets.py")).read(); PRESETS = eval(_src[_src.index("PRESETS = {") + 10:_src.index("}\n\nCOMMON_SETS") + 1])
 TAGS = json.load(open(os.path.join(KIT, "tags.json")))
-SETS = ["plant", "site_plot", "control_room", "office", "meeting_room", "test_bench", "card", "screenshot"]
+SETS = ["plant", "site_plot", "control_room", "office", "meeting_room", "test_bench", "card", "screenshot", "flat"]
 RIGGED = {"construction-worker-rigged.fbx", "female-mechanic-rigged.fbx", "mechanic-rigged.fbx",
           "operator-male-ppe-rigged.fbx", "operator-female-ppe-rigged.fbx", "engineer-male-site-rigged.fbx", "engineer-male-office-rigged.fbx",
           "dcs-operator-female-rigged.fbx", "hse-officer-male-rigged.fbx", "lab-chemist-female-rigged.fbx",
@@ -60,6 +60,13 @@ def check(v):
         w = f"shot {i}"; st = s.get("set")
         if st not in SETS: E.append(f"{w}: set '{st}' is not one of {SETS}"); continue
         if not 1.5 <= float(s.get("secs", 0)) <= 15: E.append(f"{w}: secs must be 1.5 to 15")
+        if st == "flat":                                 # 2D shot: course screens, documents, reused clips (flat.py)
+            if not s.get("layers"): E.append(f"{w}: a flat shot needs layers")
+            for L in s.get("layers", []):
+                if "img" in L and not any(os.path.exists(os.path.join(b, L["img"])) for b in (os.path.join(KIT, "assets_kit"), KIT)): E.append(f"{w}: image '{L['img']}' not found")
+                if "clip" in L and not re.fullmatch(r"[A-Za-z0-9]+/s\d\d", L["clip"]): E.append(f"{w}: clip must be like 'F5/s03'")
+            if s.get("chip") and len(s["chip"].split()) > 5: E.append(f"{w}: chip '{s['chip']}' has more than 5 words")
+            continue
         if st == "screenshot":
             img = s.get("image", "")
             if not os.path.exists(os.path.join(KIT, "assets_kit", img.replace("screens/", "screens/generic/", 1))): E.append(f"{w}: screenshot image '{img}' not found")
@@ -67,7 +74,7 @@ def check(v):
                 if not str(lb.get("at", "")).startswith("page:"): E.append(f"{w}: screenshot labels need at 'page:u,v'")
                 if len(lb.get("text", "").split()) > 4: E.append(f"{w}: label '{lb.get('text')}' has more than 4 words")
             continue
-        real = s.get("behind", "plant") if st == "card" else st; names = tags_for(v, real)
+        real = s.get("behind", "plant") if st == "card" else st; names = tags_for(dict(v, plant=s.get("plant", v["plant"])), real)
         c = s.get("camera")
         if not c: E.append(f"{w}: camera missing"); continue
         if real not in ("plant",) and "preset" not in c and "target" not in c: E.append(f"{w}: indoor and site-plot shots must use a camera preset: {sorted(k for k, p in PRESETS.items() if p['set'] == real)}"); continue

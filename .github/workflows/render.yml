@@ -11,6 +11,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: read          # flat shots download the frames of earlier renders (artifacts) they reuse
 concurrency:
   group: render
   cancel-in-progress: false
@@ -81,6 +82,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: prep, path: work }
       - name: Render ${{ matrix.vid }} shot ${{ matrix.shot }} frames ${{ matrix.frames }}
+        env: { GH_TOKEN: "${{ github.token }}" }
         run: set -o pipefail; python kit/gh_stage.py render --vid ${{ matrix.vid }} --shot ${{ matrix.shot }} --frames ${{ matrix.frames }} --work work --assets assets --blender tools/blender --out out 2>&1 | tee -a /tmp/job.log
       - name: Save the check
         if: ${{ always() && startsWith(matrix.frames, 'check') }}

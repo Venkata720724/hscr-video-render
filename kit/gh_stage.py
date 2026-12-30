@@ -41,7 +41,8 @@ def prep(A):
                 n = int(round(float(s["secs"]) * video["time_scale"] * fps)); jobs.append(dict(vid=vid, shot=k, frames=f"check{max(1, n // 2)}", name=f"{vid}-s{k:02d}-check"))
             print(f"[prep] {vid}: CHECK run, {len(video['shots'])} shots"); continue
         for k, s in enumerate(video["shots"]):
-            n = int(round(float(s["secs"]) * video["time_scale"] * fps)); a = 1; ch = int(video.get("chunk", A.chunk))   # a video can ask for smaller parts (finishes sooner)
+            n = int(round(float(s["secs"]) * video["time_scale"] * fps)); a = 1; ch = int(video.get("chunk", A.chunk))
+            if s.get("set") == "flat": ch = n                          # 2D shots are quick: one job each   # a video can ask for smaller parts (finishes sooner)
             while a <= n:
                 b = min(n, a + ch - 1)
                 if n - b < ch // 3: b = n                           # no tiny last part
@@ -68,9 +69,28 @@ def check(A):
     if os.path.exists(os.path.join(sd, "clash.json")): import shutil; shutil.copy(os.path.join(sd, "clash.json"), base + "_clash.json")
     print(open(base + ".log").read()[-4000:]); print("[check] done", base, "still" if st else "NO STILL", "rc", r.returncode)
 
+def fetch_clips(video, clips):
+    """Download the frames of the earlier renders that flat shots reuse (artifacts frames-<VID>-sKK-*, kept 5 days)."""
+    import flat
+    runs = video.get("clip_runs", {})
+    for vid, shots in flat.clip_sources(video).items():
+        run = runs.get(vid)
+        if not run: raise SystemExit(f"clip_runs has no run id for {vid}")
+        names = subprocess.run(["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{run}/artifacts?per_page=100", "--jq", ".artifacts[].name"],
+                               text=True, capture_output=True, check=True).stdout.split()
+        for sk in sorted(shots):
+            for nm in [n for n in names if n.startswith(f"frames-{vid}-{sk}-")]:
+                subprocess.run(["gh", "run", "download", str(run), "-n", nm, "-D", os.path.join(clips, vid)], check=True)
+            print(f"[clips] {vid}/{sk}: {len(glob.glob(os.path.join(clips, vid, sk, 'f_*.jpg')))} frames")
+
 def render(A):
     if A.frames.startswith("check"): return check(A)
     wd = os.path.join(A.work, A.vid); vjson = os.path.join(wd, "video.json")
+    video = json.load(open(vjson))
+    if video["shots"][A.shot].get("set") == "flat":
+        import flat
+        clips = os.environ.get("HSCR_CLIPS", "/tmp/clips"); fetch_clips(dict(video, shots=[video["shots"][A.shot]]), clips)
+        flat.render(video, A.shot, os.path.join(wd, "shots"), A.assets, clips, A.frames); return
     env = dict(os.environ, HSCR_FRAMES=A.frames)
     cmd = [A.blender, "-b", "--factory-startup", "-P", os.path.join(KIT, "render_shot.py"), "--", "--video", vjson, "--shot", str(A.shot),
            "--out", os.path.join(wd, "shots"), "--assets", A.assets, "--mode", "final", "--cpu"] + (["--samples", A.samples] if A.samples else [])

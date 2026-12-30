@@ -44,7 +44,10 @@ def silent_timing(video, wd):
 
 # How the narrator must say engineering terms (the captions keep the written form).
 # P&ID is spelt "P-I-D"; HAZOP and HAZID are said as words ("haz-op", "haz-id"), never letter by letter.
-SAY = [(r"P&IDs\b", "PIDs"), (r"P&ID\b", "PID"), (r"\bHAZOPs\b", "[HAZOPs](/hˈæzˌɑps/)"), (r"\bHAZOP\b", "[HAZOP](/hˈæzˌɑp/)"),
+_DIG = "zero one two three four five six seven eight nine".split()
+def _tag(m):   # plant tags are said the way people on a plant say them: P-101A -> "P one oh one A"
+    return " ".join([m.group(1)] + [("oh" if c == "0" else _DIG[int(c)]) for c in m.group(2)] + ([m.group(3)] if m.group(3) else []))
+SAY = [(r"\b([A-Z]{1,3})-(\d{3})([A-Z]?)\b", _tag), (r"P&IDs\b", "PIDs"), (r"P&ID\b", "PID"), (r"\bHAZOPs\b", "[HAZOPs](/hˈæzˌɑps/)"), (r"\bHAZOP\b", "[HAZOP](/hˈæzˌɑp/)"),
        (r"\bHAZIDs\b", "[HAZIDs](/hˈæzˌɪdz/)"), (r"\bHAZID\b", "[HAZID](/hˈæzˌɪd/)")]
 def speakable(text):
     import re
@@ -200,8 +203,24 @@ def end_card(im, s, logo, video):
         lg = Image.open(logo).convert("RGBA"); r = min((96 * s) / lg.height, (W * 0.8) / lg.width); lg = lg.resize((int(lg.width * r), int(lg.height * r)), Image.LANCZOS)
         ov.alpha_composite(lg, (int(W / 2 - lg.width / 2), int(H * 0.36)))
     f1 = font("Poppins-SemiBold.ttf", int(46 * s)); f2 = font("Poppins-Regular.ttf", int(34 * s))
-    for t, f, y, col in ((video.get("end_line", "Plant Lifecycle Certification"), f1, 0.52, (255, 255, 255, 255)), ("hscrgroups.com", f2, 0.60, ACCENT + (255,))):
+    for t, f, y, col in ((video.get("end_line", "Plant Lifecycle Emulation"), f1, 0.52, (255, 255, 255, 255)), ("hscrgroups.com", f2, 0.60, ACCENT + (255,))):
         tw = d.textlength(t, font=f); d.text(((W - tw) / 2, H * y), t, font=f, fill=col)
+    im.alpha_composite(ov)
+
+def draw_chip(im, text, s, alpha=1.0):
+    """Lower-third label for a whole shot ("Choose your role"): dark pill with the HSCR accent bar, bottom left."""
+    W, H = im.size; ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov); f = font("Poppins-SemiBold.ttf", int(38 * s))
+    tw = d.textlength(text, font=f); x = int(80 * s); y = int(H - 190 * s); pad = int(22 * s); a = int(255 * alpha)
+    d.rounded_rectangle((x, y, x + tw + 2 * pad + int(14 * s), y + int(76 * s)), radius=int(12 * s), fill=(24, 24, 24, int(215 * alpha)))
+    d.rectangle((x, y, x + int(10 * s), y + int(76 * s)), fill=ACCENT + (a,))
+    d.text((x + pad + int(14 * s), y + int(14 * s)), text, font=f, fill=(255, 255, 255, a)); im.alpha_composite(ov)
+
+def draw_lines(im, lines, s, alpha=1.0):
+    """Extra centred lines under a card title (end card: package, launch, website)."""
+    W, H = im.size; ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov); y = H * 0.585; a = int(255 * alpha)
+    for i, ln in enumerate(lines):
+        f = font("Poppins-Regular.ttf" if i < len(lines) - 1 else "Poppins-Medium.ttf", int(36 * s)); tw = d.textlength(ln, font=f)
+        d.text(((W - tw) / 2, y), ln, font=f, fill=(ACCENT + (a,)) if i == len(lines) - 1 else (235, 235, 235, a)); y += 58 * s
     im.alpha_composite(ov)
 
 def draw_caption(im, text, s):
@@ -240,6 +259,10 @@ def composite(video, wd, timing, A):
                     draw_title(im, ti["text"], ti.get("sub", ""), s, card=meta["card"], logo=logo, alpha=max(0, fade))
             if meta["card"] and not ov["titles"]:
                 draw_title(im, sh.get("title", ""), sh.get("sub", ""), s, card=True, logo=logo)
+            if meta["card"] and sh.get("lines"):
+                draw_lines(im, sh["lines"], s, alpha=max(0.0, min(1.0, (t - 0.3) / 0.6)))
+            if sh.get("chip") and 0.3 <= t <= meta["secs"] - 0.15:
+                draw_chip(im, sh["chip"], s, alpha=max(0.0, min(1.0, (t - 0.3) / 0.4, (meta["secs"] - 0.15 - t) / 0.3)))
             if burn:
                 tg = t_shot0 + t
                 for a, b, txt in timing:

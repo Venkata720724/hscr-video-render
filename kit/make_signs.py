@@ -13,10 +13,10 @@ def sign(fn, lines, w=2400, h=600, accent=(176, 90, 41)):
         tw = d.textlength(t, font=f); d.text(((w - tw) / 2, y), t, font=f, fill=(30, 30, 30, 255)); y += size + 22
     im.convert("RGB").save(os.path.join(KIT, "assets_kit", "signs", fn), quality=95)
 sign("sign_unit_generic.png", [("Process Unit 100", 120), ("Distillation and solvent recovery", 64)])
-sign("sign_unit_nmp.png", [("NMP Recovery Unit", 120), ("Solvent recovery for the electrode coating line", 64)])
+sign("sign_unit_nmp.png", [("Solvent Recovery Unit", 120), ("Solvent recovery for the electrode coating line", 64)])
 sign("sign_control_room.png", [("Central Control Room", 120), ("Authorised persons only", 64)], h=560)
 sign("sign_site.png", [("Proposed Plant Site", 120), ("Survey and soil investigation in progress", 64)])
-sign("sign_room.png", [("Plant Lifecycle Certification", 110), ("hscrgroups.com", 64)], w=2400, h=560)
+sign("sign_room.png", [("Plant Lifecycle Emulation", 110), ("hscrgroups.com", 64)], w=2400, h=560)
 print("signs written")
 
 # ---------------------------------------------------------------- small plates: pump push-button stations, motor nameplates, equipment ID boards
@@ -38,7 +38,7 @@ for p in pumps:
     fam = re.sub(r"[A-Z]$", "", p)
     plate(f"np_{p}.png", p, (f"{KW[fam]} kW  415 V  2950 rpm" if fam in KW else "415 V  50 Hz  2950 rpm"), bg=(205, 208, 210))
 for eq, svc in (("C-1", "Solvent recovery column"), ("V-1", "Reflux drum"), ("TK-1", "Feed tank"), ("TK-2", "Product tank"), ("TK-3", "Water tank"),
-                ("C-101", "NMP distillation column"), ("C-102", "NMP finishing column")):
+                ("C-101", "Solvent distillation column"), ("C-102", "Solvent finishing column")):
     plate(f"eq_{eq}.png", eq, svc, w=1200, h=420)
 im = Image.new("RGB", (630, 840), (250, 250, 247)); d = ImageDraw.Draw(im)
 fa = ImageFont.truetype(os.path.join(F, "Poppins-SemiBold.ttf"), 34); fb = ImageFont.truetype(os.path.join(F, "Poppins-Regular.ttf"), 26)
