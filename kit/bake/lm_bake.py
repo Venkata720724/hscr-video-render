@@ -9,6 +9,12 @@ bpy.ops.wm.open_mainfile(filepath=A.blend)
 info = json.load(open(os.path.join(os.path.dirname(A.blend), "tiles.json")))
 sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = A.samples
 sc.cycles.use_denoising = False; sc.cycles.max_bounces = 4; sc.cycles.diffuse_bounces = 3; sc.cycles.glossy_bounces = 1
+# metals bake as their own colour without the metal factor: a diffuse bake of a metallic surface comes out near black,
+# while in the videos rough galvanised and stainless steel read as light grey
+for m in bpy.data.materials:
+    if m.use_nodes:
+        for n in m.node_tree.nodes:
+            if n.type == "BSDF_PRINCIPLED" and not n.inputs["Metallic"].links: n.inputs["Metallic"].default_value = 0.0
 sc.render.threads_mode = "AUTO"; sc.render.bake.margin = 8; sc.render.bake.margin_type = "EXTEND"
 for key in A.tiles.split(","):
     ob = bpy.data.objects.get(key)
