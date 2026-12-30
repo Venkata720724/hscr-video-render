@@ -1,0 +1,100 @@
+name: Bake plant lighting
+# Baked lighting for the browser field exercises: the plant's look from Blender (sun, sky, bounced light, soft shadows)
+# baked once into textures, so the browser only shows them. Run by hand: Actions > Bake plant lighting > Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      plant: { description: "plant", default: "nmp" }
+      samples: { description: "samples per texel", default: "160" }
+permissions:
+  contents: read
+concurrency:
+  group: bake
+  cancel-in-progress: false
+env:
+  PY: "3.13"
+  BPY: "5.3.0"
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PY }}" }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/pip, key: "pip-bpy-${{ env.BPY }}" }
+      - name: Blender (bpy)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 > /dev/null
+          pip install -q "bpy==${{ env.BPY }}" pillow numpy
+      - name: Build, tile and unwrap the plant
+        run: python kit/bake/lm_prep.py --assets assets --out work --plant ${{ inputs.plant }}
+      - name: Share the tiles over 10 runners (the rest stay free for video renders) (by texels)
+        id: plan
+        run: |
+          python - <<'PY'
+          import json, os
+          info = json.load(open("work/tiles.json")); N = 10
+          bins = [[0, []] for _ in range(N)]
+          for k, v in sorted(info.items(), key=lambda kv: -kv[1]["size"] ** 2):
+              b = min(bins, key=lambda b: b[0]); b[0] += v["size"] ** 2; b[1].append(k)
+          shards = [{"i": i, "tiles": ",".join(b[1])} for i, b in enumerate(bins) if b[1]]
+          open(os.environ["GITHUB_OUTPUT"], "a").write("shards=" + json.dumps(shards) + "\n")
+          print(len(info), "tiles on", len(shards), "runners")
+          PY
+      - uses: actions/upload-artifact@v4
+        with: { name: lm-prep, path: work, retention-days: 3 }
+
+  bake:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        shard: ${{ fromJSON(needs.prep.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PY }}" }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/pip, key: "pip-bpy-${{ env.BPY }}" }
+      - name: Blender (bpy)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 > /dev/null
+          pip install -q "bpy==${{ env.BPY }}" pillow numpy
+      - uses: actions/download-artifact@v4
+        with: { name: lm-prep, path: work }
+      - name: Bake shard ${{ matrix.shard.i }}
+        run: python kit/bake/lm_bake.py --blend work/plant_lm.blend --tiles "${{ matrix.shard.tiles }}" --out exr --samples ${{ inputs.samples }}
+      - uses: actions/upload-artifact@v4
+        with: { name: "lm-exr-${{ matrix.shard.i }}", path: exr, retention-days: 3, compression-level: 1 }
+
+  assemble:
+    needs: [prep, bake]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PY }}" }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/pip, key: "pip-bpy-${{ env.BPY }}" }
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 > /dev/null
+          pip install -q "bpy==${{ env.BPY }}" pillow numpy
+          npm install -g --silent @gltf-transform/cli@4
+      - uses: actions/download-artifact@v4
+        with: { name: lm-prep, path: work }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "lm-exr-*", path: exr, merge-multiple: true }
+      - name: Lightmaps and plant file
+        run: |
+          python kit/bake/lm_export.py --blend work/plant_lm.blend --exr exr --out web --plant ${{ inputs.plant }}
+          gltf-transform optimize web/plant_${{ inputs.plant }}.glb web/plant_${{ inputs.plant }}_lm.glb --compress meshopt --texture-compress webp --texture-size 1024 --join false --simplify false --palette false --prune-attributes false
+          rm web/plant_${{ inputs.plant }}.glb; cp work/tags_${{ inputs.plant }}.json web/; ls -la web web/lm | head -40; du -sh web
+      - uses: actions/upload-artifact@v4
+        with: { name: "plant-baked-${{ inputs.plant }}", path: web, retention-days: 14 }

@@ -1005,15 +1005,47 @@ def structure(name, x0, y0, x1, y1, decks, Mt, stair_side="W", parent=None):
             for hh, rr in ((0.55, 0.016), (1.1, 0.02)): rod(name + "_hr", (ax, ay, z + 0.17 + hh), (bx, by, z + 0.17 + hh), rr, Mt["yellow"], 8, parent)
             n = max(1, int(math.hypot(bx - ax, by - ay) / 1.8))
             for k in range(n + 1): p = V((ax, ay, z)).lerp(V((bx, by, z)), k / n); rod(name + "_hp", (p.x, p.y, z + 0.17), (p.x, p.y, z + 1.27), 0.022, Mt["yellow"], 8, parent)
-    zb = 0.0; xb = x0 - 1.2
-    for i, z in enumerate(sorted(decks)):                 # straight stair flights on the west side, landing at each deck
-        y_a, y_b = (y0, y0 + (z - zb) / math.tan(math.radians(42))) if i % 2 == 0 else (y1, y1 - (z - zb) / math.tan(math.radians(42)))
-        for s in (-0.45, 0.45): rod(name + "_stringer", (xb + s, y_b, zb + 0.17), (xb + s, y_a, z + 0.17), 0.06, Mt["yellow"], 6, parent)
-        n = int((z - zb) / 0.2)
-        for k in range(1, n):
-            t = k / n; boxm(name + "_tread", (0.9, 0.25, 0.03), (xb, y_b + (y_a - y_b) * t, zb + 0.17 + (z - zb) * t), Mt["grating"], parent=parent, bevel=0)
-        for s in (-0.5, 0.5): rod(name + "_shr", (xb + s, y_b, zb + 1.1), (xb + s, y_a, z + 1.1), 0.02, Mt["yellow"], 8, parent)
-        boxm(name + "_landing", (1.3, 1.2, 0.03), (xb, y_a, z + 0.17), Mt["grating"], parent=parent, bevel=0); zb = z
+    # switchback stair tower on the west side: two flights per deck (risers about 0.19 m, 40 degrees), side by side in two lanes,
+    # landings at both ends spanning both lanes and touching the deck, channel stringers, treads with nosings, handrails with posts
+    sg = -1 if stair_side == "W" else 1; xe = x0 if sg < 0 else x1          # the stair tower stands outside the bay, on its west or east side
+    lanes = (xe + sg * 2.3, xe + sg * 1.15); tw = 1.0; ang = math.radians(40)
+    yA0, yA1 = y0 - 0.15, y0 + 1.15                                  # landing A (south end), landing B (north end)
+    def sloped(nm, x, ya, za, yb, zb_, depth, thick, m):
+        L = math.hypot(yb - ya, zb_ - za); th = math.atan2(zb_ - za, yb - ya)
+        boxm(nm, (thick, L, depth), (x, (ya + yb) / 2, (za + zb_) / 2), m, rot=(th, 0, 0), parent=parent, bevel=0)
+    zs = [0.0]
+    for z in sorted(decks): zs += [zs[-1] + (z - zs[-1]) / 2, z]
+    run = (zs[1] - zs[0]) / math.tan(ang); yB0 = yA1 + run; yB1 = min(y1 + 0.15, yB0 + 1.3)
+    for k in range(1, len(zs)):
+        za, zt = zs[k - 1], zs[k]; rise = zt - za; run_k = rise / math.tan(ang); lane = lanes[(k - 1) % 2]
+        up_to_A = (k % 2 == 1)                                       # odd flights climb from the B end to the A end
+        yl, yh = (yB0, yA1) if up_to_A else (yA1, yB0)                # low end, high end (on the flight's own line)
+        n = max(2, round(rise / 0.19)); step = (yh - yl) / n
+        for sx in (-tw / 2 - 0.03, tw / 2 + 0.03):                    # stringers (steel channels) under the tread ends
+            sloped(name + "_stringer", lane + sx, yl, za + 0.02, yh, zt + 0.12, 0.26, 0.012, Mt["steel_grey"])
+        for t in range(1, n):
+            yc = yl + step * (t - 0.5) + step * 0.5; zc = za + rise * t / n + 0.15
+            boxm(name + "_tread", (tw, abs(step) + 0.04, 0.04), (lane, yc, zc), Mt["grating"], parent=parent, bevel=0)
+            boxm(name + "_nosing", (tw, 0.035, 0.05), (lane, yc - math.copysign(abs(step) / 2, step), zc + 0.005), Mt["yellow"], parent=parent, bevel=0)
+        for sx in (-tw / 2 - 0.06, tw / 2 + 0.06):                    # handrails: top rail, knee rail, posts about every metre
+            for hh, rr in ((1.0, 0.02), (0.5, 0.016)): rod(name + "_shr", (lane + sx, yl, za + 0.17 + hh), (lane + sx, yh, zt + 0.17 + hh), rr, Mt["yellow"], 8, parent)
+            m_ = max(2, int(abs(yh - yl) / 1.0))
+            for j in range(m_ + 1):
+                u = j / m_; yy = yl + (yh - yl) * u; zz = za + rise * u + 0.15
+                rod(name + "_shp", (lane + sx, yy, zz), (lane + sx, yy, zz + 1.02), 0.022, Mt["yellow"], 8, parent)
+        # landing at the high end, across both lanes and up to the deck edge
+        ya_, yb_ = (yA0, yA1) if up_to_A else (yB0, yB1)
+        lx0, lx1 = sorted((lanes[0] + sg * (tw / 2 + 0.1), xe + sg * 0.1))
+        boxm(name + "_landing", (lx1 - lx0, yb_ - ya_, 0.04), ((lx0 + lx1) / 2, (ya_ + yb_) / 2, zt + 0.15), Mt["grating"], parent=parent, bevel=0)
+        hbeam(name + "_lbeam", (lx0, ya_, zt), (lx1, ya_, zt), 0.2, Mt["steel_grey"], parent); hbeam(name + "_lbeam", (lx0, yb_, zt), (lx1, yb_, zt), 0.2, Mt["steel_grey"], parent)
+        edge = ya_ if up_to_A else yb_                               # guard rail on the outer edge and the outer side
+        for hh, rr in ((1.0, 0.02), (0.5, 0.016)):
+            rod(name + "_lhr", (lx0, edge, zt + 0.17 + hh), (lx1, edge, zt + 0.17 + hh), rr, Mt["yellow"], 8, parent)
+            xo = lx0 if sg < 0 else lx1
+            rod(name + "_lhr", (xo, ya_, zt + 0.17 + hh), (xo, yb_, zt + 0.17 + hh), rr, Mt["yellow"], 8, parent)
+        for xx in (lx0, (lx0 + lx1) / 2, lx1): rod(name + "_lhp", (xx, edge, zt + 0.17), (xx, edge, zt + 1.19), 0.022, Mt["yellow"], 8, parent)
+        for xx, yy in (((lx0 if sg < 0 else lx1), ya_), ((lx0 if sg < 0 else lx1), yb_)): hbeam(name + "_lcol", (xx, yy, 0.0), (xx, yy, zt), 0.18, Mt["steel_grey"], parent)
+    boxm(name + "_stairpad", (tw + 0.6, 1.2, 0.1), (lanes[0], yB0 + 0.6, 0.05), Mt["concrete"], parent=parent, bevel=0)
 
 def screen_image(name, img, c, w, h, facing_yaw_deg, emit=0.55, parent=None):
     """A flat display (monitor, wall screen, laptop) showing an image file; glows softly like a real screen."""

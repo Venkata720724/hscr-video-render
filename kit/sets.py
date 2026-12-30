@@ -26,7 +26,7 @@ def column_system(Mt, C, x, y, D, Hs, cond, drum_, reb, pumps_top, pumps_bot, va
     top = z1 + (D / 2 + 0.08) / 2 + 0.35
     tag(C, (x, y, 0.5 * (z0 + z1))); tag(C + ".top", (x, y, top)); tag(C + ".base", (x, y, 1.0))
     sx0, sx1, sy0, sy1 = x + D / 2 + 1.6, x + D / 2 + 8.6, y - 2.5, y + 3.5
-    H.structure(C + "_str", sx0, sy0, sx1, sy1, (5.5, 11.0), Mt)
+    H.structure(C + "_str", sx0, sy0, sx1, sy1, (5.5, 11.0), Mt, stair_side="E")
     hx = H.exchanger(cond, ((sx0 + sx1) / 2, y + 0.5, 11.17), 0.9, 4.8, Mt, nps=(16, 4, 4, 4), condenser=True)
     n1 = H.NOZZLES[cond + "_n1"][0]; n2 = H.NOZZLES[cond + "_n2"][0]
     tag(cond, ((sx0 + sx1) / 2, y + 0.5, 12.0))
@@ -65,7 +65,7 @@ def column_system(Mt, C, x, y, D, Hs, cond, drum_, reb, pumps_top, pumps_bot, va
     for p, nm in ((pb, "A"), (pb2, "B")):
         pp = H.pump_piping(f"{pumps_bot}{nm}", p, b, (x + D / 2 + 3.0, y - D / 2 - 5.0, 3.0), Mt, route_z=1.5 if nm == "A" else 1.7, dest_z=3.0, src_owner=C)
         pump_tags_safe(f"{pumps_bot}{nm}", p, pp)
-    sk = H.vac_skid(vac, (sx1 + 2.6, y + 0.5, 0.0), 90, Mt); tag(vac, (sx1 + 2.6, y + 0.5, 1.2))
+    sk = H.vac_skid(vac, (sx0 + 3.6, y - 5.6, 0.0), 0, Mt); tag(vac, (sx0 + 3.6, y - 5.6, 1.2))          # south of the structure (the stair tower is on its east side)
     return dict(top=top, cx=cx)
 
 # ------------------------------------------------------------------------------------------------------------------ indoor and other sets
