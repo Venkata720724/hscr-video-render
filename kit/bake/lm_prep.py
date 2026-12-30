@@ -11,6 +11,9 @@ import hscr_lib as H
 ap = argparse.ArgumentParser(); ap.add_argument("--assets", required=True); ap.add_argument("--out", required=True); ap.add_argument("--plant", default="nmp")
 A = ap.parse_args(); os.makedirs(A.out, exist_ok=True)
 H.setup(1, fps=30, res=(640, 360)); H.STATE["assets"] = os.path.abspath(A.assets); H.STATE["plant"] = A.plant
+# the scanned hangar-floor concrete is dark (its average albedo is ~0.03): in a baked view plinths and pads turn black.
+# The plain light concrete of the material set is used instead, as in the plant renders.
+H.ph_material = lambda zipname, fallback, scale=1.0: fallback
 Mt = H.M(); importlib.import_module(f"plants.{A.plant}.world").build(Mt, "day")
 sc = bpy.context.scene
 json.dump({k: list(v["pos"]) for k, v in H.TAGS.items()}, open(os.path.join(A.out, f"tags_{A.plant}.json"), "w"))
