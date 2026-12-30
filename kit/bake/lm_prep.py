@@ -108,7 +108,7 @@ for key, (bm, ml) in tiles.items():
         size = int(min(2048, max(256, math.ceil(math.sqrt(area) / 0.05 * 1.15 / 64) * 64)))   # about 5 cm per texel (graphics memory ~210 MB in all)
         info[key] = {"area": round(area), "tris": sum(len(p.vertices) - 2 for p in me.polygons), "size": size}
     if key.startswith("vc_"):
-        me.color_attributes.new("lm", "FLOAT_COLOR", "POINT"); me.color_attributes.active_color_name = "lm"
+        me.color_attributes.new("lm", "FLOAT_COLOR", "CORNER"); me.color_attributes.active_color_name = "lm"
         info[key] = {"area": 0, "tris": sum(len(p.vertices) - 2 for p in me.polygons), "size": 0, "verts": len(me.vertices)}
 # second UV set: islands by angle, packed with a margin (bake target)
 for key in [k for k in info if k.startswith("lm_")]:

@@ -31,7 +31,24 @@ base = bpy.data.materials.new("lm_baked")
 for ob in sc.objects:
     if ob.type != "MESH": continue
     if ob.name.startswith("vc_") and ob.name in VC:                     # baked vertex colours, on the same scale S as the textures
-        me = ob.data; v = np.clip(VC[ob.name] / S, 0, 1); a = np.ones((len(v), 4), np.float32); a[:, :3] = v
+        me = ob.data; v = VC[ob.name].copy()
+        if len(v) == len(me.loops):
+            # corners a bake ray could not reach (inside a flange, a plinth, a joint) come out black: give them the colour of
+            # the same vertex's lit corners, or of neighbouring vertices
+            lv = np.zeros(len(me.loops), np.int64); me.loops.foreach_get("vertex_index", lv)
+            lum = v.sum(1); ok = lum > 0.003; nv = len(me.vertices)
+            acc = np.zeros((nv, 3)); cnt = np.zeros(nv); np.add.at(acc, lv[ok], v[ok]); np.add.at(cnt, lv[ok], 1)
+            ev = np.zeros(len(me.edges) * 2, np.int64); me.edges.foreach_get("vertices", ev); ev = ev.reshape(-1, 2)
+            for _ in range(6):
+                have = cnt > 0
+                if have.all(): break
+                na = np.zeros((nv, 3)); nc = np.zeros(nv)
+                for a_, b_ in ((0, 1), (1, 0)):
+                    src = have[ev[:, a_]]; np.add.at(na, ev[src, b_], acc[ev[src, a_]] / cnt[ev[src, a_], None]); np.add.at(nc, ev[src, b_], 1)
+                fill = (~have) & (nc > 0); acc[fill] = na[fill] / nc[fill, None]; cnt[fill] = 1
+            vm = np.where(cnt[:, None] > 0, acc / np.maximum(cnt, 1)[:, None], np.median(v[ok], 0) if ok.any() else 0.5)
+            v[~ok] = vm[lv[~ok]]
+        v = np.clip(v / S, 0, 1); a = np.ones((len(v), 4), np.float32); a[:, :3] = v
         ca = me.color_attributes["lm"]; ca.data.foreach_set("color", a.ravel()); me.color_attributes.active_color_name = "lm"
         for p in me.polygons: p.material_index = 0
         me.materials.clear(); me.materials.append(base)

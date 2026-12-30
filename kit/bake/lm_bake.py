@@ -26,7 +26,7 @@ for key in A.tiles.split(","):
         bpy.ops.object.select_all(action="DESELECT"); ob.select_set(True); bpy.context.view_layer.objects.active = ob
         bpy.ops.object.bake(type="DIFFUSE", pass_filter={"COLOR", "DIRECT", "INDIRECT"}, target="VERTEX_COLORS", use_clear=True)
         import numpy as np
-        a = np.zeros(len(ob.data.vertices) * 4, np.float32); ob.data.color_attributes["lm"].data.foreach_get("color", a)
+        a = np.zeros(len(ob.data.loops) * 4, np.float32); ob.data.color_attributes["lm"].data.foreach_get("color", a)
         np.save(os.path.join(A.out, key + ".npy"), a.reshape(-1, 4)[:, :3].astype(np.float16)); print("baked", key, "vertex colours", flush=True); continue
     n = info[key]["size"]; img = bpy.data.images.new(key, n, n, float_buffer=True)
     for s in ob.material_slots:
