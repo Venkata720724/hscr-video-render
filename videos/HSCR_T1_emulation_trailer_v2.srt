@@ -1,0 +1,135 @@
+1
+00:00:00,400 --> 00:00:07,825
+This is a solvent recovery plant: two
+distillation columns, a tank farm, pumps
+and pipe racks.
+
+2
+00:00:08,830 --> 00:00:14,754
+Every pump, valve and instrument is there,
+as it is built in a real plant.
+
+3
+00:00:15,750 --> 00:00:19,425
+And you will take it from the first study
+to start-up.
+
+4
+00:00:20,419 --> 00:00:24,869
+P-101A trips. The standby doesn't start.
+
+5
+00:00:25,869 --> 00:00:28,319
+What protects the plant now?
+
+6
+00:00:29,319 --> 00:00:33,569
+In this emulation, you're the one who has
+to answer.
+
+7
+00:00:34,570 --> 00:00:42,695
+College teaches you the equations.
+Industry expects you to know the work:
+what to deliver, to whom, and when.
+
+8
+00:00:43,689 --> 00:00:48,765
+So we built a plant project you can work
+on before your first job.
+
+9
+00:00:52,269 --> 00:01:00,669
+The HSCR Plant Lifecycle Emulation is a
+complete plant project you work on from
+your laptop or phone.
+
+10
+00:01:01,669 --> 00:01:07,419
+Pick one of seven roles in the project
+team. You don't watch the work, you do it.
+
+11
+00:01:08,420 --> 00:01:15,019
+The other roles work beside you. Their
+documents reach your inbox as the project
+moves.
+
+12
+00:01:16,019 --> 00:01:22,045
+Every calculation is derived step by step,
+so you understand each number.
+
+13
+00:01:23,049 --> 00:01:29,125
+You compare the process routes, size the
+equipment and draw the P&IDs yourself.
+
+14
+00:01:30,129 --> 00:01:35,679
+Issue it for review. Answer each comment.
+Revise until it's approved.
+
+15
+00:01:36,679 --> 00:01:40,979
+Then defend your design in a HAZOP, node
+by node.
+
+16
+00:01:41,979 --> 00:01:45,154
+Follow your equipment through factory
+tests,
+
+17
+00:01:48,149 --> 00:01:50,749
+construction and commissioning,
+
+18
+00:01:51,749 --> 00:01:53,974
+all the way to start-up.
+
+19
+00:01:56,979 --> 00:02:00,904
+Eight phases of a real plant, in one
+project.
+
+20
+00:02:01,899 --> 00:02:07,899
+In the guided run, you watch each field
+job done the way it's done in a real
+plant.
+
+21
+00:02:08,900 --> 00:02:11,200
+The casing is vented,
+
+22
+00:02:12,200 --> 00:02:14,150
+suction opened,
+
+23
+00:02:15,150 --> 00:02:17,450
+the control room called,
+
+24
+00:02:18,450 --> 00:02:22,250
+and the discharge opened slowly at
+shut-off pressure.
+
+25
+00:02:25,050 --> 00:02:34,775
+In the assessed run, you do it yourself:
+new numbers, and field exercises where you
+walk the plant and do the job in your own
+order.
+
+26
+00:02:37,050 --> 00:02:40,350
+Download every document you deliver.
+
+27
+00:02:41,350 --> 00:02:50,225
+HSCR Plant Lifecycle Emulation, launching
+January 2027. Learn the work before you
+start it.
+
