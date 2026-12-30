@@ -65,24 +65,19 @@
   },
   {
    "secs": 2.5,
-   "set": "plant",
-   "plant": "generic",
-   "time": "day",
    "say": "What protects the plant now?",
-   "camera": {
-    "target": "P-1A",
-    "from": [
-     -55,
-     5.5,
-     2.4
-    ],
-    "to": [
-     -65,
-     5,
-     2.2
-    ],
-    "lens": 30
-   }
+   "set": "flat",
+   "layers": [
+    {
+     "clip": "F5/s00",
+     "t": [
+      0,
+      99
+     ],
+     "src0": 1,
+     "fade": 0
+    }
+   ]
   },
   {
    "secs": 3.4,
