@@ -11,10 +11,16 @@ sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; s
 sc.cycles.use_denoising = False; sc.cycles.max_bounces = 4; sc.cycles.diffuse_bounces = 3; sc.cycles.glossy_bounces = 1
 # metals bake as their own colour without the metal factor: a diffuse bake of a metallic surface comes out near black,
 # while in the videos rough galvanised and stainless steel read as light grey
+# clean surfaces, as in the rendered videos: the colour noise and fine bump of the procedural paints and concrete are taken
+# out (they baked as grain and blotches); printed images (signs, plates) stay
 for m in bpy.data.materials:
     if m.use_nodes:
         for n in m.node_tree.nodes:
-            if n.type == "BSDF_PRINCIPLED" and not n.inputs["Metallic"].links: n.inputs["Metallic"].default_value = 0.0
+            if n.type != "BSDF_PRINCIPLED": continue
+            if not n.inputs["Metallic"].links: n.inputs["Metallic"].default_value = 0.0
+            for nm in ("Base Color", "Normal", "Roughness"):
+                for l in list(n.inputs[nm].links):
+                    if l.from_node.type != "TEX_IMAGE": m.node_tree.links.remove(l)
 sc.render.threads_mode = "AUTO"; sc.render.bake.margin = 8; sc.render.bake.margin_type = "EXTEND"
 def denoise(img, n):
     """Runs the baked image through the compositor's Denoise node (Intel Open Image Denoise) and returns the result."""
