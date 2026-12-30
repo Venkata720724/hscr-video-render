@@ -7,7 +7,7 @@ on:
       plant: { description: "plant", default: "nmp" }
       samples: { description: "samples per texel", default: "160" }
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: bake
   cancel-in-progress: false
@@ -98,3 +98,8 @@ jobs:
           rm web/plant_${{ inputs.plant }}.glb; cp work/tags_${{ inputs.plant }}.json web/; ls -la web web/lm | head -40; du -sh web
       - uses: actions/upload-artifact@v4
         with: { name: "plant-baked-${{ inputs.plant }}", path: web, retention-days: 14 }
+      - name: Push to the baked branch (readable with plain git)
+        run: |
+          cd web && git init -q -b baked && git config user.name "hscr-bot" && git config user.email "bot@hscrgroups.com"
+          git add -A && git commit -qm "Baked plant ${{ inputs.plant }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" baked

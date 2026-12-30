@@ -1,0 +1,21 @@
+name: Publish baked plant
+# Copies a "Bake plant lighting" result onto the baked branch, where it can be read with plain git.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { description: "run id of the bake", required: true }
+      plant: { description: "plant", default: "nmp" }
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: "plant-baked-${{ inputs.plant }}", path: web, run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}" }
+      - name: Push to the baked branch
+        run: |
+          cd web && git init -q -b baked && git config user.name "hscr-bot" && git config user.email "bot@hscrgroups.com"
+          git add -A && git commit -qm "Baked plant ${{ inputs.plant }} from run ${{ inputs.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" baked
