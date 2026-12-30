@@ -65,8 +65,24 @@ for i, p in enumerate(shot.get("people", [])):
         if seat and back:
             f_ = seat.location - back.location; f_.z = 0; f_.normalize()
             pos = V((seat.location.x, seat.location.y, 0)) - f_ * p.get("sit_back", 0.08); p["yaw"] = math.degrees(math.atan2(f_.y, f_.x)) + 90
-    arm = H.character(p.get("char", "mechanic-rigged.fbx"), pos, p.get("yaw", 0), p.get("height", 1.75)); PEOPLE.append(arm)
-    if p.get("walk_to"):                                   # path first, so the animation follows the way the person faces
+    NATIVE = str(p.get("char", "")).startswith("mx:")
+    if NATIVE:                                         # Mixamo's own character, native clips, stand point and facing measured (mx_lib)
+        import mx_lib as MXL
+        preset = p["char"][3:]; arm = MXL.load_person(preset, sc); PEOPLE.append(arm)
+        if act.get("turn_valve") or act.get("check_valve"):
+            w = PA.find_wheel(H.where(act.get("turn_valve") or act["check_valve"])); stand, face = MXL.stand_for_wheel(w[2], w[4], w[1].rsplit("_", 1)[0], 3.0 if p.get("walk_from") else 0, axis=w[3]); print(f"[mx] handwheel at {w[2].z:.2f} m, stem {'vertical' if abs(w[3].z) > 0.7 else 'horizontal'}")
+        else:
+            stand = pos; y_ = math.radians(p.get("yaw", 0)); face = V((math.sin(y_), -math.cos(y_), 0))
+            if act.get("look_at") or act.get("reach") or act.get("press"):
+                t_ = H.where(act.get("look_at") or act.get("reach") or act.get("press")); f_ = V((t_.x - stand.x, t_.y - stand.y, 0))
+                if f_.length > 1e-3: face = f_.normalized()
+        if p.get("walk_from"): p["walk_from"] = list(H.where(p["walk_from"]))[:2]
+        MXL.plan(arm, preset, p, secs, sc.render.fps, stand, face)
+        p["_stand"] = list(stand); p["_face"] = list(face)
+    else:
+        arm = H.character(p.get("char", "mechanic-rigged.fbx"), pos, p.get("yaw", 0), p.get("height", 1.75)); PEOPLE.append(arm)
+    if NATIVE: pass
+    elif p.get("walk_to"):                                   # path first, so the animation follows the way the person faces
         end = H.where(p["walk_to"]); end.z = pos.z
         arm.hide_viewport = True; bpy.context.view_layer.update()            # the person must not block their own path check
         route = H.walk_route(pos, end); arm.hide_viewport = False
@@ -75,8 +91,8 @@ for i, p in enumerate(shot.get("people", [])):
         else:
             if len(route) > 2: print(f"[hscr] walking route goes round equipment ({len(route) - 2} corner(s))")
             H.walk(arm, route, 0, secs)
-    if p.get("anim") or act or "hscr_mpfb" in arm: H.animate(arm, p.get("anim") or "Standing Idle.fbx", 1, sc.frame_end)   # a person never stands in a T-pose
-    if "hscr_mpfb" in arm and not p.get("sit") and not p.get("walk_to") and "Kneel" in (p.get("anim") or ""):      # kneeling: knee and toes rest on the floor
+    if not NATIVE and (p.get("anim") or act or "hscr_mpfb" in arm): H.animate(arm, p.get("anim") or "Standing Idle.fbx", 1, sc.frame_end)   # a person never stands in a T-pose
+    if "hscr_mpfb" in arm and not NATIVE and not p.get("sit") and not p.get("walk_to") and "Kneel" in (p.get("anim") or ""):      # kneeling: knee and toes rest on the floor
         dg = bpy.context.evaluated_depsgraph_get(); low = 9.0
         parts = [o for o in bpy.data.objects if o.parent == arm and o.type == "MESH"]
         for fr in range(1, sc.frame_end + 1, max(1, sc.frame_end // 8)):
@@ -106,16 +122,22 @@ for i, p in enumerate(shot.get("people", [])):
             if abs(dz) > 0.01:
                 arm.location.z += dz; print(f"[hscr] seated {p.get('char')}: hips moved {dz * 100:+.0f} cm onto the seat")
     if act.get("turn_valve") and "hscr_mpfb" in arm:
+        if NATIVE: sc.frame_set(int(act.get("t0", 0.6) * sc.render.fps)); bpy.context.view_layer.update()
         PA.turn_valve(arm, H.where(act["turn_valve"]), act.get("t0", 0.6), act.get("t1", secs - 0.4), sc.render.fps, open_=act.get("open", True))
     if "hscr_mpfb" in arm:
         fps_ = sc.render.fps
         if act.get("press"):                                 # press a push-button (START) once, mid-way through t0..t1
             PA.reach(arm, H.where(act["press"]) + V((0, 0, 0)), act.get("t0", 0.8), act.get("t1", min(secs - 0.3, 3.2)), fps_, "R", push=0.025)
+        if act.get("check_valve"):                           # both hands on the rim, a firm try in the closing direction: it does not move (shut)
+            sc.frame_set(int(act.get("t0", 0.6) * fps_)); bpy.context.view_layer.update()
+            PA.turn_valve(arm, H.where(act["check_valve"]), act.get("t0", 0.6), act.get("t1", secs - 0.4), fps_, strokes=1, open_=False, turn=False)
         if act.get("reach"):                                 # one hand to a point (a vent lever, a gauge), held, then back
             PA.reach(arm, H.where(act["reach"]), act.get("t0", 0.6), act.get("t1", secs - 0.4), fps_, act.get("hand", "R"))
         if act.get("hold"):                                  # radio at the ear (with Talking On A Cell Phone) or a clipboard read at chest height
             kind = act["hold"]
-            if kind == "radio":                              # radio raised to the right ear, held there while speaking
+            if kind == "radio" and NATIVE:                   # the character's own phone/radio clip: hand at the ear as authored
+                PA.hold(arm, H.radio_prop(f"p{i}", Mt), "R", (0.0, 0.05, 0.03), (math.radians(90), 0, 0))
+            elif kind == "radio":                              # radio raised to the right ear, held there while speaking
                 PA.hold(arm, H.radio_prop(f"p{i}", Mt), "R", (0.0, 0.05, 0.03), (math.radians(90), 0, 0))
                 Wm = arm.matrix_world; head_ = Wm @ arm.data.bones["mixamorig:Head"].head_local
                 right_ = (Wm.to_3x3() @ V((-1, 0, 0))).normalized(); fwd_ = (Wm.to_3x3() @ V((0, -1, 0))).normalized()
@@ -147,6 +169,29 @@ elif "preset" in cam:
     pr = S.PRESETS[cam["preset"]]
     H.camera_path([dict(t=0, pos=pr["pos"], look=pr["look"], lens=pr["lens"]), dict(t=secs, pos=pr["pos2"] if cam.get("move", True) else pr["pos"], look=pr["look"], lens=pr["lens"])])
     cam = None
+
+# ---------------------------------------------------------------- camera "auto": searched round a person (Mixamo people), never guessed
+if cam and cam.get("auto"):
+    import mx_lib as MXL
+    pp = shot["people"][cam.get("person", 0)]; stand, face = V(pp["_stand"]), V(pp["_face"])
+    must = [H.where(t_) for t_ in cam.get("must", [])]
+    if (pp.get("action") or {}).get("turn_valve"):
+        w_ = PA.find_wheel(H.where(pp["action"]["turn_valve"])); Cw = w_[2]
+        must += [Cw + (stand - Cw).normalized() * w_[4] + V((0, 0, 0.04))]
+    rig_ = PEOPLE[cam.get("person", 0)]; sc.frame_set(int(secs * sc.render.fps * 0.6)); bpy.context.view_layer.update()
+    body_pts = [rig_.matrix_world @ b.head for b in rig_.pose.bones if any(k in b.name for k in ("Head", "Spine2", "Hips", "Hand", "ForeArm", "Leg", "Foot")) and "Top" not in b.name and "Thumb" not in b.name and "Index" not in b.name and "Middle" not in b.name and "Ring" not in b.name and "Pinky" not in b.name]
+    c0 = MXL.find_camera(stand, face, must, body_pts=body_pts, want_rel=cam.get("rel", 50), want_dist=cam.get("dist", 2.3), hgts=tuple(cam.get("heights", (1.4, 1.55, 1.7))))
+    look = H.where(cam["look"]) if cam.get("look") else stand + face * 0.25 + V((0, 0, cam.get("look_z", 1.15)))
+    if cam.get("look_mix"):                    # aim between the person and the thing they work on, so both are in frame
+        t_, k_ = cam["look_mix"]; look = look.lerp(H.where(t_), k_)
+    keys = []
+    if pp.get("walk_from"):
+        keys.append(dict(t=0, pos=tuple(c0 + V((0, 0, 0.05))), look=tuple(V(pp["walk_from"]).to_3d() * 0.5 + stand * 0.5 + V((0, 0, 1.2))), lens=cam.get("lens", 30)))
+        keys.append(dict(t=min(secs * 0.45, 4.0), pos=tuple(c0), look=tuple(look), lens=cam.get("lens_end", 34)))
+    else:
+        keys.append(dict(t=0, pos=tuple(c0), look=tuple(look), lens=cam.get("lens", 34)))
+    keys.append(dict(t=secs, pos=tuple(c0 + (look - c0).normalized() * cam.get("push", 0.15)), look=tuple(look), lens=cam.get("lens_end", cam.get("lens", 34)) + 1))
+    H.camera_path(keys); cam = None
 
 # ---------------------------------------------------------------- camera: target tag + start/end positions in (azimuth deg, distance m, height m)
 def campos(spec, tgt):

@@ -81,6 +81,7 @@ def check(v):
                 if p.get("walk_to"): E.append(f"{w}: no walking in preset shots")
             for p in s.get("people", []):
                 ch = p.get("char")
+                if str(ch).startswith("mx:"): continue
                 if ch not in RIGGED | STATIC: E.append(f"{w}: character '{ch}' is not in the list")
                 if p.get("anim") and p["anim"] not in ANIMS: E.append(f"{w}: animation '{p['anim']}' is not allowed")
             for lb in s.get("labels", []):
@@ -89,13 +90,15 @@ def check(v):
             continue
         for key in ("target", "target_end"):
             if key in c and not ok_tag(c[key], names): E.append(f"{w}: camera {key} '{c[key]}' is not a tag of set '{real}'" + (f" (plant {v['plant']})" if real == "plant" else ""))
-        if "target" not in c: E.append(f"{w}: camera target missing")
+        if c.get("auto"):                               # searched camera (Mixamo people): needs a person to search round
+            if not s.get("people"): E.append(f"{w}: camera 'auto' needs a person in the shot")
+        elif "target" not in c: E.append(f"{w}: camera target missing")
         for key in ("from", "to"):
             if key in c:
                 if not (isinstance(c[key], list) and len(c[key]) == 3): E.append(f"{w}: camera {key} must be [azimuth_deg, distance_m, height_m]")
                 elif not (0.4 <= c[key][1] <= 250 and 0.3 <= c[key][2] <= 120): E.append(f"{w}: camera {key} distance/height out of range")
                 elif real != "plant" and real != "site_plot" and c[key][2] > 2.9: E.append(f"{w}: camera height above the ceiling of an indoor set")
-        if "from" not in c: E.append(f"{w}: camera from missing")
+        if "from" not in c and not c.get("auto"): E.append(f"{w}: camera from missing")
         if real == "plant" and ok_tag(c.get("target"), names):            # deck-mounted equipment must not be filmed from under the deck
             for key, tk in (("from", "target"), ("to", "target_end")):
                 tg = c.get(tk, c["target"])
@@ -110,6 +113,13 @@ def check(v):
         if len([p for p in s.get("people", []) if not p.get("sit")]) > 2: E.append(f"{w}: at most 2 standing people per shot")
         for p in s.get("people", []):
             ch = p.get("char")
+            if str(ch).startswith("mx:"):              # Mixamo's own characters (mixamo_people.PRESETS), native clips
+                if real == "plant" and "operator" not in ch: E.append(f"{w}: '{ch}' has no PPE outfit: not allowed in the plant")
+                for ak in ("reach", "turn_valve", "check_valve", "look_at"):
+                    av = (p.get("action") or {}).get(ak)
+                    if av and not ok_tag(av, names): E.append(f"{w}: action {ak} '{av}' is not a tag of set '{real}'")
+                if not ok_tag(p.get("at"), names): E.append(f"{w}: person position '{p.get('at')}' is not a tag of set '{real}'")
+                continue
             if ch not in RIGGED | STATIC: E.append(f"{w}: character '{ch}' is not in the list")
             elif ch in STATIC and (p.get("anim") or p.get("walk_to")): E.append(f"{w}: '{ch}' cannot move: remove anim and walk_to")
             if p.get("anim") and p["anim"] not in ANIMS: E.append(f"{w}: animation '{p['anim']}' is not allowed: {sorted(ANIMS)}")

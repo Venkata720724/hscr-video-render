@@ -75,6 +75,9 @@ jobs:
         run: |
           test -n "$KEY" || { echo "::error::The repository secret ASSETS_KEY is missing (Settings > Secrets and variables > Actions)" | tee -a /tmp/job.log; exit 1; }
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:KEY -in assets_enc/animations.tar.gz.enc | tar -xz -C assets || { echo "decrypt failed: check ASSETS_KEY" | tee -a /tmp/job.log; exit 1; }
+          mkdir -p /tmp/mx
+          for f in assets_enc/mx_*.tar.gz.enc; do [ -f "$f" ] && openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:KEY -in "$f" | tar -xz -C /tmp/mx; done
+          echo "MX_DIR=/tmp/mx" >> "$GITHUB_ENV"; ls -R /tmp/mx | head -40
       - uses: actions/download-artifact@v4
         with: { name: prep, path: work }
       - name: Render ${{ matrix.vid }} shot ${{ matrix.shot }} frames ${{ matrix.frames }}

@@ -6,14 +6,14 @@ The PPE is made from each character's own body mesh, so it bends with the same s
 
 Run in Blender:  blender -b -P mixamo_people.py -- <preset> <out.blend>
 Presets are in PRESETS below; their FBX files are found with hscr_lib.find_asset (assets/characters/<Name>/...)."""
-import bpy, bmesh, sys, os, math, mathutils
+import bpy, bmesh, sys, os, math, mathutils, re
 V = mathutils.Vector
 KIT = os.path.dirname(os.path.abspath(__file__))
 
 PRESETS = {   # preset: character file, height (m), outfit
     "remy-operator": dict(fbx="characters/Remy/Remy.fbx", h=1.78, outfit="field", hat=(0.95, 0.95, 0.93)),
-    "megan-operator": dict(fbx="characters/Megan/Standing Idle.fbx", h=1.65, outfit="field", hat=(0.95, 0.95, 0.93)),
-    "megan-panel": dict(fbx="characters/Megan/Standing Idle.fbx", h=1.65, outfit="panel", hat=None),
+    "megan-operator": dict(fbx="characters/Megan/Left Turn.fbx", h=1.65, outfit="field", hat=(0.95, 0.95, 0.93)),
+    "megan-panel": dict(fbx="characters/Megan/Left Turn.fbx", h=1.65, outfit="panel", hat=None),
 }
 NAVY = (0.025, 0.05, 0.12); ORANGE = (0.9, 0.25, 0.02); TAN = (0.6, 0.48, 0.3)
 LOGO = os.path.join(KIT, "assets_kit", "logo", "hscr_badge.png")
@@ -71,6 +71,8 @@ def build(preset, out):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.fbx(filepath=find(PR["fbx"]), automatic_bone_orientation=False)
     rig = next(o for o in bpy.data.objects if o.type == "ARMATURE"); rig.name = "rig_" + preset
+    for b in rig.data.bones:                    # one bone naming for every character (Mixamo sometimes writes mixamorig2:, mixamorig5: ...)
+        b.name = re.sub(r"^mixamorig\d*:", "mixamorig:", b.name)
     if rig.animation_data: rig.animation_data_clear()
     for pb in rig.pose.bones: pb.matrix_basis = mathutils.Matrix()
     bpy.context.view_layer.update()
@@ -80,7 +82,15 @@ def build(preset, out):
     bpy.ops.object.select_all(action="SELECT"); bpy.context.view_layer.objects.active = rig
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
     bpy.context.view_layer.update()
-    meshes = {o.name.split(".")[0]: o for o in bpy.data.objects if o.type == "MESH"}
+    ROLE = {"shirt": "Tops", "tops": "Tops", "pants": "Bottoms", "bottoms": "Bottoms", "trouser": "Bottoms", "jeans": "Bottoms",
+            "sneaker": "Shoes", "shoe": "Shoes", "boot": "Shoes", "hair": "Hair", "eyelash": "Eyelashes", "eyes": "Eyes", "body": "Body"}
+    meshes = {}
+    for o in bpy.data.objects:
+        if o.type != "MESH": continue
+        n = o.name.split(".")[0].split("_", 1)[-1].lower()
+        role = next((r for k, r in ROLE.items() if k in n), o.name)
+        meshes[role] = o
+    print("[mixamo_people] parts", {k: v.name for k, v in meshes.items()})
     body = meshes["Body"] if "Body" in meshes else max(meshes.values(), key=lambda o: len(o.data.vertices))
     bh = lambda n: rig.matrix_world @ rig.data.bones["mixamorig:" + n].head_local
     gi = {g.index: g.name.replace("mixamorig:", "") for g in body.vertex_groups}
@@ -148,7 +158,30 @@ def build(preset, out):
         fa = elb + 0.55 * (wr - elb)
         M_cov = banded("coverall", NAVY, [(kn - 0.17, kn - 0.135), (kn - 0.10, kn - 0.065), (10 + fa - 0.02, 10 + fa + 0.015)], legs_arms)
     else:
-        M_cov, *_ = cloth("work_shirt", (0.55, 0.62, 0.72)); M_cov.node_tree.links.new(M_cov.node_tree.nodes["Mix"].outputs[2], M_cov.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+        M_sh, Ps, cvs, Ns, Ls = cloth("uniform_shirt", (0.42, 0.55, 0.72)); Ls.new(cvs.outputs[2], Ps.inputs["Base Color"])
+        M_tr, Pt, cvt, _, Lt = cloth("uniform_trousers", NAVY); Lt.new(cvt.outputs[2], Pt.inputs["Base Color"])
+        sh = meshes.get("Tops")
+        if sh:      # HSCR logo on the left chest, projected from the rest position
+            me = sh.data; ra = me.attributes.new("rest", "FLOAT_VECTOR", "POINT")
+            for i, vv in enumerate(me.vertices): ra.data[i].vector = sh.matrix_world @ vv.co
+            at = Ns.new("ShaderNodeAttribute"); at.attribute_name = "rest"; sp = Ns.new("ShaderNodeSeparateXYZ"); Ls.new(at.outputs["Vector"], sp.inputs[0])
+            lx, lz, szl = 0.085, bh("Spine2").z + 0.05, 0.07
+            u = Ns.new("ShaderNodeMath"); u.operation = "MULTIPLY_ADD"; u.inputs[1].default_value = -1 / szl; u.inputs[2].default_value = 0.5 + lx / szl; Ls.new(sp.outputs[0], u.inputs[0])
+            v_ = Ns.new("ShaderNodeMath"); v_.operation = "MULTIPLY_ADD"; v_.inputs[1].default_value = 1 / szl; v_.inputs[2].default_value = 0.5 - lz / szl; Ls.new(sp.outputs[2], v_.inputs[0])
+            cm = Ns.new("ShaderNodeCombineXYZ"); Ls.new(u.outputs[0], cm.inputs[0]); Ls.new(v_.outputs[0], cm.inputs[1])
+            tx = Ns.new("ShaderNodeTexImage"); tx.image = bpy.data.images.load(LOGO); tx.extension = "CLIP"; Ls.new(cm.outputs[0], tx.inputs[0])
+            fr = Ns.new("ShaderNodeMath"); fr.operation = "LESS_THAN"; fr.inputs[1].default_value = bh("Spine2").y; Ls.new(sp.outputs[1], fr.inputs[0])
+            al = Ns.new("ShaderNodeMath"); al.operation = "MULTIPLY"; Ls.new(tx.outputs["Alpha"], al.inputs[0]); Ls.new(fr.outputs[0], al.inputs[1])
+            mx = Ns.new("ShaderNodeMix"); mx.data_type = "RGBA"; Ls.new(al.outputs[0], mx.inputs[0]); Ls.new(cvs.outputs[2], mx.inputs[6]); Ls.new(tx.outputs["Color"], mx.inputs[7])
+            Ls.new(mx.outputs[2], Ps.inputs["Base Color"])
+            me.materials.clear(); me.materials.append(M_sh)
+        if meshes.get("Bottoms"): meshes["Bottoms"].data.materials.clear(); meshes["Bottoms"].data.materials.append(M_tr)
+        if meshes.get("Shoes"): meshes["Shoes"].data.materials.clear(); meshes["Shoes"].data.materials.append(plain("work_shoe", (0.02, 0.018, 0.016), 0.4))
+        rig["hscr_mpfb"] = preset; rig["hscr_native"] = preset
+        for o in bpy.data.objects: o.select_set(False)
+        for im in bpy.data.images:
+            if im.size[0] > 1024: im.scale(1024, max(1, int(im.size[1] * 1024 / im.size[0])))
+        bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=out); print("[mixamo_people] saved", out); return
     gi_body = dict(gi)
     crotch = bh("LeftUpLeg").z - 0.06
     def leg_axis(p):
@@ -274,6 +307,8 @@ def build(preset, out):
         parent_head(lens)
     rig["hscr_mpfb"] = preset; rig["hscr_native"] = preset
     for o in bpy.data.objects: o.select_set(False)
+    for im in bpy.data.images:                                  # 1k textures are plenty for people at video distance; keeps the files small
+        if im.size[0] > 1024: im.scale(1024, max(1, int(im.size[1] * 1024 / im.size[0])))
     bpy.ops.file.pack_all()                                  # every texture inside the file: no missing (pink) images on another machine
     bad = [im.name for im in bpy.data.images if im.source == "FILE" and not im.packed_file]
     if bad: raise SystemExit("images not packed: " + ", ".join(bad))

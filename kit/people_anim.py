@@ -164,7 +164,7 @@ def find_wheel(near):
             best = (d, o, o.name[:-len("_rim")], c, ax, r)
     return best[1:] if best else None
 
-def turn_valve(rig, near, t0, t1, fps=24, strokes=None, open_=True):
+def turn_valve(rig, near, t0, t1, fps=24, strokes=None, open_=True, turn=True):
     """The person (already standing, idle clip baked) reaches the wheel, turns it hand over hand from t0 to t1 (s), lets go.
     The wheel parts rotate about the stem. Medium shots only (hands are not filmed close up)."""
     w = find_wheel(near)
@@ -255,7 +255,7 @@ def turn_valve(rig, near, t0, t1, fps=24, strokes=None, open_=True):
             contact = G - palm_down * (tube + 0.016 + 0.02 * lf + 0.13 * ap) + rad * (0.015 * lf + 0.07 * ap)
             e.location = contact - fingers * HL * 0.62; e.keyframe_insert("location", frame=fr)
             Rw = frame(fingers, palm_down) @ frame(y0, pr).inverted(); r.rotation_quaternion = (Rw @ M0).to_quaternion(); r.keyframe_insert("rotation_quaternion", frame=fr)
-        piv.rotation_quaternion = Q(ax, turned(fr) * sgn); piv.keyframe_insert("rotation_quaternion", frame=fr)
+        piv.rotation_quaternion = Q(ax, turned(fr) * sgn if turn else 0.0); piv.keyframe_insert("rotation_quaternion", frame=fr)
     probe = int((FG + FR0) / 2)
     for sd in "LR":
         p_ = "Left" if sd == "L" else "Right"; lat = latL if sd == "L" else -latL

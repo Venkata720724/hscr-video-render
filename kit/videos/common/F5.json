@@ -4,7 +4,7 @@
  "plant": "generic",
  "title": "Line-up and start of a centrifugal pump",
  "slug": "pump-start",
- "version": 2,
+ "version": 3,
  "fps": 30,
  "format": "16:9",
  "voice": "am_michael",
@@ -12,31 +12,24 @@
  "max_mb": 40,
  "shots": [
   {
-   "secs": 6,
+   "secs": 5,
    "set": "plant",
    "title": "Line-up and start of a centrifugal pump",
    "sub": "Reflux pump P-1A",
    "camera": {
-    "target": "P-1A+1.2,0,0",
-    "from": [
-     -60,
-     9,
-     2.6
-    ],
-    "to": [
-     -70,
-     7.5,
-     2.3
-    ],
-    "lens": 30
+    "auto": true,
+    "rel": 60,
+    "dist": 3.2
    },
-   "say": "Starting a centrifugal pump. P-1A is the reflux pump of column C-1. P-1B is its standby.",
+   "say": "Line-up and start of the reflux pump, P-1A. P-1B is its standby.",
    "people": [
     {
-     "char": "operator-male-ppe",
-     "at": "P-1A.pbs_stand+2.6,-4.2,0",
-     "anim": "Walking.fbx",
-     "walk_to": "P-1A.pbs_stand"
+     "char": "mx:remy-operator",
+     "at": "P-1A.pbs_stand",
+     "walk_from": "P-1A.pbs_stand+2.6,-4.2,0",
+     "action": {
+      "look_at": "P-1A"
+     }
     }
    ],
    "labels": [
@@ -55,25 +48,21 @@
    ]
   },
   {
-   "secs": 5,
+   "secs": 4,
    "set": "plant",
    "camera": {
-    "target": "P-1A.pbs_stand+0,0,1.2",
-    "from": [
-     15,
-     2.3,
-     1.6
-    ],
-    "lens": 38
+    "auto": true,
+    "rel": 40,
+    "dist": 2.0,
+    "look_z": 1.25
    },
-   "say": "First, the pre-start checks. The work permit is closed, the isolations are removed, and the coupling guard is in place.",
+   "say": "First, the pre-start checks on the checklist: permit closed, isolations removed, coupling guard in place.",
    "people": [
     {
-     "char": "operator-male-ppe",
+     "char": "mx:remy-operator",
      "at": "P-1A.pbs_stand",
-     "yaw": 90,
-     "anim": "Standing Idle.fbx",
      "action": {
+      "look_at": "P-1A",
       "hold": "clipboard",
       "sheet": "checklist"
      }
@@ -92,21 +81,31 @@
    "secs": 4,
    "set": "plant",
    "camera": {
-    "target": "P-1A.sightglass+0.4,0,0.2",
-    "from": [
-     -5,
-     2.3,
-     1.45
+    "auto": true,
+    "must": [
+     "P-1A.sightglass"
     ],
-    "lens": 38
+    "rel": 70,
+    "dist": 2.4,
+    "heights": [
+     1.2,
+     1.4
+    ],
+    "look_z": 0.6,
+    "look_mix": [
+     "P-1A.sightglass",
+     0.5
+    ]
    },
    "say": "Bearing oil is at the mark on the sight glass, and the seal flush is open.",
    "people": [
     {
-     "char": "operator-male-ppe",
+     "char": "mx:remy-operator",
      "at": "P-1A.vent_stand+-0.3,0.45,0",
-     "yaw": 270,
-     "anim": "Kneeling Idle.fbx"
+     "anim": "Kneeling",
+     "action": {
+      "look_at": "P-1A.sightglass"
+     }
     }
    ],
    "labels": [
@@ -125,31 +124,23 @@
    ]
   },
   {
-   "secs": 6,
+   "secs": 5,
    "set": "plant",
    "camera": {
-    "target": "P-1A.suction_valve+0,0,0.5",
-    "from": [
-     -35,
-     3.4,
-     1.75
-    ],
-    "to": [
-     -45,
-     3.1,
-     1.7
-    ],
-    "lens": 35
+    "auto": true,
+    "rel": 50,
+    "dist": 2.2
    },
-   "say": "Step one. Open the suction valve fully.",
+   "say": "Step one. The suction valve is opened fully.",
    "people": [
     {
-     "char": "operator-male-ppe",
-     "at": "P-1A.suction_valve+0.9,-0.3,-0.57",
-     "anim": "Standing Idle.fbx",
+     "char": "mx:remy-operator",
+     "at": "P-1A.suction_valve",
      "action": {
       "turn_valve": "P-1A.suction_valve",
-      "open": true
+      "open": true,
+      "t0": 0.4,
+      "t1": 4.6
      }
     }
    ],
@@ -163,28 +154,35 @@
    ]
   },
   {
-   "secs": 7,
+   "secs": 6,
    "set": "plant",
    "camera": {
-    "target": "P-1A.vent+0.5,0,-0.05",
-    "from": [
-     205,
-     2.5,
-     1.3
+    "auto": true,
+    "must": [
+     "P-1A.vent"
     ],
-    "lens": 32
+    "rel": 70,
+    "dist": 2.0,
+    "heights": [
+     1.2,
+     1.4
+    ],
+    "look_z": 0.6,
+    "look_mix": [
+     "P-1A.vent",
+     0.4
+    ]
    },
    "say": "Step two. Open the casing vent until only liquid comes out, then close it. A pump must never run dry.",
    "people": [
     {
-     "char": "operator-male-ppe",
+     "char": "mx:remy-operator",
      "at": "P-1A.vent_stand+-0.35,0,0",
-     "anim": "Kneeling Idle.fbx",
+     "anim": "Kneeling",
      "action": {
-      "stand": "P-1A.vent_stand+-0.35,0,0",
       "reach": "P-1A.vent",
       "t0": 0.5,
-      "t1": 6.0
+      "t1": 5.4
      }
     }
    ],
@@ -204,26 +202,23 @@
    ]
   },
   {
-   "secs": 6,
+   "secs": 5,
    "set": "plant",
    "camera": {
-    "target": "P-1A.discharge_valve+0.3,0,-0.2",
-    "from": [
-     55,
-     2.9,
-     1.7
+    "auto": true,
+    "must": [
+     "P-1A.RO"
     ],
-    "lens": 35
+    "rel": 50,
+    "dist": 2.6
    },
    "say": "Step three. The discharge valve stays closed, and the minimum-flow line is open, so the motor starts at low load.",
    "people": [
     {
-     "char": "operator-male-ppe",
-     "at": "P-1A.discharge_valve+0.85,0,-1.48",
-     "anim": "Standing Idle.fbx",
+     "char": "mx:remy-operator",
+     "at": "P-1A.discharge_valve",
      "action": {
-      "stand": "P-1A.discharge_valve+0.85,0,-1.48",
-      "reach": "P-1A.discharge_valve+0.3,0,0",
+      "check_valve": "P-1A.discharge_valve",
       "t0": 0.8,
       "t1": 4.0
      }
@@ -248,24 +243,22 @@
    "secs": 4,
    "set": "plant",
    "camera": {
-    "target": "P-1A.pbs_stand+0,0,1.45",
-    "from": [
-     10,
-     2.2,
-     1.6
-    ],
-    "lens": 40
+    "auto": true,
+    "rel": 35,
+    "dist": 1.9,
+    "look_z": 1.45
    },
-   "say": "Step four. Tell the control room that P-1A is lined up and ready to start.",
+   "say": "Step four. He tells the control room: P-1A is lined up and ready to start.",
    "people": [
     {
-     "char": "operator-male-ppe",
+     "char": "mx:remy-operator",
      "at": "P-1A.pbs_stand",
-     "yaw": 90,
-     "anim": "Standing Idle.fbx",
      "action": {
+      "look_at": "P-1A",
       "hold": "radio"
-     }
+     },
+     "anim": "Talking On A Cell Phone",
+     "clip_start": 120
     }
    ],
    "labels": [
@@ -283,13 +276,13 @@
    "camera": {
     "preset": "ccr.operator"
    },
-   "say": "The panel operator confirms P-1A is stopped, with the start permitted.",
+   "say": "The panel operator checks the start is permitted, and starts P-1A from the DCS.",
    "people": [
     {
-     "char": "dcs-operator-female",
+     "char": "mx:megan-panel",
      "at": "ccr.spot1",
      "sit": "ch1",
-     "anim": "Typing.fbx"
+     "anim": "Typing"
     }
    ],
    "screens": {
@@ -297,79 +290,9 @@
      [
       0,
       "screens/dcs_pump_stopped.png"
-     ]
-    ],
-    "mon11_screen": [
+     ],
      [
-      0,
-      "screens/dcs_column.png"
-     ]
-    ]
-   },
-   "labels": [
-    {
-     "text": "Start permitted",
-     "at": "ccr.console",
-     "t0": 1.0,
-     "t1": 30
-    }
-   ]
-  },
-  {
-   "secs": 5,
-   "set": "plant",
-   "camera": {
-    "target": "P-1A.pbs+0.15,0,-0.1",
-    "from": [
-     47,
-     1.9,
-     1.5
-    ],
-    "lens": 32
-   },
-   "say": "Step five. Press START on the local station. The green run lamp lights.",
-   "people": [
-    {
-     "char": "operator-male-ppe",
-     "at": "P-1A.pbs_stand",
-     "anim": "Standing Idle.fbx",
-     "action": {
-      "press": "P-1A.pbs",
-      "t0": 0.8,
-      "t1": 3.0
-     }
-    }
-   ],
-   "lamps": {
-    "P-1A_pbs_lampmat": 1.9
-   },
-   "labels": [
-    {
-     "text": "Step 5: press START",
-     "at": "P-1A.pbs",
-     "t0": 0.5,
-     "t1": 30
-    },
-    {
-     "text": "Run lamp",
-     "at": "P-1A.lamp",
-     "t0": 2.2,
-     "t1": 30
-    }
-   ]
-  },
-  {
-   "secs": 4,
-   "set": "control_room",
-   "camera": {
-    "preset": "ccr.screens"
-   },
-   "say": "In the control room, P-1A turns green on the screen.",
-   "people": [],
-   "screens": {
-    "mon10_screen": [
-     [
-      0,
+      2.6,
       "screens/dcs_pump_started.png"
      ]
     ],
@@ -379,7 +302,15 @@
       "screens/dcs_column.png"
      ]
     ]
-   }
+   },
+   "labels": [
+    {
+     "text": "Start from DCS",
+     "at": "ccr.console",
+     "t0": 1.0,
+     "t1": 30
+    }
+   ]
   },
   {
    "secs": 5,
@@ -398,7 +329,7 @@
     ],
     "lens": 50
    },
-   "say": "Step six. Discharge pressure rises to shut-off, about four and a half bar. Listen for noise, and check for vibration.",
+   "say": "At the pump, the discharge pressure rises at once to shut-off, about four and a half bar.",
    "moves": [
     {
      "object": "P-1A_PI_needle_spin",
@@ -410,7 +341,7 @@
    ],
    "labels": [
     {
-     "text": "Step 6: shut-off pressure",
+     "text": "Shut-off pressure",
      "at": "P-1A.PI",
      "t0": 0.5,
      "t1": 30
@@ -418,26 +349,23 @@
    ]
   },
   {
-   "secs": 7,
+   "secs": 6,
    "set": "plant",
    "camera": {
-    "target": "P-1A.discharge_valve+0,0,-0.2",
-    "from": [
-     -30,
-     3.0,
-     1.7
-    ],
-    "lens": 35
+    "auto": true,
+    "rel": 50,
+    "dist": 2.2
    },
-   "say": "Step seven. Open the discharge valve slowly. Never run a pump for long against a closed valve.",
+   "say": "Step five. Open the discharge valve slowly. Never run a pump for long against a closed valve.",
    "people": [
     {
-     "char": "operator-male-ppe",
-     "at": "P-1A.discharge_valve+1.0,0,-1.48",
-     "anim": "Standing Idle.fbx",
+     "char": "mx:remy-operator",
+     "at": "P-1A.discharge_valve",
      "action": {
       "turn_valve": "P-1A.discharge_valve",
-      "open": true
+      "open": true,
+      "t0": 0.5,
+      "t1": 5.6
      }
     }
    ],
@@ -453,7 +381,7 @@
    ],
    "labels": [
     {
-     "text": "Step 7: open slowly",
+     "text": "Step 5: open slowly",
      "at": "P-1A.discharge_valve",
      "t0": 0.5,
      "t1": 30
@@ -469,10 +397,10 @@
    "say": "Flow and motor current rise. The panel operator puts the reflux flow controller in automatic.",
    "people": [
     {
-     "char": "dcs-operator-female",
+     "char": "mx:megan-panel",
      "at": "ccr.spot1",
      "sit": "ch1",
-     "anim": "Typing.fbx"
+     "anim": "Typing"
     }
    ],
    "screens": {
@@ -499,34 +427,6 @@
    ]
   },
   {
-   "secs": 4,
-   "set": "plant",
-   "camera": {
-    "target": "P-1A.pbs_stand+0,0,1.45",
-    "from": [
-     -15,
-     2.4,
-     1.6
-    ],
-    "lens": 40
-   },
-   "say": "Then the report by radio: P-1A running, no leaks.",
-   "people": [
-    {
-     "char": "operator-male-ppe",
-     "at": "P-1A.pbs_stand",
-     "yaw": 90,
-     "anim": "Standing Idle.fbx",
-     "action": {
-      "hold": "radio"
-     }
-    }
-   ],
-   "lamps": {
-    "P-1A_pbs_lampmat": 0.0
-   }
-  },
-  {
    "secs": 5,
    "set": "plant",
    "camera": {
@@ -544,9 +444,6 @@
     "lens": 35
    },
    "say": "P-1B stays lined up in standby, ready to start by itself if P-1A trips.",
-   "lamps": {
-    "P-1A_pbs_lampmat": 0.0
-   },
    "labels": [
     {
      "text": "P-1B auto standby",

@@ -9,7 +9,7 @@ bake(rig, segments, fps) plays clips one after another on the rig:
   * a looping clip (walking) advances by its own stride each cycle
   * 8-frame blend between clips
 Returns the hips floor point and facing at the end, so a stand point can be checked against the plan."""
-import bpy, math, mathutils, os
+import bpy, math, mathutils, os, re
 V = mathutils.Vector; Q = mathutils.Quaternion; Mx = mathutils.Matrix
 _CACHE = {}
 
@@ -22,7 +22,15 @@ def clip_dir(rig):
 
 
 def load(path):
+    """Clip data (per-frame bone rotations + hips position). A baked copy <clip>.mxclip.json beside the clip is used when present,
+    so render machines need only these small files, not the character FBX downloads."""
     if path in _CACHE: return _CACHE[path]
+    import json
+    jp = path[:-4] + ".mxclip.json" if path.lower().endswith(".fbx") else path
+    if os.path.exists(jp) and not os.path.exists(path) or (os.path.exists(jp) and os.environ.get("MX_PREFER_JSON", "1") == "1"):
+        J = json.load(open(jp))
+        frames = {int(f): ({b: Q(q) for b, q in r.items()}, V(h)) for f, (r, h) in J["frames"].items()}
+        data = dict(f0=J["f0"], f1=J["f1"], frames=frames, rest_h=J["rest_h"], hips="mixamorig:Hips"); _CACHE[path] = data; return data
     before = set(bpy.data.objects); bpy.ops.import_scene.fbx(filepath=path, automatic_bone_orientation=False)
     new = [o for o in bpy.data.objects if o not in before]; src = next(o for o in new if o.type == "ARMATURE")
     for o in new:
@@ -32,12 +40,16 @@ def load(path):
     hips = next(p for p in src.pose.bones if p.name.endswith("Hips"))
     for f in range(f0, f1 + 1):
         sc.frame_set(f); bpy.context.view_layer.update()
-        frames[f] = ({p.name: p.rotation_quaternion.copy() if p.rotation_mode == "QUATERNION" else p.matrix_basis.to_quaternion() for p in src.pose.bones},
+        frames[f] = ({re.sub(r"^mixamorig\d*:", "mixamorig:", p.name): p.rotation_quaternion.copy() if p.rotation_mode == "QUATERNION" else p.matrix_basis.to_quaternion() for p in src.pose.bones},
                      (src.matrix_world @ hips.head).copy())
     rest_h = (src.matrix_world @ src.data.bones[hips.name].head_local).z
     fwd = (src.matrix_world.to_3x3() @ V((0, 0, 1)))          # not used: Mixamo characters face -Y after import
-    data = dict(f0=f0, f1=f1, frames=frames, rest_h=rest_h, hips=hips.name)
-    bpy.data.objects.remove(src, do_unlink=True); _CACHE[path] = data; return data
+    data = dict(f0=f0, f1=f1, frames=frames, rest_h=rest_h, hips="mixamorig:Hips")
+    bpy.data.objects.remove(src, do_unlink=True); _CACHE[path] = data
+    try:
+        json.dump(dict(f0=f0, f1=f1, rest_h=rest_h, frames={f: ({b: list(q) for b, q in r.items()}, list(h)) for f, (r, h) in frames.items()}), open(jp, "w"))
+    except Exception as e: print("[mx] could not save", jp, e)
+    return data
 
 
 def bake(rig, segments, fps=30, clips_root=None):
@@ -51,11 +63,11 @@ def bake(rig, segments, fps=30, clips_root=None):
         D = load(os.path.join(clips_root, seg["clip"])); k = rest_h / D["rest_h"]
         if "yaw" in seg and seg is not segments[0]: yaw = math.radians(seg["yaw"])
         n = D["f1"] - D["f0"]; R = Mx.Rotation(yaw, 3, "Z")
-        h_start = D["frames"][D["f0"]][1]; h_end = D["frames"][D["f1"]][1]
+        h_start = D["frames"][D["f0"] + int(seg.get("start", 0) if not seg.get("loop") else 0)][1]; h_end = D["frames"][D["f1"]][1]
         cyc = V((h_end.x - h_start.x, h_end.y - h_start.y, 0))
         speed = seg.get("speed", 1.0)
         for i in range(seg["frames"]):
-            t = i * 30.0 / fps * speed
+            t = seg.get("start", 0) + i * 30.0 / fps * speed
             if seg.get("loop"): c, ft = divmod(t, n)
             else: c, ft = 0, min(t, n)
             f = D["f0"] + int(ft); a = ft - int(ft); f2 = min(D["f1"], f + 1)
