@@ -20,12 +20,13 @@ def video_path(vid):
 def prep(A):
     lines = [l.split("#")[0].strip() for l in open(A.queue) if l.split("#")[0].strip()]
     mode = "check" if "mode: check" in lines else "render"            # check: one still + clash report per shot, no video
-    ids, only = [], {}
+    ids, only, fr = [], {}, {}
     for l in lines:                                                   # "T1 shots=1,2,16": render only those shots (to re-do failed ones)
         if l.startswith("mode:"): continue
         vid, *rest = l.split(); ids.append(vid)
         for r in rest:
             if r.startswith("shots="): only[vid] = {int(x) for x in r[6:].split(",") if x}
+            if r.startswith("frames="): fr[vid] = tuple(int(x) for x in r[7:].split("-"))   # "T1 shots=1 frames=1-48": re-do one lost part
     P.A_glob["assets"] = A.assets; jobs = []
     for vid in ids:
         video = json.load(open(video_path(vid))); wd = os.path.join(A.work, vid); os.makedirs(wd, exist_ok=True)
@@ -48,6 +49,7 @@ def prep(A):
         for k, s in enumerate(video["shots"]):
             if vid in only and k not in only[vid]: continue
             n = int(round(float(s["secs"]) * video["time_scale"] * fps)); a = 1; ch = int(video.get("chunk", A.chunk))
+            if vid in fr: a, n = max(1, fr[vid][0]), min(n, fr[vid][1]); ch = min(ch, 24)   # smaller parts: less load per runner
             if s.get("set") == "flat": ch = n                          # 2D shots are quick: one job each   # a video can ask for smaller parts (finishes sooner)
             while a <= n:
                 b = min(n, a + ch - 1)
