@@ -1,0 +1,40 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+Collecting en-core-web-sm==3.8.0
+  Downloading en_core_web_sm-3.8.0-py3-none-any.whl (12.8 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.8/12.8 MB 55.1 MB/s  0:00:00
+Installing collected packages: en-core-web-sm
+Successfully installed en-core-web-sm-3.8.0
+[38;5;2m✔ Download and installation successful[0m
+You can now load the package via spacy.load('en_core_web_sm')
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/torch/nn/modules/rnn.py:123: UserWarning: dropout option adds dropout after all but last recurrent layer, so non-zero dropout expects num_layers greater than 1, but got dropout=0.2 and num_layers=1
+  warnings.warn(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/torch/nn/utils/weight_norm.py:143: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+WARNING: Defaulting repo_id to hexgrad/Kokoro-82M. Pass repo_id='hexgrad/Kokoro-82M' to suppress this warning.
+narration voice ready
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/torch/nn/modules/rnn.py:123: UserWarning: dropout option adds dropout after all but last recurrent layer, so non-zero dropout expects num_layers greater than 1, but got dropout=0.2 and num_layers=1
+  warnings.warn(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/torch/nn/utils/weight_norm.py:143: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+WARNING: Defaulting repo_id to hexgrad/Kokoro-82M. Pass repo_id='hexgrad/Kokoro-82M' to suppress this warning.
+[prep] F5: narration 93.8 s, time scale 1.00, 12 shots
+[prep] 40 render jobs
+matrix={"include": [{"vid": "F5", "shot": 0, "frames": "1-72", "name": "F5-s00-0001"}, {"vid": "F5", "shot": 0, "frames": "73-144", "name": "F5-s00-0073"}, {"vid": "F5", "shot": 0, "frames": "145-208", "name": "F5-s00-0145"}, {"vid": "F5", "shot": 1, "frames": "1-72", "name": "F5-s01-0001"}, {"vid": "F5", "shot": 1, "frames": "73-144", "name": "F5-s01-0073"}, {"vid": "F5", "shot": 1, "frames": "145-216", "name": "F5-s01-0145"}, {"vid": "F5", "shot": 1, "frames": "217-268", "name": "F5-s01-0217"}, {"vid": "F5", "shot": 2, "frames": "1-72", "name": "F5-s02-0001"}, {"vid": "F5", "shot": 2, "frames": "73-144", "name": "F5-s02-0073"}, {"vid": "F5", "shot": 2, "frames": "145-196", "name": "F5-s02-0145"}, {"vid": "F5", "shot": 3, "frames": "1-72", "name": "F5-s03-0001"}, {"vid": "F5", "shot": 3, "frames": "73-150", "name": "F5-s03-0073"}, {"vid": "F5", "shot": 4, "frames": "1-72", "name": "F5-s04-0001"}, {"vid": "F5", "shot": 4, "frames": "73-144", "name": "F5-s04-0073"}, {"vid": "F5", "shot": 4, "frames": "145-216", "name": "F5-s04-0145"}, {"vid": "F5", "shot": 4, "frames": "217-272", "name": "F5-s04-0217"}, {"vid": "F5", "shot": 5, "frames": "1-72", "name": "F5-s05-0001"}, {"vid": "F5", "shot": 5, "frames": "73-144", "name": "F5-s05-0073"}, {"vid": "F5", "shot": 5, "frames": "145-216", "name": "F5-s05-0145"}, {"vid": "F5", "shot": 5, "frames": "217-296", "name": "F5-s05-0217"}, {"vid": "F5", "shot": 6, "frames": "1-72", "name": "F5-s06-0001"}, {"vid": "F5", "shot": 6, "frames": "73-144", "name": "F5-s06-0073"}, {"vid": "F5", "shot": 6, "frames": "145-216", "name": "F5-s06-0145"}, {"vid": "F5", "shot": 7, "frames": "1-72", "name": "F5-s07-0001"}, {"vid": "F5", "shot": 7, "frames": "73-144", "name": "F5-s07-0073"}, {"vid": "F5", "shot": 7, "frames": "145-230", "name": "F5-s07-0145"}, {"vid": "F5", "shot": 8, "frames": "1-72", "name": "F5-s08-0001"}, {"vid": "F5", "shot": 8, "frames": "73-144", "name": "F5-s08-0073"}, {"vid": "F5", "shot": 8, "frames": "145-228", "name": "F5-s08-0145"}, {"vid": "F5", "shot": 9, "frames": "1-72", "name": "F5-s09-0001"}, {"vid": "F5", "shot": 9, "frames": "73-144", "name": "F5-s09-0073"}, {"vid": "F5", "shot": 9, "frames": "145-216", "name": "F5-s09-0145"}, {"vid": "F5", "shot": 9, "frames": "217-260", "name": "F5-s09-0217"}, {"vid": "F5", "shot": 10, "frames": "1-72", "name": "F5-s10-0001"}, {"vid": "F5", "shot": 10, "frames": "73-144", "name": "F5-s10-0073"}, {"vid": "F5", "shot": 10, "frames": "145-216", "name": "F5-s10-0145"}, {"vid": "F5", "shot": 10, "frames": "217-260", "name": "F5-s10-0217"}, {"vid": "F5", "shot": 11, "frames": "1-72", "name": "F5-s11-0001"}, {"vid": "F5", "shot": 11, "frames": "73-144", "name": "F5-s11-0073"}, {"vid": "F5", "shot": 11, "frames": "145-231", "name": "F5-s11-0145"}]}
+vids=["F5"]
+mode=render
+
+status: success
