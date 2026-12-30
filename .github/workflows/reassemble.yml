@@ -37,7 +37,7 @@ jobs:
           git config user.name "hscr-render-bot"; git config user.email "actions@users.noreply.github.com"
           mkdir -p /tmp/o && cp out/* /tmp/o/
           git fetch -q origin renders
-          git checkout -q -B renders origin/renders
+          git checkout -q -f -B renders origin/renders
           mkdir -p videos && cp /tmp/o/* videos/ && git add videos
           git commit -qm "Re-assemble ${{ inputs.vid }} from run ${{ inputs.run_id }}" || exit 0
           for i in 1 2 3 4 5; do git push -q origin renders && break; git pull -q --rebase origin renders; done

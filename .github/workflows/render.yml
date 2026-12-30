@@ -132,7 +132,7 @@ jobs:
           git config user.name "hscr-render-bot"; git config user.email "actions@users.noreply.github.com"
           mkdir -p /tmp/o && cp out/* /tmp/o/ && cp -r tools /tmp/tools
           git fetch -q origin renders || true
-          if git rev-parse -q --verify origin/renders > /dev/null; then git checkout -q -B renders origin/renders; else git checkout -q --orphan renders; git rm -rq --cached . ; rm -rf ./* .github; fi
+          if git rev-parse -q --verify origin/renders > /dev/null; then git checkout -q -f -B renders origin/renders; else git checkout -q --orphan renders; git rm -rq --cached . ; rm -rf ./* .github; fi
           mkdir -p videos && cp /tmp/o/* videos/ && git add videos
           git commit -qm "Render ${{ matrix.vid }} (${{ github.run_id }})" || exit 0
           for i in 1 2 3 4 5; do git push -q origin renders && break; git pull -q --rebase origin renders; done
