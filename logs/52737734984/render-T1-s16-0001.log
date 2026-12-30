@@ -1,0 +1,30 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+error downloading frames-F5-s07-0145: error extracting zip archive: error extracting "s07/clash.json": openat clash.json: file exists
+::error::flat shot failed: S", "/tmp/clips"); fetch_clips(dict(video, shots=[video["shots"][A.shot]]), clips) |                                                         ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File "/home/runner/work/hscr-video-render/hscr-video-render/kit/gh_stage.py", line 89, in fetch_clips |     subprocess.run(["gh", "run", "download", str(run), "-n", nm, "-D", os.path.join(clips, vid)], check=True) |     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/subprocess.py", line 578, in run |     raise CalledProcessError(retcode, process.args, |                              output=stdout, stderr=stderr) | subprocess.CalledProcessError: Command '['gh', 'run', 'download', '52667542883', '-n', 'frames-F5-s07-0145', '-D', '/tmp/clips/F5']' returned non-zero exit status 1. | 
+Traceback (most recent call last):
+  File "/home/runner/work/hscr-video-render/hscr-video-render/kit/gh_stage.py", line 136, in <module>
+    A = ap.parse_args(); dict(prep=prep, render=render, assemble=assemble)[A.stage](A)
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/home/runner/work/hscr-video-render/hscr-video-render/kit/gh_stage.py", line 99, in render
+    clips = os.environ.get("HSCR_CLIPS", "/tmp/clips"); fetch_clips(dict(video, shots=[video["shots"][A.shot]]), clips)
+                                                        ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/hscr-video-render/hscr-video-render/kit/gh_stage.py", line 89, in fetch_clips
+    subprocess.run(["gh", "run", "download", str(run), "-n", nm, "-D", os.path.join(clips, vid)], check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['gh', 'run', 'download', '52667542883', '-n', 'frames-F5-s07-0145', '-D', '/tmp/clips/F5']' returned non-zero exit status 1.
+status: failure
