@@ -17,9 +17,18 @@
    "title": "Line-up and start of a centrifugal pump",
    "sub": "Reflux pump P-1A",
    "camera": {
-    "auto": true,
-    "rel": 60,
-    "dist": 4.2
+    "target": "P-1A",
+    "from": [
+     -125,
+     8.5,
+     2.3
+    ],
+    "to": [
+     -65,
+     6.0,
+     1.9
+    ],
+    "lens": 30
    },
    "say": "Line-up and start of the reflux pump, P-1A. P-1B is its standby.",
    "labels": [
