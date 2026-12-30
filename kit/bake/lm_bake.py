@@ -16,6 +16,33 @@ for m in bpy.data.materials:
         for n in m.node_tree.nodes:
             if n.type == "BSDF_PRINCIPLED" and not n.inputs["Metallic"].links: n.inputs["Metallic"].default_value = 0.0
 sc.render.threads_mode = "AUTO"; sc.render.bake.margin = 8; sc.render.bake.margin_type = "EXTEND"
+def denoise(img, n):
+    """Runs the baked image through the compositor's Denoise node (Intel Open Image Denoise) and returns the result."""
+    import numpy as np
+    ng = bpy.data.node_groups.get("lm_dn") or bpy.data.node_groups.new("lm_dn", "CompositorNodeTree")
+    sc.compositing_node_group = ng; N = ng.nodes; Lk = ng.links
+    for x in list(N): N.remove(x)
+    if not ng.interface.items_tree: ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    i = N.new("CompositorNodeImage"); i.image = img; d = N.new("CompositorNodeDenoise"); o = N.new("NodeGroupOutput")
+    Lk.new(i.outputs[0], d.inputs[0]); Lk.new(d.outputs[0], o.inputs[0])
+    sc.render.resolution_x = sc.render.resolution_y = n; sc.render.resolution_percentage = 100
+    tmp = os.path.join(A.out, "_dn.exr"); sc.render.filepath = tmp; sc.render.image_settings.file_format = "OPEN_EXR"
+    cam = sc.camera
+    if cam is None:
+        c = bpy.data.objects.new("dn_cam", bpy.data.cameras.new("dn_cam")); sc.collection.objects.link(c); sc.camera = c
+    eng = sc.render.engine
+    sc.render.use_compositing = True
+    for vl in sc.view_layers: vl.use = True
+    try:
+        bpy.ops.render.render(write_still=True)
+        out = bpy.data.images.load(tmp); a = np.array(out.pixels[:], np.float32); src = np.array(img.pixels[:], np.float32)
+        if a.size == src.size and np.isfinite(a).all(): img.pixels.foreach_set(a)
+        bpy.data.images.remove(out); os.remove(tmp)
+    except Exception as e:
+        print("denoise skipped:", e)
+    sc.render.engine = eng
+    return img
+
 for key in A.tiles.split(","):
     ob = bpy.data.objects.get(key)
     if not ob: print("missing", key); continue
@@ -39,5 +66,6 @@ for key in A.tiles.split(","):
     bpy.ops.object.select_all(action="DESELECT"); ob.select_set(True); bpy.context.view_layer.objects.active = ob
     bpy.ops.object.bake(type="DIFFUSE", pass_filter={"COLOR", "DIRECT", "INDIRECT"}, use_clear=True)
     ob.data.uv_layers.active_index = 0
+    img = denoise(img, n)                                               # Open Image Denoise: smooth as the rendered video frames
     img.filepath_raw = os.path.join(A.out, key + ".exr"); img.file_format = "OPEN_EXR"; img.save()
     print("baked", key, n, flush=True); bpy.data.images.remove(img)

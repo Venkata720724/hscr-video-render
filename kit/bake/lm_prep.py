@@ -105,7 +105,7 @@ for key, (bm, ml) in tiles.items():
     ob = bpy.data.objects.new(key, me); sc.collection.objects.link(ob)
     if key.startswith("lm_"):
         me.uv_layers.new(name="lm"); area = sum(p.area for p in me.polygons)
-        size = int(min(2048, max(256, math.ceil(math.sqrt(area) / 0.05 * 1.15 / 64) * 64)))   # about 5 cm per texel (graphics memory ~210 MB in all)
+        size = int(min(2048, max(256, math.ceil(math.sqrt(area) / 0.042 * 1.15 / 64) * 64)))   # about 4 cm per texel (graphics memory ~300 MB in all)
         info[key] = {"area": round(area), "tris": sum(len(p.vertices) - 2 for p in me.polygons), "size": size}
     if key.startswith("vc_"):
         me.color_attributes.new("lm", "FLOAT_COLOR", "CORNER"); me.color_attributes.active_color_name = "lm"
