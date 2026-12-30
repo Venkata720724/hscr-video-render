@@ -267,7 +267,7 @@ def composite(video, wd, timing, A):
                 tg = t_shot0 + t
                 for a, b, txt in timing:
                     if a <= tg <= b: draw_caption(im, txt, s)
-            if not meta["card"]: draw_bug(im, s, logo)
+            if not meta["card"] and not (sh.get("set") == "flat" and any("img" in L for L in sh.get("layers", []))): draw_bug(im, s, logo)   # course screens carry their own HSCR header
             im.convert("RGB").save(dst, quality=92); last = dst
     # closing card (2.5 s): fades in over the last frame
     if video.get("end_card", True) and g:
