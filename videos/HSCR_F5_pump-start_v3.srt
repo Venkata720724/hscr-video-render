@@ -1,0 +1,66 @@
+1
+00:00:00,400 --> 00:00:06,350
+Line-up and start of the reflux pump,
+P-1A. P-1B is its standby.
+
+2
+00:00:07,350 --> 00:00:15,275
+First, the pre-start checks on the
+checklist: permit closed, isolations
+removed, coupling guard in place.
+
+3
+00:00:16,269 --> 00:00:21,795
+Bearing oil is at the mark on the sight
+glass, and the seal flush is open.
+
+4
+00:00:22,800 --> 00:00:26,800
+Step one. The suction valve is opened
+fully.
+
+5
+00:00:27,800 --> 00:00:35,850
+Step two. Open the casing vent until only
+liquid comes out, then close it. A pump
+must never run dry.
+
+6
+00:00:36,850 --> 00:00:45,725
+Step three. The discharge valve stays
+closed, and the minimum-flow line is open,
+so the motor starts at low load.
+
+7
+00:00:46,730 --> 00:00:52,930
+Step four. He tells the control room: P-1A
+is lined up and ready to start.
+
+8
+00:00:53,930 --> 00:01:00,605
+The panel operator checks the start is
+permitted, and starts P-1A from the DCS.
+
+9
+00:01:01,600 --> 00:01:08,200
+At the pump, the discharge pressure rises
+at once to shut-off, about four and a half
+bar.
+
+10
+00:01:09,200 --> 00:01:16,875
+Step five. Open the discharge valve
+slowly. Never run a pump for long against
+a closed valve.
+
+11
+00:01:17,870 --> 00:01:25,520
+Flow and motor current rise. The panel
+operator puts the reflux flow controller
+in automatic.
+
+12
+00:01:26,520 --> 00:01:33,220
+P-1B stays lined up in standby, ready to
+start by itself if P-1A trips.
+
