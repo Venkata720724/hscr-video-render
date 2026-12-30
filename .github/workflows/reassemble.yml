@@ -6,6 +6,7 @@ on:
     inputs:
       vid: { description: "video id, e.g. F5", required: true }
       run_id: { description: "run id whose frames to use", required: true }
+      run_id2: { description: "optional second run (re-rendered shots); its frames replace the first run's", required: false, default: "" }
 permissions:
   contents: write
   actions: read
@@ -26,6 +27,9 @@ jobs:
         with: { name: prep, path: work, run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}" }
       - uses: actions/download-artifact@v4
         with: { pattern: "frames-${{ inputs.vid }}-*", path: "work/${{ inputs.vid }}/shots", merge-multiple: true, run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        if: ${{ inputs.run_id2 != '' }}
+        with: { pattern: "frames-${{ inputs.vid }}-*", path: "work/${{ inputs.vid }}/shots", merge-multiple: true, run-id: "${{ inputs.run_id2 }}", github-token: "${{ github.token }}" }
       - name: Assemble ${{ inputs.vid }}
         run: set -o pipefail; python kit/gh_stage.py assemble --vid ${{ inputs.vid }} --work work --assets assets --out out 2>&1 | tee -a /tmp/job.log
       - name: Save the video to the renders branch

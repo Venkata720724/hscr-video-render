@@ -66,22 +66,22 @@
   {
    "secs": 2.5,
    "set": "plant",
-   "plant": "nmp",
+   "plant": "generic",
    "time": "day",
    "say": "What protects the plant now?",
    "camera": {
-    "target": "P-101A+1.3,0,0.2",
+    "target": "P-1A",
     "from": [
-     40,
-     6.0,
-     2.2
+     -55,
+     5.5,
+     2.4
     ],
     "to": [
-     47,
-     5.8,
+     -65,
+     5,
      2.2
     ],
-    "lens": 32
+    "lens": 30
    }
   },
   {

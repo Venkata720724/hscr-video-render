@@ -104,7 +104,7 @@ jobs:
 
   assemble:
     needs: [prep, render]
-    if: ${{ always() && needs.prep.result == 'success' && needs.prep.outputs.vids != '[]' && needs.prep.outputs.mode != 'check' }}
+    if: ${{ always() && needs.prep.result == 'success' && needs.prep.outputs.vids != '[]' && needs.prep.outputs.mode != 'check' && needs.prep.outputs.mode != 'partial' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

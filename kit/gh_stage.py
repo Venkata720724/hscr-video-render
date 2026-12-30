@@ -20,7 +20,12 @@ def video_path(vid):
 def prep(A):
     lines = [l.split("#")[0].strip() for l in open(A.queue) if l.split("#")[0].strip()]
     mode = "check" if "mode: check" in lines else "render"            # check: one still + clash report per shot, no video
-    ids = [l for l in lines if not l.startswith("mode:")]
+    ids, only = [], {}
+    for l in lines:                                                   # "T1 shots=1,2,16": render only those shots (to re-do failed ones)
+        if l.startswith("mode:"): continue
+        vid, *rest = l.split(); ids.append(vid)
+        for r in rest:
+            if r.startswith("shots="): only[vid] = {int(x) for x in r[6:].split(",") if x}
     P.A_glob["assets"] = A.assets; jobs = []
     for vid in ids:
         video = json.load(open(video_path(vid))); wd = os.path.join(A.work, vid); os.makedirs(wd, exist_ok=True)
@@ -41,6 +46,7 @@ def prep(A):
                 n = int(round(float(s["secs"]) * video["time_scale"] * fps)); jobs.append(dict(vid=vid, shot=k, frames=f"check{max(1, n // 2)}", name=f"{vid}-s{k:02d}-check"))
             print(f"[prep] {vid}: CHECK run, {len(video['shots'])} shots"); continue
         for k, s in enumerate(video["shots"]):
+            if vid in only and k not in only[vid]: continue
             n = int(round(float(s["secs"]) * video["time_scale"] * fps)); a = 1; ch = int(video.get("chunk", A.chunk))
             if s.get("set") == "flat": ch = n                          # 2D shots are quick: one job each   # a video can ask for smaller parts (finishes sooner)
             while a <= n:
@@ -50,7 +56,7 @@ def prep(A):
         print(f"[prep] {vid}: narration {total:.1f} s, time scale {video['time_scale']:.2f}, {len(video['shots'])} shots")
     if len(jobs) > A.max_jobs: raise SystemExit(f"{len(jobs)} render jobs: more than {A.max_jobs}; put fewer videos in the queue")
     out = os.environ.get("GITHUB_OUTPUT")
-    line = "matrix=" + json.dumps(dict(include=jobs)) + "\n" + "vids=" + json.dumps(ids) + "\n" + "mode=" + mode + "\n"
+    line = "matrix=" + json.dumps(dict(include=jobs)) + "\n" + "vids=" + json.dumps(ids) + "\n" + "mode=" + ("partial" if only else mode) + "\n"
     if out: open(out, "a").write(line)
     print(f"[prep] {len(jobs)} render jobs"); print(line)
 
@@ -88,7 +94,12 @@ def render(A):
     wd = os.path.join(A.work, A.vid); vjson = os.path.join(wd, "video.json")
     video = json.load(open(vjson))
     if video["shots"][A.shot].get("set") == "flat":
-        import flat
+        import flat, traceback
+        try:
+            clips = os.environ.get("HSCR_CLIPS", "/tmp/clips"); fetch_clips(dict(video, shots=[video["shots"][A.shot]]), clips)
+            flat.render(video, A.shot, os.path.join(wd, "shots"), A.assets, clips, A.frames); return
+        except BaseException as e:
+            print("::error::flat shot failed: " + (traceback.format_exc()[-900:]).replace("\n", " | ")); raise
         clips = os.environ.get("HSCR_CLIPS", "/tmp/clips"); fetch_clips(dict(video, shots=[video["shots"][A.shot]]), clips)
         flat.render(video, A.shot, os.path.join(wd, "shots"), A.assets, clips, A.frames); return
     env = dict(os.environ, HSCR_FRAMES=A.frames)
@@ -100,7 +111,10 @@ def render(A):
         if "[hscr]" in l or "Error" in l or "Traceback" in l or l.startswith("  File"): print(l)
     a, b = [int(x) for x in A.frames.split("-")]; sd = os.path.join(wd, "shots", f"s{A.shot:02d}")
     missing = [f for f in range(a, b + 1) if not os.path.exists(os.path.join(sd, f"f_{f:04d}.jpg")) or os.path.getsize(os.path.join(sd, f"f_{f:04d}.jpg")) == 0]
-    if r.returncode != 0 or missing: raise SystemExit(f"render failed: {len(missing)} frames missing\n" + log[-3000:])
+    if r.returncode != 0 or missing:
+        tail = [l for l in log.splitlines() if l.strip()][-12:]
+        print("::error::render failed (" + str(len(missing)) + " frames missing): " + " | ".join(tail)[-900:])
+        raise SystemExit(f"render failed: {len(missing)} frames missing\n" + log[-3000:])
     for f in glob.glob(os.path.join(sd, "*.blend")): os.remove(f)      # keep the artifact small
 
 def assemble(A):
