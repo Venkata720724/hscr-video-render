@@ -86,7 +86,12 @@ def fetch_clips(video, clips):
                                text=True, capture_output=True, check=True).stdout.split()
         for sk in sorted(shots):
             for nm in [n for n in names if n.startswith(f"frames-{vid}-{sk}-")]:
-                subprocess.run(["gh", "run", "download", str(run), "-n", nm, "-D", os.path.join(clips, vid)], check=True)
+                import tempfile, shutil                                   # each artifact into its own folder, then merged
+                tmp = tempfile.mkdtemp(prefix="clip_")
+                r = subprocess.run(["gh", "run", "download", str(run), "-n", nm, "-D", tmp], text=True, capture_output=True)
+                if r.returncode != 0:
+                    print("::error::clip download failed for " + nm + ": " + (r.stderr or r.stdout or "")[-600:].replace("\n", " | ")); r.check_returncode()
+                shutil.copytree(tmp, os.path.join(clips, vid), dirs_exist_ok=True); shutil.rmtree(tmp, ignore_errors=True)
             print(f"[clips] {vid}/{sk}: {len(glob.glob(os.path.join(clips, vid, sk, 'f_*.jpg')))} frames")
 
 def render(A):
